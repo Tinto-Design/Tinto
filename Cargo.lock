@@ -5471,6 +5471,7 @@ dependencies = [
  "rayx_services_history",
  "rayx_services_i18n",
  "rayx_services_input_map",
+ "rayx_services_logging",
  "rayx_services_navigation",
  "rayx_services_operations",
  "rayx_services_platform",
@@ -5694,6 +5695,20 @@ dependencies = [
  "rayx_app",
  "rayx_app_nsh",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rayx_services_logging"
+version = "0.13.1"
+dependencies = [
+ "crossbeam-channel",
+ "futures",
+ "nsh-bundler",
+ "nsh-core",
+ "nsh-engine",
+ "rayx_app",
+ "rayx_app_nsh",
  "serde_json",
 ]
 

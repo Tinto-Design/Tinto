@@ -115,6 +115,7 @@ fn the_crates_are_reachable_by_name() {
     feature = "history",
     feature = "i18n",
     feature = "input_map",
+    feature = "logging",
     feature = "navigation",
     feature = "operations",
     feature = "selection",
@@ -123,11 +124,12 @@ fn the_crates_are_reachable_by_name() {
 ))]
 #[test]
 fn every_other_service_crate_is_reachable_under_its_feature() {
-    let _: [fn(&mut Registry); 9] = [
+    let _: [fn(&mut Registry); 10] = [
         rayx::services::application_configuration::register,
         rayx::services::history::register,
         rayx::services::i18n::register,
         rayx::services::input_map::register,
+        rayx::services::logging::register,
         rayx::services::navigation::register,
         rayx::services::operations::register,
         rayx::services::selection::register,
@@ -138,6 +140,7 @@ fn every_other_service_crate_is_reachable_under_its_feature() {
     let _ = RayXAppBuilder::new()
         .add_application_configuration(|_| {})
         .add_input_map(|_| {})
+        .add_in_memory_logging(|_| {})
         .add_navigation(|_| {})
         .add_selection()
         .add_default_key_value_store()

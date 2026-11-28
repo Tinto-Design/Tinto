@@ -27,6 +27,7 @@ use rayx::app::services::history::{HistoryScopeId, HistoryService};
 use rayx::app::services::input_map::{
     InputMapDocument, InputMapEntry, InputMapService, InputMapSource,
 };
+use rayx::app::services::logging::{LogLevel, LoggingService};
 use rayx::app::services::navigation::NavigationService;
 use rayx::app::services::operations::{
     DomainOperation, OperationApplyResult, OperationOrigin, OperationService,
@@ -37,8 +38,8 @@ use rayx::app::services::selection::{SelectionAreaId, SelectionService, Selectio
 use rayx::app::services::storage::KeyValueStore;
 use rayx::app::services::suspension::SuspensionService;
 use rayx::app::testing::{
-    FakeAssets, FakeFonts, FakeI18n, FakeKeyValueStore, FakeNavigation, FakeOperations,
-    FakePlatform, FakeSuspension,
+    FakeAssets, FakeFonts, FakeI18n, FakeKeyValueStore, FakeLoggingService, FakeNavigation,
+    FakeOperations, FakePlatform, FakeSuspension,
 };
 use rayx::app_nsh::ts::ServiceProvider as TsServiceProvider;
 use rayx::prelude::*;
@@ -477,6 +478,29 @@ setTimeout(async () => {
 
 mount(() => <Text>{shown()}</Text>);
 "#;
+
+#[test]
+fn the_app_s_own_logging_service_replaces_rayx_s() {
+    let fake = FakeLoggingService::with_state(LogLevel::Info, None);
+    let mut builder = RayXAppBuilder::new().add_file_logging(|options| {
+        options.file_name("unused.log");
+    });
+    let services = builder.services_mut();
+    services.add_singleton_as::<dyn LoggingService>(Arc::clone(&fake) as Arc<dyn LoggingService>);
+    assert!(
+        !services.has_startup_role::<dyn LoggingService>(),
+        "registering the app's own logging service removes RayX's startup service"
+    );
+    let services = start(builder);
+    let resolved = services.required_service::<dyn LoggingService>().unwrap();
+    assert!(same(&resolved, &fake));
+    resolved.debug("app", "dropped");
+    resolved.info("app", "hello");
+    block_on(resolved.flush()).unwrap();
+    assert_eq!(fake.records().len(), 1);
+    assert_eq!(fake.records()[0].message, "hello");
+    assert_eq!(fake.flushes(), 1);
+}
 
 #[test]
 fn the_services_ts_classes_wrap_the_app_s_own_implementations() {

@@ -36,6 +36,7 @@
 //! | `history` | `rayx_services_history` | `HistoryAppBuilderExt` | |
 //! | `i18n` | `rayx_services_i18n`, with `tr!` in the prelude and `rayx::checked` | `I18nAppBuilderExt` | |
 //! | `input_map` | `rayx_services_input_map` | `InputMapAppBuilderExt` | |
+//! | `logging` | `rayx_services_logging` | `LoggingAppBuilderExt` | |
 //! | `navigation` | `rayx_services_navigation`, with `navigation_region`/`navigation_view` in the prelude | `NavigationAppBuilderExt` | |
 //! | `operations` | `rayx_services_operations` | `OperationsAppBuilderExt` | |
 //! | `selection` | `rayx_services_selection` | `SelectionAppBuilderExt` | |
@@ -97,6 +98,8 @@ pub mod services {
     pub use rayx_services_i18n as i18n;
     #[cfg(feature = "input_map")]
     pub use rayx_services_input_map as input_map;
+    #[cfg(feature = "logging")]
+    pub use rayx_services_logging as logging;
     #[cfg(feature = "navigation")]
     pub use rayx_services_navigation as navigation;
     #[cfg(feature = "operations")]
@@ -186,6 +189,8 @@ pub mod __private {
         rayx_services_i18n::register(registry);
         #[cfg(feature = "input_map")]
         rayx_services_input_map::register(registry);
+        #[cfg(feature = "logging")]
+        rayx_services_logging::register(registry);
         #[cfg(feature = "navigation")]
         rayx_services_navigation::register(registry);
         #[cfg(feature = "operations")]
@@ -241,6 +246,8 @@ pub mod prelude {
     pub use rayx_services_i18n::{Args, I18nAppBuilderExt, tr};
     #[cfg(feature = "input_map")]
     pub use rayx_services_input_map::InputMapAppBuilderExt;
+    #[cfg(feature = "logging")]
+    pub use rayx_services_logging::LoggingAppBuilderExt;
     #[cfg(feature = "navigation")]
     pub use rayx_services_navigation::{
         NavigationAppBuilderExt, navigation_region, navigation_view,

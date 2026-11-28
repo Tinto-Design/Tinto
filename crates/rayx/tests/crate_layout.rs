@@ -117,7 +117,7 @@ fn assert_none(what: &str, problems: Vec<String>) {
 }
 
 /// The service crates, by the name after `rayx_services_`.
-const SERVICES: [&str; 16] = [
+const SERVICES: [&str; 17] = [
     "application_configuration",
     "assets",
     "commands",
@@ -125,6 +125,7 @@ const SERVICES: [&str; 16] = [
     "history",
     "i18n",
     "input_map",
+    "logging",
     "navigation",
     "operations",
     "platform",

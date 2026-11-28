@@ -34,6 +34,7 @@ use crate::services::input_map::{
     InputMapApplyError, InputMapDocument, InputMapError, InputMapService, InputMapSource,
     InputMapState,
 };
+use crate::services::logging::{LogLevel, LogRecord, LoggingError, LoggingService, LoggingState};
 use crate::services::navigation::{
     LocationChangedEvent, NavigationDirection, NavigationError, NavigationEvent,
     NavigationHistoryMode, NavigationJournal, NavigationLifecycleData, NavigationRegion,
@@ -2139,5 +2140,102 @@ impl MessageFormatter for FakeMessageFormatter {
 
     fn local_time_from_millis(&self, millis: i64) -> Result<dxn_intl::DateTime, I18nServiceError> {
         self.wall_time(&millis.to_string())
+    }
+}
+
+/// An NSH-free fake of [`LoggingService`] for unit tests. Captures accepted entries in memory,
+/// enforces `min_level` filtering, publishes [`LoggingState`] changes, and counts `flush` calls.
+pub struct FakeLoggingService {
+    logging: FakeState<LoggingState>,
+    records: Mutex<Vec<LogRecord>>,
+    flushes: AtomicU64,
+}
+
+impl Default for FakeLoggingService {
+    fn default() -> Self {
+        Self {
+            logging: FakeState::new(LoggingState {
+                min_level: LogLevel::Trace,
+                file_path: None,
+            }),
+            records: Mutex::default(),
+            flushes: AtomicU64::new(0),
+        }
+    }
+}
+
+impl FakeLoggingService {
+    /// Creates a fake logging service accepting all levels (`LogLevel::Trace`) with no file path.
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    /// Creates a fake logging service starting at `min_level` and optional `file_path`.
+    pub fn with_state(min_level: LogLevel, file_path: Option<String>) -> Arc<Self> {
+        Arc::new(Self {
+            logging: FakeState::new(LoggingState {
+                min_level,
+                file_path,
+            }),
+            records: Mutex::default(),
+            flushes: AtomicU64::new(0),
+        })
+    }
+
+    /// Returns a snapshot of all recorded log entries in order.
+    pub fn records(&self) -> Vec<LogRecord> {
+        lock(&self.records).clone()
+    }
+
+    /// Clears all recorded log entries.
+    pub fn clear(&self) {
+        lock(&self.records).clear();
+    }
+
+    /// How many times [`LoggingService::flush`] was called.
+    pub fn flushes(&self) -> u64 {
+        self.flushes.load(Ordering::Relaxed)
+    }
+}
+
+impl LoggingService for FakeLoggingService {
+    fn logging(&self) -> &StateCell<LoggingState> {
+        self.logging.cell()
+    }
+
+    fn write(&self, level: String, target: String, message: String) {
+        let Some(level) = LogLevel::parse(&level) else {
+            return;
+        };
+        if level == LogLevel::Off {
+            return;
+        }
+        let min_level = self.logging.read(|state| state.min_level);
+        if level < min_level {
+            return;
+        }
+        let timestamp_unix_millis = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()
+            .and_then(|d| u64::try_from(d.as_millis()).ok())
+            .unwrap_or(0);
+        lock(&self.records).push(LogRecord {
+            timestamp_unix_millis,
+            level,
+            target,
+            message,
+        });
+    }
+
+    fn set_min_level(&self, level: String) {
+        let Some(level) = LogLevel::parse(&level) else {
+            return;
+        };
+        self.logging.change(|state| state.min_level = level);
+    }
+
+    fn flush(&self) -> BoxFuture<'_, Result<(), LoggingError>> {
+        self.flushes.fetch_add(1, Ordering::Relaxed);
+        futures::future::ready(Ok(())).boxed()
     }
 }

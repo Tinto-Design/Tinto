@@ -24,6 +24,7 @@ rayx_services_fonts = { workspace = true, optional = true }
 rayx_services_history = { workspace = true, optional = true }
 rayx_services_i18n = { workspace = true, optional = true }
 rayx_services_input_map = { workspace = true, optional = true }
+rayx_services_logging = { workspace = true, optional = true }
 rayx_services_navigation = { workspace = true, optional = true }
 rayx_services_operations = { workspace = true, optional = true }
 rayx_services_platform = { workspace = true, optional = true }
@@ -48,6 +49,7 @@ fonts = ["dep:rayx_services_fonts"]
 history = ["dep:rayx_services_history"]
 i18n = ["dep:rayx_services_i18n"]
 input_map = ["dep:rayx_services_input_map"]
+logging = ["dep:rayx_services_logging"]
 navigation = ["dep:rayx_services_navigation"]
 operations = ["dep:rayx_services_operations"]
 platform = ["dep:rayx_services_platform"]
@@ -80,6 +82,7 @@ required-features = [
     "history",
     "i18n",
     "input_map",
+    "logging",
     "navigation",
     "operations",
     "platform",
@@ -98,6 +101,7 @@ required-features = [
     "history",
     "i18n",
     "input_map",
+    "logging",
     "navigation",
     "operations",
     "platform",

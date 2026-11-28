@@ -30,6 +30,7 @@ use rayx::app::services::i18n::{I18nService, MessageFormatter};
 use rayx::app::services::input_map::{
     InputBinding, InputMapDocument, InputMapEntry, InputMapService, InputMapSource,
 };
+use rayx::app::services::logging::LoggingService;
 use rayx::app::services::navigation::NavigationService;
 use rayx::app::services::operations::{
     DomainOperation, OperationApplyResult, OperationOrigin, OperationService,
@@ -64,6 +65,7 @@ fn native(registry: &mut Registry) {
         .module::<SelectionProbe>()
         .module::<InputMapProbe>()
         .module::<ConfigurationProbe>()
+        .module::<LoggingProbe>()
         // Fakes of the four the host requires, where a test registers no TS one.
         .class_extension::<headless::HostFakes>();
 }
@@ -1833,4 +1835,127 @@ fn the_four_the_host_requires_written_in_ts_start_the_app() {
         headless::run(registry(), HOST),
         "done started|ts|Running|Any"
     );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Logging.
+
+/// What Rust does with a TS logging service.
+#[module]
+struct LoggingProbe;
+
+#[module]
+impl LoggingProbe {
+    /// Its published state on the engine thread.
+    pub(crate) fn read(services: Instance<ServiceProvider>) -> String {
+        let logging = service::<dyn LoggingService>(&services);
+        format!(
+            "{} {}",
+            logging.min_level().as_str(),
+            logging.log_file_path().unwrap_or_else(|| "none".to_owned())
+        )
+    }
+
+    /// Writes entries and flushes on the engine thread.
+    pub(crate) async fn here(services: Instance<ServiceProvider>) -> String {
+        let logging = service::<dyn LoggingService>(&services);
+        logging.info("probe.here", "from-engine");
+        logging.set_min_level("debug".to_owned());
+        match logging.flush().await {
+            Ok(()) => "flushed".to_owned(),
+            Err(error) => format!("error {error}"),
+        }
+    }
+
+    /// Writes and flushes from another thread.
+    pub(crate) async fn elsewhere(services: Instance<ServiceProvider>) -> String {
+        elsewhere(&services, |provider| {
+            let logging = provider.required_service::<dyn LoggingService>().unwrap();
+            logging.debug("probe.elsewhere", "from-worker");
+            match block_on(logging.flush()) {
+                Ok(()) => "flushed".to_owned(),
+                Err(error) => format!("error {error}"),
+            }
+        })
+        .await
+    }
+}
+
+const LOGGING: &str = r#"import { mount, signal, Text } from "nsh";
+import { ContractState, LoggingProbe, LoggingService, RayXAppBuilder } from "test/app";
+
+class MyLogger {
+  logging = new ContractState({ minLevel: "info", filePath: "/virtual/ts.log" });
+  entries = [];
+  flushes = 0;
+  write(level, target, message) {
+    this.entries.push(`${level}:${target}:${message}`);
+  }
+  setMinLevel(level) {
+    this.logging.publish({ ...this.logging.value, minLevel: level });
+  }
+  async flush() {
+    this.flushes += 1;
+    if (this.flushes > 2) throw new Error("flush limit");
+  }
+}
+
+const shown = signal("waiting");
+setTimeout(async () => {
+  const lines = [];
+  let mine;
+  try {
+    const services = await new RayXAppBuilder()
+      .addSingletonAs(LoggingService, () => (mine = new MyLogger()))
+      .addHostFakes()
+      .start();
+    lines.push(LoggingProbe.read(services));
+    lines.push(await LoggingProbe.here(services));
+    lines.push(await LoggingProbe.elsewhere(services));
+    lines.push(LoggingProbe.read(services));
+    // The class over it: RayX's class, the implementation behind.
+    const logger = services.getRequiredService(LoggingService);
+    const changes = [];
+    const stop = logger.onChange((state) => changes.push(state.minLevel));
+    logger.warn("ts.class", "from-class");
+    logger.setMinLevel("warn");
+    for (let i = 0; i < 40 && changes.length === 0; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    stop();
+    lines.push(`${logger.minLevel} ${logger.logFilePath}`);
+    lines.push(changes.join(","));
+    try {
+      await logger.flush();
+      lines.push("no-error");
+    } catch (error) {
+      lines.push(String(error.message ?? error).includes("flush limit") ? "flush-error" : `${error}`);
+    }
+    lines.push(mine.entries.join(";"));
+  } catch (error) {
+    lines.push(`threw ${error}`);
+  }
+  shown.set(`done ${lines.join("|")}`);
+}, 0);
+
+mount(() => <Text>{shown()}</Text>);
+"#;
+
+#[test]
+fn a_logging_service_written_in_ts_is_the_app_s() {
+    let shown = headless::run(registry(), LOGGING);
+    let parts = lines(&shown);
+    assert_eq!(parts[0], "done info /virtual/ts.log", "{shown}");
+    assert_eq!(parts[1], "flushed", "{shown}");
+    assert_eq!(parts[2], "flushed", "{shown}");
+    assert_eq!(parts[3], "debug /virtual/ts.log", "{shown}");
+    assert_eq!(parts[4], "warn /virtual/ts.log", "{shown}");
+    assert_eq!(parts[5], "warn", "{shown}");
+    assert_eq!(parts[6], "flush-error", "{shown}");
+    assert_eq!(
+        parts[7],
+        "info:probe.here:from-engine;debug:probe.elsewhere:from-worker;warn:ts.class:from-class",
+        "{shown}"
+    );
+    assert_eq!(parts.len(), 8, "{shown}");
 }
