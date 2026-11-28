@@ -26,7 +26,7 @@ static ROOTS: Mutex<Vec<ServiceProvider>> = Mutex::new(Vec::new());
 
 #[component]
 fn Root() -> impl IntoElement {
-    add_host_fakes(RayXAppBuilder::new().add_storage()).start();
+    add_host_fakes(RayXAppBuilder::new().add_default_key_value_store()).start();
     dynamic(move || match app_state() {
         AppState::Ready => {
             ROOTS.lock().unwrap().push(app_services().unwrap());

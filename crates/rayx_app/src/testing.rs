@@ -49,7 +49,12 @@ use crate::services::platform::{PlatformInfoService, PlatformSnapshot, TextDirec
 use crate::services::selection::{
     SelectionAreaId, SelectionError, SelectionService, SelectionState, SelectionStatus,
 };
-use crate::services::storage::{KeyValueStore, StorageCapabilities, StorageError};
+use crate::services::sqlite::{
+    SQLiteStorage, SqlError, SqlExecResult, SqlMigration, SqlRow, SqlStatement, SqlValue,
+};
+use crate::services::storage::{
+    KeyValueStore, SecureKeyValueStore, StorageCapabilities, StorageError, StorageSecurityLevel,
+};
 use crate::services::suspension::{
     SuspensionError, SuspensionEvent, SuspensionEventKind, SuspensionEventReason,
     SuspensionService, SuspensionSnapshot,
@@ -465,6 +470,313 @@ impl KeyValueStore for FakeKeyValueStore {
         self.with(move |buckets| {
             buckets.remove(&bucket);
         })
+    }
+}
+
+/// A secure key-value store in memory (values live as long as the store), reporting
+/// `secure: true` by default (or the capabilities given to
+/// [`FakeSecureKeyValueStore::with_capabilities`]).
+pub struct FakeSecureKeyValueStore {
+    capabilities: StorageCapabilities,
+    buckets: Mutex<BTreeMap<String, BTreeMap<String, Vec<u8>>>>,
+}
+
+impl Default for FakeSecureKeyValueStore {
+    fn default() -> Self {
+        Self {
+            capabilities: StorageCapabilities {
+                persistent: false,
+                secure: true,
+                security_level: StorageSecurityLevel::None,
+                hardware_backed: false,
+            },
+            buckets: Mutex::default(),
+        }
+    }
+}
+
+impl FakeSecureKeyValueStore {
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    /// An empty secure store reporting `capabilities`.
+    pub fn with_capabilities(capabilities: StorageCapabilities) -> Arc<Self> {
+        Arc::new(Self {
+            capabilities,
+            buckets: Mutex::default(),
+        })
+    }
+
+    fn with<R>(
+        &self,
+        f: impl FnOnce(&mut BTreeMap<String, BTreeMap<String, Vec<u8>>>) -> R,
+    ) -> BoxFuture<'_, Result<R, StorageError>>
+    where
+        R: Send + 'static,
+    {
+        futures::future::ready(Ok(f(&mut lock(&self.buckets)))).boxed()
+    }
+}
+
+impl SecureKeyValueStore for FakeSecureKeyValueStore {
+    fn capabilities(&self) -> StorageCapabilities {
+        self.capabilities
+    }
+
+    fn get(
+        &self,
+        bucket: String,
+        key: String,
+    ) -> BoxFuture<'_, Result<Option<Vec<u8>>, StorageError>> {
+        self.with(move |buckets| {
+            buckets
+                .get(&bucket)
+                .and_then(|values| values.get(&key))
+                .cloned()
+        })
+    }
+
+    fn set(
+        &self,
+        bucket: String,
+        key: String,
+        value: Vec<u8>,
+    ) -> BoxFuture<'_, Result<(), StorageError>> {
+        self.with(move |buckets| {
+            buckets.entry(bucket).or_default().insert(key, value);
+        })
+    }
+
+    fn remove(&self, bucket: String, key: String) -> BoxFuture<'_, Result<bool, StorageError>> {
+        self.with(move |buckets| {
+            buckets
+                .get_mut(&bucket)
+                .is_some_and(|values| values.remove(&key).is_some())
+        })
+    }
+
+    fn keys(&self, bucket: String) -> BoxFuture<'_, Result<Vec<String>, StorageError>> {
+        self.with(move |buckets| {
+            buckets
+                .get(&bucket)
+                .map(|values| values.keys().cloned().collect())
+                .unwrap_or_default()
+        })
+    }
+
+    fn clear(&self, bucket: String) -> BoxFuture<'_, Result<(), StorageError>> {
+        self.with(move |buckets| {
+            buckets.remove(&bucket);
+        })
+    }
+}
+
+/// Recorded state for a single database in [`FakeSQLiteStorage`].
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FakeSQLiteDatabase {
+    pub migrations: Vec<SqlMigration>,
+    pub executed: Vec<SqlStatement>,
+    pub checkpoints: usize,
+    pub vacuums: usize,
+}
+
+/// An NSH-free, SQLite-free fake of [`SQLiteStorage`] for unit tests. It tracks opened
+/// databases, applied migrations, executed statements, checkpoints, vacuums, and closes, and
+/// returns queued query / execute responses configured by the test.
+#[derive(Default)]
+pub struct FakeSQLiteStorage {
+    databases: Mutex<BTreeMap<String, FakeSQLiteDatabase>>,
+    query_responses: Mutex<Vec<Result<Vec<SqlRow>, SqlError>>>,
+    exec_responses: Mutex<Vec<Result<SqlExecResult, SqlError>>>,
+}
+
+impl FakeSQLiteStorage {
+    pub fn new() -> Arc<Self> {
+        Arc::default()
+    }
+
+    /// Queues the next response returned by `query` or `query_one`.
+    pub fn push_query_result(&self, result: Result<Vec<SqlRow>, SqlError>) {
+        lock(&self.query_responses).push(result);
+    }
+
+    /// Queues the next response returned by `execute` (or each statement in `execute_batch`).
+    pub fn push_exec_result(&self, result: Result<SqlExecResult, SqlError>) {
+        lock(&self.exec_responses).push(result);
+    }
+
+    /// Snapshot of an open database's recorded state, if open.
+    pub fn database(&self, name: &str) -> Option<FakeSQLiteDatabase> {
+        lock(&self.databases).get(name).cloned()
+    }
+
+    /// Names of all currently open databases.
+    pub fn open_databases(&self) -> Vec<String> {
+        lock(&self.databases).keys().cloned().collect()
+    }
+
+    fn next_exec(&self) -> Result<SqlExecResult, SqlError> {
+        let mut responses = lock(&self.exec_responses);
+        if responses.is_empty() {
+            Ok(SqlExecResult::default())
+        } else {
+            responses.remove(0)
+        }
+    }
+
+    fn next_query(&self) -> Result<Vec<SqlRow>, SqlError> {
+        let mut responses = lock(&self.query_responses);
+        if responses.is_empty() {
+            Ok(Vec::new())
+        } else {
+            responses.remove(0)
+        }
+    }
+}
+
+impl SQLiteStorage for FakeSQLiteStorage {
+    fn open(
+        &self,
+        name: String,
+        migrations: Vec<SqlMigration>,
+    ) -> BoxFuture<'_, Result<(), SqlError>> {
+        if name.trim().is_empty() {
+            return futures::future::ready(Err(SqlError::InvalidName(
+                "database name cannot be empty".into(),
+            )))
+            .boxed();
+        }
+        let mut dbs = lock(&self.databases);
+        let entry = dbs.entry(name).or_default();
+        for migration in migrations {
+            if !entry
+                .migrations
+                .iter()
+                .any(|applied| applied.version == migration.version)
+            {
+                entry.migrations.push(migration);
+            }
+        }
+        futures::future::ready(Ok(())).boxed()
+    }
+
+    fn execute(
+        &self,
+        db: String,
+        sql: String,
+        params: Vec<SqlValue>,
+    ) -> BoxFuture<'_, Result<SqlExecResult, SqlError>> {
+        let result = {
+            let mut dbs = lock(&self.databases);
+            match dbs.get_mut(&db) {
+                Some(entry) => {
+                    entry.executed.push(SqlStatement { sql, params });
+                    Ok(())
+                }
+                None => Err(SqlError::NotOpen(db)),
+            }
+        }
+        .and_then(|()| self.next_exec());
+        futures::future::ready(result).boxed()
+    }
+
+    fn query(
+        &self,
+        db: String,
+        sql: String,
+        params: Vec<SqlValue>,
+    ) -> BoxFuture<'_, Result<Vec<BTreeMap<String, SqlValue>>, SqlError>> {
+        let result = {
+            let mut dbs = lock(&self.databases);
+            match dbs.get_mut(&db) {
+                Some(entry) => {
+                    entry.executed.push(SqlStatement { sql, params });
+                    Ok(())
+                }
+                None => Err(SqlError::NotOpen(db)),
+            }
+        }
+        .and_then(|()| self.next_query());
+        futures::future::ready(result).boxed()
+    }
+
+    fn query_one(
+        &self,
+        db: String,
+        sql: String,
+        params: Vec<SqlValue>,
+    ) -> BoxFuture<'_, Result<Option<BTreeMap<String, SqlValue>>, SqlError>> {
+        let result = {
+            let mut dbs = lock(&self.databases);
+            match dbs.get_mut(&db) {
+                Some(entry) => {
+                    entry.executed.push(SqlStatement { sql, params });
+                    Ok(())
+                }
+                None => Err(SqlError::NotOpen(db)),
+            }
+        }
+        .and_then(|()| self.next_query().map(|rows| rows.into_iter().next()));
+        futures::future::ready(result).boxed()
+    }
+
+    fn execute_batch(
+        &self,
+        db: String,
+        statements: Vec<SqlStatement>,
+    ) -> BoxFuture<'_, Result<Vec<SqlExecResult>, SqlError>> {
+        let result = {
+            let mut dbs = lock(&self.databases);
+            match dbs.get_mut(&db) {
+                Some(entry) => {
+                    entry.executed.extend(statements.clone());
+                    Ok(())
+                }
+                None => Err(SqlError::NotOpen(db)),
+            }
+        }
+        .and_then(|()| {
+            let mut results = Vec::with_capacity(statements.len());
+            for _ in &statements {
+                results.push(self.next_exec()?);
+            }
+            Ok(results)
+        });
+        futures::future::ready(result).boxed()
+    }
+
+    fn checkpoint(&self, db: String) -> BoxFuture<'_, Result<(), SqlError>> {
+        let mut dbs = lock(&self.databases);
+        let result = match dbs.get_mut(&db) {
+            Some(entry) => {
+                entry.checkpoints += 1;
+                Ok(())
+            }
+            None => Err(SqlError::NotOpen(db)),
+        };
+        futures::future::ready(result).boxed()
+    }
+
+    fn vacuum(&self, db: String) -> BoxFuture<'_, Result<(), SqlError>> {
+        let mut dbs = lock(&self.databases);
+        let result = match dbs.get_mut(&db) {
+            Some(entry) => {
+                entry.vacuums += 1;
+                Ok(())
+            }
+            None => Err(SqlError::NotOpen(db)),
+        };
+        futures::future::ready(result).boxed()
+    }
+
+    fn close(&self, db: String) -> BoxFuture<'_, Result<(), SqlError>> {
+        let mut dbs = lock(&self.databases);
+        let result = match dbs.remove(&db) {
+            Some(_) => Ok(()),
+            None => Err(SqlError::NotOpen(db)),
+        };
+        futures::future::ready(result).boxed()
     }
 }
 

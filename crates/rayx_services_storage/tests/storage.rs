@@ -91,9 +91,9 @@ fn json_values_round_trip_through_a_bucket() {
 }
 
 #[test]
-fn add_in_memory_storage_registers_one_shared_store() {
+fn add_in_memory_key_value_store_registers_one_shared_store() {
     let services = RayXAppBuilder::new()
-        .add_in_memory_storage()
+        .add_in_memory_key_value_store()
         .build()
         .unwrap();
     let store = services.required_service::<dyn KeyValueStore>().unwrap();
@@ -107,16 +107,48 @@ fn add_in_memory_storage_registers_one_shared_store() {
 }
 
 #[test]
-fn add_storage_registers_the_persistent_store_and_each_replaces_the_other() {
-    let services = RayXAppBuilder::new().add_storage().build().unwrap();
+fn add_in_memory_secure_key_value_store_registers_secure_store_independently() {
+    use rayx_app::services::storage::{SecureKeyValueStore, StorageSecurityLevel};
+
+    let services = RayXAppBuilder::new()
+        .add_in_memory_key_value_store()
+        .add_in_memory_secure_key_value_store()
+        .build()
+        .unwrap();
+    let standard = services.required_service::<dyn KeyValueStore>().unwrap();
+    let secure = services
+        .required_service::<dyn SecureKeyValueStore>()
+        .unwrap();
+    assert!(!standard.capabilities().secure);
+    assert!(secure.capabilities().secure);
+    assert!(!secure.capabilities().persistent);
+    assert_eq!(
+        secure.capabilities().security_level,
+        StorageSecurityLevel::None
+    );
+    assert!(!secure.capabilities().hardware_backed);
+    block_on(secure.set("auth".into(), "token".into(), b"secret".to_vec())).unwrap();
+    assert_eq!(
+        block_on(secure.get("auth".into(), "token".into())).unwrap(),
+        Some(b"secret".to_vec())
+    );
+    assert_eq!(get(standard.as_ref(), "auth", "token"), None);
+}
+
+#[test]
+fn add_default_key_value_store_registers_the_persistent_store_and_each_replaces_the_other() {
+    let services = RayXAppBuilder::new()
+        .add_default_key_value_store()
+        .build()
+        .unwrap();
     let store = services.required_service::<dyn KeyValueStore>().unwrap();
     assert!(store.capabilities().persistent);
     // Outside an NSH surface there is no storage to load.
     assert!(block_on(store.get("b".into(), "k".into())).is_err());
 
     let services = RayXAppBuilder::new()
-        .add_storage()
-        .add_in_memory_storage()
+        .add_default_key_value_store()
+        .add_in_memory_key_value_store()
         .build()
         .unwrap();
     // The persistent store's startup went with it: startup runs without NSH.
@@ -130,8 +162,8 @@ fn add_storage_registers_the_persistent_store_and_each_replaces_the_other() {
     assert!(!store.capabilities().persistent);
 
     let services = RayXAppBuilder::new()
-        .add_in_memory_storage()
-        .add_storage()
+        .add_in_memory_key_value_store()
+        .add_default_key_value_store()
         .build()
         .unwrap();
     let store = services.required_service::<dyn KeyValueStore>().unwrap();
@@ -148,13 +180,13 @@ fn the_later_registration_of_a_store_wins() {
     builder
         .services_mut()
         .replace_service::<dyn KeyValueStore>(Arc::clone(&custom));
-    let services = builder.add_in_memory_storage().build().unwrap();
+    let services = builder.add_in_memory_key_value_store().build().unwrap();
     let store = services.required_service::<dyn KeyValueStore>().unwrap();
     assert!(!Arc::ptr_eq(&store, &custom));
     assert_eq!(get(store.as_ref(), "b", "k"), None);
 
     // A store the app registers after it replaces its.
-    let mut builder = RayXAppBuilder::new().add_in_memory_storage();
+    let mut builder = RayXAppBuilder::new().add_in_memory_key_value_store();
     builder
         .services_mut()
         .replace_service::<dyn KeyValueStore>(Arc::clone(&custom));

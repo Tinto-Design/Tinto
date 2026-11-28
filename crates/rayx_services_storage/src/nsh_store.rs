@@ -24,7 +24,9 @@ use rayx_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
 };
-use rayx_app::services::storage::{KeyValueStore, Result, StorageCapabilities, StorageError};
+use rayx_app::services::storage::{
+    KeyValueStore, Result, StorageCapabilities, StorageError, StorageSecurityLevel,
+};
 use rayx_app_nsh::EngineRunner;
 
 /// The prefix of every key RayX keeps in NSH's storage: `rayx/<bucket>/<key>`, with `%` and `/`
@@ -142,17 +144,17 @@ fn clear_in(backend: &dyn Backend, bucket: &str) {
     }
 }
 
-/// RayX's [`KeyValueStore`] on NSH: values in NSH's storage under [`STORAGE_PREFIX`],
-/// persistent wherever NSH keeps the app's storage. `add_storage()` registers one per provider
-/// as the app's `dyn KeyValueStore`; the stores of the surfaces over one NSH storage share its
-/// entries through NSH.
-pub(crate) struct NshKeyValueStore {
+/// RayX's default [`KeyValueStore`] on NSH: values in NSH's storage under [`STORAGE_PREFIX`],
+/// persistent wherever NSH keeps the app's storage. `add_default_key_value_store()` registers one
+/// per provider as the app's `dyn KeyValueStore`; the stores of the surfaces over one NSH storage
+/// share its entries through NSH.
+pub struct DefaultKeyValueStore {
     backend: Arc<dyn Backend>,
     /// The runner of its surface, which runs its calls on the engine thread from elsewhere.
     runner: Option<EngineRunner>,
 }
 
-impl NshKeyValueStore {
+impl DefaultKeyValueStore {
     /// The store of NSH's storage of the surface `runner` runs.
     pub(crate) fn new(runner: Option<EngineRunner>) -> Self {
         Self::over(Arc::new(NshStorage), runner)
@@ -203,11 +205,13 @@ impl NshKeyValueStore {
     }
 }
 
-impl KeyValueStore for NshKeyValueStore {
+impl KeyValueStore for DefaultKeyValueStore {
     fn capabilities(&self) -> StorageCapabilities {
         StorageCapabilities {
             persistent: true,
             secure: false,
+            security_level: StorageSecurityLevel::None,
+            hardware_backed: false,
         }
     }
 
@@ -235,16 +239,16 @@ impl KeyValueStore for NshKeyValueStore {
     }
 }
 
-/// A provider's start of its store: the startup service `add_storage()` registers (keyed by
-/// `dyn KeyValueStore`, which the input map and history initialize after). It reads NSH's
-/// storage once on the engine thread, so NSH loads what the device holds as the app starts.
+/// A provider's start of its store: the startup service `add_default_key_value_store()` registers
+/// (keyed by `dyn KeyValueStore`, which the input map and history initialize after). It reads
+/// NSH's storage once on the engine thread, so NSH loads what the device holds as the app starts.
 pub(crate) struct StorageStartup {
-    store: Arc<NshKeyValueStore>,
+    store: Arc<DefaultKeyValueStore>,
     initialization: StartupInitializationState,
 }
 
 impl StorageStartup {
-    pub(crate) fn new(store: Arc<NshKeyValueStore>) -> Self {
+    pub(crate) fn new(store: Arc<DefaultKeyValueStore>) -> Self {
         Self {
             store,
             initialization: StartupInitializationState::default(),
@@ -328,8 +332,8 @@ mod tests {
         }
     }
 
-    fn store(fake: &Fake) -> NshKeyValueStore {
-        NshKeyValueStore::over(Arc::new(fake.clone()), None)
+    fn store(fake: &Fake) -> DefaultKeyValueStore {
+        DefaultKeyValueStore::over(Arc::new(fake.clone()), None)
     }
 
     fn reachable(fake: &Fake, on: bool) {
@@ -341,15 +345,15 @@ mod tests {
         call.now_or_never().expect("the store answers at once")
     }
 
-    fn get(store: &NshKeyValueStore, bucket: &str, key: &str) -> Result<Option<Vec<u8>>> {
+    fn get(store: &DefaultKeyValueStore, bucket: &str, key: &str) -> Result<Option<Vec<u8>>> {
         now(store.get(bucket.into(), key.into()))
     }
 
-    fn set(store: &NshKeyValueStore, bucket: &str, key: &str, value: &[u8]) -> Result<()> {
+    fn set(store: &DefaultKeyValueStore, bucket: &str, key: &str, value: &[u8]) -> Result<()> {
         now(store.set(bucket.into(), key.into(), value.to_vec()))
     }
 
-    fn keys(store: &NshKeyValueStore, bucket: &str) -> Vec<String> {
+    fn keys(store: &DefaultKeyValueStore, bucket: &str) -> Vec<String> {
         now(store.keys(bucket.into())).unwrap()
     }
 

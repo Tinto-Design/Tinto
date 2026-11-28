@@ -105,8 +105,12 @@ pub mod services {
     pub use rayx_services_platform as platform;
     #[cfg(feature = "selection")]
     pub use rayx_services_selection as selection;
+    #[cfg(feature = "sqlite")]
+    pub use rayx_services_sqlite as sqlite;
     #[cfg(feature = "storage")]
     pub use rayx_services_storage as storage;
+    #[cfg(feature = "storage_sqlite")]
+    pub use rayx_services_storage_sqlite as storage_sqlite;
     #[cfg(feature = "suspension")]
     pub use rayx_services_suspension as suspension;
     #[cfg(feature = "theme")]
@@ -190,8 +194,12 @@ pub mod __private {
         rayx_services_platform::register(registry);
         #[cfg(feature = "selection")]
         rayx_services_selection::register(registry);
+        #[cfg(feature = "sqlite")]
+        rayx_services_sqlite::register(registry);
         #[cfg(feature = "storage")]
         rayx_services_storage::register(registry);
+        #[cfg(feature = "storage_sqlite")]
+        rayx_services_storage_sqlite::register(registry);
         #[cfg(feature = "suspension")]
         rayx_services_suspension::register(registry);
         #[cfg(feature = "theme")]
@@ -243,8 +251,12 @@ pub mod prelude {
     pub use rayx_services_platform::PlatformAppBuilderExt;
     #[cfg(feature = "selection")]
     pub use rayx_services_selection::SelectionAppBuilderExt;
+    #[cfg(feature = "sqlite")]
+    pub use rayx_services_sqlite::SQLiteAppBuilderExt;
     #[cfg(feature = "storage")]
     pub use rayx_services_storage::StorageAppBuilderExt;
+    #[cfg(feature = "storage_sqlite")]
+    pub use rayx_services_storage_sqlite::StorageSQLiteAppBuilderExt;
     #[cfg(feature = "suspension")]
     pub use rayx_services_suspension::SuspensionAppBuilderExt;
     #[cfg(feature = "theme")]

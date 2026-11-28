@@ -222,7 +222,7 @@ fn persistent_history_keeps_its_journal_in_rayx_s_storage() {
 
     let app = App::start(
         RayXAppBuilder::new()
-            .add_in_memory_storage()
+            .add_in_memory_key_value_store()
             .add_operations()
             .add_persistent_history(),
     );

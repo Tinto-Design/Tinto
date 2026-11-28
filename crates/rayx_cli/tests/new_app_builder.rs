@@ -162,7 +162,7 @@ fn a_mixed_app_builds_and_starts_the_app_before_it_uses_a_service() {
         "import { DevLayer, KeyValueStore, RayXAppBuilder } from \"hello/native\";",
     );
     let built = at(&tsx, "new RayXAppBuilder()");
-    let services = at(&tsx, ".addStorage()");
+    let services = at(&tsx, ".addDefaultKeyValueStore()");
     let started = at(&tsx, ".start()");
     let resolved = at(&tsx, "services.getRequiredService(KeyValueStore)");
     assert!(

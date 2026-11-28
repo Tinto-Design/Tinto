@@ -15,6 +15,7 @@ pub mod navigation;
 pub mod operations;
 pub mod platform;
 pub mod selection;
+pub mod sqlite;
 pub mod storage;
 pub mod suspension;
 pub mod theme;

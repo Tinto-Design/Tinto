@@ -19,6 +19,15 @@ pub enum StorageError {
     /// The store's backend failed.
     #[error("the storage backend failed: {0}")]
     Backend(String),
+    /// No OS keystore / keychain is available to unlock or persist the master key.
+    #[error("the OS keystore is unavailable: {0}")]
+    KeystoreUnavailable(String),
+    /// Stored ciphertext failed authentication or could not be decrypted.
+    #[error("failed to decrypt stored value: {0}")]
+    DecryptionFailed(String),
+    /// Secure storage on web requires a key provider / passphrase or explicit best-effort opt-in.
+    #[error("web secure storage requires an explicit opt-in or key provider: {0}")]
+    WebOptInRequired(String),
     /// The call failed (a TS implementation threw, the engine is gone).
     #[error("{0}")]
     Failed(ContractFailure),

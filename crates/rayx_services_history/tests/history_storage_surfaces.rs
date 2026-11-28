@@ -33,7 +33,9 @@ static ROOTS: Mutex<Vec<ServiceProvider>> = Mutex::new(Vec::new());
 
 #[component]
 fn Root() -> impl IntoElement {
-    let mut builder = RayXAppBuilder::new().add_storage().add_persistent_history();
+    let mut builder = RayXAppBuilder::new()
+        .add_default_key_value_store()
+        .add_persistent_history();
     builder
         .services_mut()
         .add_singleton_as::<dyn OperationService>(

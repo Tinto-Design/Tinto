@@ -192,7 +192,9 @@ fn Root() -> impl IntoElement {
 
 /// RayX's NSH store and persistent history, with fake operations.
 fn with_history<B: AppBuilder>(builder: B) -> B {
-    let mut builder = builder.add_storage().add_persistent_history();
+    let mut builder = builder
+        .add_default_key_value_store()
+        .add_persistent_history();
     builder
         .services_mut()
         .add_singleton_as::<dyn OperationService>(

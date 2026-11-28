@@ -192,7 +192,7 @@ fn the_builder_methods_register_the_history_and_require_what_it_needs() {
     );
     assert!(shown.starts_with("done threw"), "{shown}");
     assert!(shown.contains("KeyValueStore"), "{shown}");
-    assert!(shown.contains("addStorage"), "{shown}");
+    assert!(shown.contains("addDefaultKeyValueStore"), "{shown}");
 }
 
 const TSX: &str = r#"import { mount, signal, Text } from "nsh";

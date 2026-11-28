@@ -27,6 +27,7 @@ fn the_fake_is_a_store_resolved_by_trait() {
             StorageCapabilities {
                 persistent: true,
                 secure: false,
+                ..StorageCapabilities::default()
             },
         ) as Arc<dyn KeyValueStore>);
     let services = builder.build().unwrap();

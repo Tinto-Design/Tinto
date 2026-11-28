@@ -110,7 +110,7 @@ fn without_a_store_the_start_names_what_to_add() {
     let shown = testing::run(set(), WITHOUT_STORE);
     assert!(shown.starts_with("done rejected"), "{shown}");
     assert!(shown.contains("KeyValueStore"), "{shown}");
-    assert!(shown.contains("addStorage"), "{shown}");
+    assert!(shown.contains("addDefaultKeyValueStore"), "{shown}");
 }
 
 #[test]

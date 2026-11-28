@@ -223,7 +223,7 @@ fn without_a_store_the_build_names_what_to_add() {
     let error = error.to_string();
     assert!(error.contains("HistoryStore"), "{error}");
     assert!(error.contains("KeyValueStore"), "{error}");
-    assert!(error.contains("add_storage()"), "{error}");
+    assert!(error.contains("add_default_key_value_store()"), "{error}");
     assert!(error.contains("rayx_services_storage"), "{error}");
 }
 

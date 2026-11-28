@@ -1,17 +1,33 @@
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use super::{KeyValueStore, Result, StorageError};
+use super::{KeyValueStore, Result, SecureKeyValueStore, StorageError};
 
-/// A bucket of a [`KeyValueStore`], storing values as JSON: `store.bucket("drafts")`.
+enum BucketStore<'a> {
+    Standard(&'a dyn KeyValueStore),
+    Secure(&'a dyn SecureKeyValueStore),
+}
+
+/// A bucket of a [`KeyValueStore`] or [`SecureKeyValueStore`], storing values as JSON:
+/// `store.bucket("drafts")`.
 pub struct StorageBucket<'a> {
-    store: &'a dyn KeyValueStore,
+    store: BucketStore<'a>,
     name: String,
 }
 
 impl<'a> StorageBucket<'a> {
     pub(super) fn new(store: &'a dyn KeyValueStore, name: String) -> Self {
-        Self { store, name }
+        Self {
+            store: BucketStore::Standard(store),
+            name,
+        }
+    }
+
+    pub(super) fn new_secure(store: &'a dyn SecureKeyValueStore, name: String) -> Self {
+        Self {
+            store: BucketStore::Secure(store),
+            name,
+        }
     }
 
     /// The bucket's name.
@@ -22,9 +38,12 @@ impl<'a> StorageBucket<'a> {
     /// Stores `value` at `key` as JSON.
     pub async fn set_json<T: Serialize + ?Sized>(&self, key: &str, value: &T) -> Result<()> {
         let bytes = serde_json::to_vec(value).map_err(|error| self.serialization(key, error))?;
-        self.store
-            .set(self.name.clone(), key.to_owned(), bytes)
-            .await
+        match self.store {
+            BucketStore::Standard(store) => {
+                store.set(self.name.clone(), key.to_owned(), bytes).await
+            }
+            BucketStore::Secure(store) => store.set(self.name.clone(), key.to_owned(), bytes).await,
+        }
     }
 
     /// The JSON value at `key`; [`StorageError::MissingKey`] when there is none.
@@ -39,9 +58,11 @@ impl<'a> StorageBucket<'a> {
 
     /// The JSON value at `key`, if there is one.
     pub async fn try_get_json<T: DeserializeOwned>(&self, key: &str) -> Result<Option<T>> {
-        self.store
-            .get(self.name.clone(), key.to_owned())
-            .await?
+        let bytes = match self.store {
+            BucketStore::Standard(store) => store.get(self.name.clone(), key.to_owned()).await?,
+            BucketStore::Secure(store) => store.get(self.name.clone(), key.to_owned()).await?,
+        };
+        bytes
             .map(|bytes| {
                 serde_json::from_slice(&bytes).map_err(|error| self.serialization(key, error))
             })
@@ -50,17 +71,26 @@ impl<'a> StorageBucket<'a> {
 
     /// Removes the value at `key`; whether there was one.
     pub async fn remove(&self, key: &str) -> Result<bool> {
-        self.store.remove(self.name.clone(), key.to_owned()).await
+        match self.store {
+            BucketStore::Standard(store) => store.remove(self.name.clone(), key.to_owned()).await,
+            BucketStore::Secure(store) => store.remove(self.name.clone(), key.to_owned()).await,
+        }
     }
 
     /// The bucket's keys, sorted.
     pub async fn keys(&self) -> Result<Vec<String>> {
-        self.store.keys(self.name.clone()).await
+        match self.store {
+            BucketStore::Standard(store) => store.keys(self.name.clone()).await,
+            BucketStore::Secure(store) => store.keys(self.name.clone()).await,
+        }
     }
 
     /// Removes every value in the bucket.
     pub async fn clear(&self) -> Result<()> {
-        self.store.clear(self.name.clone()).await
+        match self.store {
+            BucketStore::Standard(store) => store.clear(self.name.clone()).await,
+            BucketStore::Secure(store) => store.clear(self.name.clone()).await,
+        }
     }
 
     fn serialization(&self, key: &str, error: serde_json::Error) -> StorageError {

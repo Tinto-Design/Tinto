@@ -28,7 +28,7 @@ pub fn App() -> impl IntoElement {
         .add_assets(|_| {})
         .add_fonts(|_| {})
         .add_theme(|_| {})
-        .add_storage()
+        .add_default_key_value_store()
         .add_operations()
         .add_history()
         .start();
