@@ -140,7 +140,7 @@ fn every_other_service_crate_is_reachable_under_its_feature() {
         .add_input_map(|_| {})
         .add_navigation(|_| {})
         .add_selection()
-        .add_storage()
+        .add_default_key_value_store()
         .add_operations()
         .add_history()
         .add_theme(|_| {});

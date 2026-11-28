@@ -35,7 +35,7 @@ const ROOTS: [(&str, &str, [&str; 9]); 2] = [
             ".addAssets()",
             ".addFonts()",
             ".addTheme()",
-            ".addStorage()",
+            ".addDefaultKeyValueStore()",
             ".addOperations()",
             ".addHistory()",
         ],
@@ -50,7 +50,7 @@ const ROOTS: [(&str, &str, [&str; 9]); 2] = [
             ".add_assets(|_| {})",
             ".add_fonts(|_| {})",
             ".add_theme(|_| {})",
-            ".add_storage()",
+            ".add_default_key_value_store()",
             ".add_operations()",
             ".add_history()",
         ],
@@ -178,7 +178,10 @@ fn service_of(call: &str) -> String {
         }
         snake.push(c.to_ascii_lowercase());
     }
-    snake
+    match snake.as_str() {
+        "default_key_value_store" => "storage".to_owned(),
+        _ => snake,
+    }
 }
 
 /// The `features` of the `rayx` dependency in a manifest.
@@ -315,15 +318,15 @@ fn the_app_s_readme_and_the_cli_s_docs_say_the_same() {
     let cli_readme = joined(read(&manifest_dir.join("README.md")));
     for needle in [
         "`features = [\"theme\", \"storage\", \"operations\", \"history\"]`; the defaults are the four services the host requires",
-        "`.addPlatform().addSuspension().addAssets().addFonts()` (the four the host requires, each replaceable by the app's own) then `.addTheme().addStorage().addOperations().addHistory()`",
-        "(`add_platform()`, `add_suspension()`, `add_assets(..)`, `add_fonts(..)`, then `add_theme(..)`, `add_storage()`, `add_operations()`, `add_history()`)",
+        "`.addPlatform().addSuspension().addAssets().addFonts()` (the four the host requires, each replaceable by the app's own) then `.addTheme().addDefaultKeyValueStore().addOperations().addHistory()`",
+        "(`add_platform()`, `add_suspension()`, `add_assets(..)`, `add_fonts(..)`, then `add_theme(..)`, `add_default_key_value_store()`, `add_operations()`, `add_history()`)",
     ] {
         assert!(cli_readme.contains(needle), "the CLI's README: `{needle}`");
     }
     let projects = joined(read(&manifest_dir.join("../../docs/cli/projects.md")));
     for needle in [
-        "`new RayXAppBuilder().addPlatform().addSuspension().addAssets().addFonts().addTheme().addStorage().addOperations().addHistory().start()`",
-        "`RayXAppBuilder::new().add_platform().add_suspension().add_assets(..).add_fonts(..).add_theme(..).add_storage().add_operations().add_history().start()`",
+        "`new RayXAppBuilder().addPlatform().addSuspension().addAssets().addFonts().addTheme().addDefaultKeyValueStore().addOperations().addHistory().start()`",
+        "`RayXAppBuilder::new().add_platform().add_suspension().add_assets(..).add_fonts(..).add_theme(..).add_default_key_value_store().add_operations().add_history().start()`",
         "Both register the four services the host requires (platform, suspension, assets and fonts) before the theme, storage and history",
         "`features = [\"theme\", \"storage\", \"operations\", \"history\"]`",
     ] {

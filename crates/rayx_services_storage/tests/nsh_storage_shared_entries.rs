@@ -36,7 +36,7 @@ fn one_at_a_time() -> MutexGuard<'static, ()> {
 
 #[component]
 fn Root() -> impl IntoElement {
-    add_host_fakes(RayXAppBuilder::new().add_storage()).start();
+    add_host_fakes(RayXAppBuilder::new().add_default_key_value_store()).start();
     dynamic(move || match app_state() {
         AppState::Ready => {
             ROOTS.lock().unwrap().push(app_services().unwrap());
@@ -210,7 +210,7 @@ const shown = signal("waiting");
 setTimeout(async () => {
   const lines: string[] = [];
   try {
-    const services = await new RayXAppBuilder().addHostFakes().addStorage().start();
+    const services = await new RayXAppBuilder().addHostFakes().addDefaultKeyValueStore().start();
     const storage = services.getRequiredService(KeyValueStore);
     await storage.set("prefs", "lang", "hr");
     await Storage.clear();

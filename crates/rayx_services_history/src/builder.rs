@@ -31,8 +31,10 @@ const JOURNAL_STORE_HINT: &str = "addHistoryWithStore(() => new MyStore()) in TS
                                   own dyn HistoryJournalStore";
 
 /// What an app keeping its history in its key-value store without one is told.
-const STORAGE_HINT: &str = "add_storage() (addStorage in TS) from rayx_services_storage, or \
-                            register your own dyn KeyValueStore";
+const STORAGE_HINT: &str = "add_default_key_value_store() (addDefaultKeyValueStore in TS) from \
+                            rayx_services_storage, add_sqlite_key_value_storage() \
+                            (addSQLiteKeyValueStorage in TS) from rayx_services_storage_sqlite, \
+                            or register your own dyn KeyValueStore";
 
 /// Registers RayX's history on an app builder.
 pub trait HistoryAppBuilderExt: AppBuilder {

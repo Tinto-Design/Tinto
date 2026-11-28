@@ -16,8 +16,10 @@ use crate::options_ts::InputMapOptions as TsInputMapOptions;
 use crate::service::{Loading, RayxInputMap};
 
 /// What an app registering RayX's input map without a key-value store is told.
-const STORAGE_HINT: &str = "add_storage() (addStorage in TS) from rayx_services_storage, or \
-                            register your own dyn KeyValueStore";
+const STORAGE_HINT: &str = "add_default_key_value_store() (addDefaultKeyValueStore in TS) from \
+                            rayx_services_storage, add_sqlite_key_value_storage() \
+                            (addSQLiteKeyValueStorage in TS) from rayx_services_storage_sqlite, \
+                            or register your own dyn KeyValueStore";
 
 /// Registers RayX's input map on an app builder.
 pub trait InputMapAppBuilderExt: AppBuilder {

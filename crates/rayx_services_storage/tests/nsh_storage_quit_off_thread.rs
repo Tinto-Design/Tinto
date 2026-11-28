@@ -44,7 +44,7 @@ fn build_app(mut builder: RayXAppBuilder) -> RayXAppBuilder {
     builder
         .services_mut()
         .add_singleton_as::<dyn SuspensionService>(suspension() as Arc<dyn SuspensionService>);
-    add_host_fakes(builder.add_storage())
+    add_host_fakes(builder.add_default_key_value_store())
 }
 
 #[component]

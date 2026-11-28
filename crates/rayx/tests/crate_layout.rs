@@ -117,7 +117,7 @@ fn assert_none(what: &str, problems: Vec<String>) {
 }
 
 /// The service crates, by the name after `rayx_services_`.
-const SERVICES: [&str; 14] = [
+const SERVICES: [&str; 16] = [
     "application_configuration",
     "assets",
     "commands",
@@ -129,7 +129,9 @@ const SERVICES: [&str; 14] = [
     "operations",
     "platform",
     "selection",
+    "sqlite",
     "storage",
+    "storage_sqlite",
     "suspension",
     "theme",
 ];
@@ -148,6 +150,7 @@ fn the_packages_are_exactly_the_final_set() {
         "rayx_app_nsh",
         "rayx_components",
         "rayx_devtools_protocol",
+        "rayx_sqlite_engine",
         "rayx-cli",
         "rayx-gallery",
     ]

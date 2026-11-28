@@ -1,4 +1,4 @@
-//! The app's key-value store on NSH (`add_storage()`), headless: it reads what the device's
+//! The app's default key-value store on NSH (`add_default_key_value_store()`), headless: it reads what the device's
 //! storage held, writes through NSH's storage on the engine thread at once, and a call made
 //! outside the engine answers once the engine ran it (through the engine runner), its write on
 //! the device by then.
@@ -61,7 +61,7 @@ impl StorageBackend for Device {
 }
 
 fn build_app(builder: RayXAppBuilder) -> RayXAppBuilder {
-    builder.add_storage()
+    builder.add_default_key_value_store()
 }
 
 /// Starts the app and, once it is ready, reads what the device held and writes on the engine

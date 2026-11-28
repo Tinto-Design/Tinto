@@ -424,11 +424,11 @@ a RayX app and pins it.
   `DevTools` and the `DevLayer` component),
   an `App.tsx` that builds the app's services with `new RayXAppBuilder()`,
   `.addPlatform().addSuspension().addAssets().addFonts()` (the four the host requires, each
-  replaceable by the app's own) then `.addTheme().addStorage().addOperations().addHistory()`,
+  replaceable by the app's own) then `.addTheme().addDefaultKeyValueStore().addOperations().addHistory()`,
   `await`s `start()` and resolves a service from the `ServiceProvider` it gives, and mounts
   `<DevLayer />` (absolute, out of the layout), its test and a README; for `rust` a root component
   that builds `RayXAppBuilder::new()` with the same services (`add_platform()`, `add_suspension()`,
-  `add_assets(..)`, `add_fonts(..)`, then `add_theme(..)`, `add_storage()`, `add_operations()`,
+  `add_assets(..)`, `add_fonts(..)`, then `add_theme(..)`, `add_default_key_value_store()`, `add_operations()`,
   `add_history()`) and calls `.start()`, shows `app_state()` and mounts `dev_layer()`. In a dev
   build the dev tools are the in-app agent a tool connects to and its layer; a release build has
   neither. `ts` has no Rust crate to hold RayX's classes, so it needs `--nsh-only`.

@@ -1,7 +1,8 @@
-//! The storage for TSX through NSH's engine, headless: `builder.addStorage()` (the set's class
-//! extension) registers RayX's store, which the `KeyValueStore` class reaches with promises, as
-//! text or JSON; the class is declared with its members, `addStorage` with its doc comment, and
-//! the contract a TS implementation follows as `KeyValueStoreContract`.
+//! The storage for TSX through NSH's engine, headless: `builder.addDefaultKeyValueStore()` (the
+//! set's class extension) registers RayX's default store, which the `KeyValueStore` class reaches
+//! with promises, as text or JSON; the classes are declared with their members,
+//! `addDefaultKeyValueStore` with its doc comment, and the contracts TS implementations follow as
+//! `KeyValueStoreContract` and `SecureKeyValueStoreContract`.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
@@ -21,7 +22,7 @@ const shown = signal("waiting");
 setTimeout(async () => {
   const lines = [];
   try {
-    const services = await new RayXAppBuilder().addHostFakes().addStorage().start();
+    const services = await new RayXAppBuilder().addHostFakes().addDefaultKeyValueStore().start();
     const storage = services.getRequiredService(KeyValueStore);
     lines.push(String(storage === services.getRequiredService(KeyValueStore)));
     lines.push(String(storage.capabilities.persistent));
@@ -50,10 +51,11 @@ fn the_key_value_store_class_reaches_the_store() {
 }
 
 #[test]
-fn the_class_the_contract_and_add_storage_are_declared() {
+fn the_class_the_contract_and_add_default_key_value_store_are_declared() {
     let ts = testing::declarations(&set());
     for declared in [
         "export declare class KeyValueStore {",
+        "export declare class SecureKeyValueStore {",
         "  get(bucket: string, key: string): Promise<string | null>;",
         "  set(bucket: string, key: string, value: string): Promise<void>;",
         "  getJson(bucket: string, key: string): Promise<unknown>;",
@@ -62,15 +64,20 @@ fn the_class_the_contract_and_add_storage_are_declared() {
         "  keys(bucket: string): Promise<(string)[]>;",
         "  clear(bucket: string): Promise<void>;",
         "export interface KeyValueStoreContract {",
-        "addStorage(): RayXAppBuilder;",
+        "export interface SecureKeyValueStoreContract {",
+        "export type StorageSecurityLevel =",
+        "export type StorageCapabilities =",
+        "addDefaultKeyValueStore(): RayXAppBuilder;",
     ] {
         assert!(ts.contains(declared), "no `{declared}` in\n{ts}");
     }
-    let add_storage = ts.find("addStorage(): RayXAppBuilder;").unwrap();
+    let add_storage = ts
+        .find("addDefaultKeyValueStore(): RayXAppBuilder;")
+        .unwrap();
     let before = ts[..add_storage].trim_end();
     assert!(
         before.ends_with("*/"),
-        "no doc comment on addStorage in\n{ts}"
+        "no doc comment on addDefaultKeyValueStore in\n{ts}"
     );
     let doc = &before[before.rfind("/**").unwrap()..];
     assert!(doc.contains("key-value store"), "{doc}");
@@ -78,8 +85,12 @@ fn the_class_the_contract_and_add_storage_are_declared() {
 }
 
 #[test]
-fn without_the_set_there_is_no_add_storage() {
+fn without_the_set_there_is_no_add_default_key_value_store() {
     let ts = testing::declarations(&testing::set(|_| {}));
-    assert!(!ts.contains("addStorage(): RayXAppBuilder;"), "{ts}");
+    assert!(
+        !ts.contains("addDefaultKeyValueStore(): RayXAppBuilder;"),
+        "{ts}"
+    );
     assert!(!ts.contains("class KeyValueStore"), "{ts}");
+    assert!(!ts.contains("class SecureKeyValueStore"), "{ts}");
 }

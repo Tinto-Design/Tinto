@@ -28,7 +28,9 @@ rayx_services_navigation = { workspace = true, optional = true }
 rayx_services_operations = { workspace = true, optional = true }
 rayx_services_platform = { workspace = true, optional = true }
 rayx_services_selection = { workspace = true, optional = true }
+rayx_services_sqlite = { workspace = true, optional = true }
 rayx_services_storage = { workspace = true, optional = true }
+rayx_services_storage_sqlite = { workspace = true, optional = true }
 rayx_services_suspension = { workspace = true, optional = true }
 rayx_services_theme = { workspace = true, optional = true }
 dxn_i18n.workspace = true
@@ -50,7 +52,9 @@ navigation = ["dep:rayx_services_navigation"]
 operations = ["dep:rayx_services_operations"]
 platform = ["dep:rayx_services_platform"]
 selection = ["dep:rayx_services_selection"]
+sqlite = ["dep:rayx_services_sqlite"]
 storage = ["dep:rayx_services_storage"]
+storage_sqlite = ["dep:rayx_services_storage_sqlite"]
 suspension = ["dep:rayx_services_suspension"]
 theme = ["dep:rayx_services_theme"]
 

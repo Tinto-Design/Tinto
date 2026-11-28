@@ -6,7 +6,7 @@
 use rayx::prelude::Registry;
 
 /// Each service's feature, its builder method in TS and whether the test's build enables it.
-pub const BUILDER_METHODS: [(&str, &str, bool); 13] = [
+pub const BUILDER_METHODS: [(&str, &str, bool); 15] = [
     (
         "application_configuration",
         "addApplicationConfiguration",
@@ -21,7 +21,17 @@ pub const BUILDER_METHODS: [(&str, &str, bool); 13] = [
     ("operations", "addOperations", cfg!(feature = "operations")),
     ("platform", "addPlatform", cfg!(feature = "platform")),
     ("selection", "addSelection", cfg!(feature = "selection")),
-    ("storage", "addStorage", cfg!(feature = "storage")),
+    ("sqlite", "addSQLiteStorage", cfg!(feature = "sqlite")),
+    (
+        "storage",
+        "addDefaultKeyValueStore",
+        cfg!(feature = "storage"),
+    ),
+    (
+        "storage_sqlite",
+        "addSQLiteKeyValueStorage",
+        cfg!(feature = "storage_sqlite"),
+    ),
     ("suspension", "addSuspension", cfg!(feature = "suspension")),
     ("theme", "addTheme", cfg!(feature = "theme")),
 ];
@@ -49,8 +59,12 @@ pub fn register_service_sets(registry: &mut Registry) {
     rayx::services::platform::register(registry);
     #[cfg(feature = "selection")]
     rayx::services::selection::register(registry);
+    #[cfg(feature = "sqlite")]
+    rayx::services::sqlite::register(registry);
     #[cfg(feature = "storage")]
     rayx::services::storage::register(registry);
+    #[cfg(feature = "storage_sqlite")]
+    rayx::services::storage_sqlite::register(registry);
     #[cfg(feature = "suspension")]
     rayx::services::suspension::register(registry);
     #[cfg(feature = "theme")]
