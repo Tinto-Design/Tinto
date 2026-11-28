@@ -1,147 +1,66 @@
-//! RayX's schema-driven relational SQLite storage service (`sqlite` feature).
+//! RayX's schema-driven relational SQLite storage service (`sqlite` feature): implementations of
+//! [`rayx_app::services::sqlite::SQLiteStorage`].
 //!
-//! Wave 0 compiling stub: Wave 1 (`sqlite-db`) replaces the placeholder implementation with the
-//! full multi-DB relational `SQLiteStorage` (native `rayx_sqlite_engine`, Web `sqlite-wasm-rs` +
-//! `sqlite-wasm-vfs`) and TS `SQLiteStorage` / `SQLiteDatabase` ergonomic wrapper classes.
+//! - **Native (`cfg(not(target_arch = "wasm32"))`):** backed by `rayx_sqlite_engine` (one
+//!   dedicated SQLite worker thread per opened database with WAL mode, `busy_timeout`,
+//!   `foreign_keys = ON`, and prepared statement caching).
+//! - **Web (`cfg(target_arch = "wasm32")`):** backed by `sqlite-wasm-rs` + `sqlite-wasm-vfs`,
+//!   defaulting to `relaxed-idb` (IndexedDB VFS that runs on the browser main thread without
+//!   `COOP`/`COEP` headers) with optional `opfs-sahpool` (OPFS VFS for Dedicated Workers) and
+//!   `:memory:` (`MemoryVFS`) for in-memory mode.
+//!
+//! - Rust: `RayXAppBuilder::new().add_sqlite_storage(|opts| { opts.migration(1, "init", "..."); })`
+//!   or `.add_in_memory_sqlite_storage(|opts| { ... })` ([`SQLiteAppBuilderExt`]), then
+//!   `services.required_service::<dyn rayx_app::services::sqlite::SQLiteStorage>()`.
+//! - TS: `new RayXAppBuilder().addSQLiteStorage(opts => { ... })` or
+//!   `.addInMemorySQLiteStorage(opts => { ... })`, resolved via
+//!   `services.getRequiredService(SQLiteStorage)` (with default-DB shortcuts and
+//!   `sqlite.database(name)` scoped handles).
+//! - The app's UI set: [`register`].
 
 #![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
 
-use std::collections::BTreeMap;
-use std::sync::Arc;
+mod builder;
+mod migrations;
+#[cfg(not(target_arch = "wasm32"))]
+mod native;
+mod options;
+mod options_ts;
+mod sqlite_ts;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
-use nsh_core::element::{Registry, TsAlias};
-use nsh_core::prelude::*;
-use rayx_app::AppBuilder;
-use rayx_app::services::sqlite::{
-    SQLiteStorage as SQLiteStorageTrait, SqlError, SqlExecResult, SqlMigration, SqlStatement,
-    SqlValue,
+use nsh_core::element::Registry;
+use rayx_app_nsh::ts::ContractRegistryExt as _;
+
+pub use builder::{SQLiteAppBuilderExt, SQLiteBuilder};
+#[cfg(not(target_arch = "wasm32"))]
+pub use native::NativeSQLiteStorage;
+pub use options::{DEFAULT_DATABASE_NAME, SQLiteStorageOptions, WebVfsMode};
+pub use options_ts::SQLiteOptions;
+pub use sqlite_ts::{
+    JsSqlExecResult, JsSqlMigration, JsSqlRow, JsSqlStatement, JsSqlValue, SQL_BATCH_STATEMENT,
+    SQL_EXEC_RESULT, SQL_MIGRATION, SQL_PARAM, SQL_ROW, SQL_STATEMENT, SQL_VALUE, SQLiteDatabase,
+    SQLiteStorage, SQLiteStorageContract, WEB_VFS_MODE,
 };
-use rayx_app_nsh::ts::{ContractRegistryExt as _, RayXAppBuilder, ServiceClass};
+#[cfg(target_arch = "wasm32")]
+pub use web::WebSQLiteStorage;
 
-rayx_app_nsh::contract_nsh!(rayx_app::services::sqlite::SQLiteStorage as SQLiteStorageContract);
-
-/// A typed SQL parameter or column value, in TS.
-pub const SQL_VALUE: TsAlias = TsAlias {
-    name: "SqlValue",
-    ts: "{ type: \"null\" } | { type: \"integer\"; value: number } | { type: \"real\"; value: number } | { type: \"text\"; value: string } | { type: \"blob\"; value: number[] }",
-    doc: "Typed SQL parameter or column value matching Rust's `SqlValue`.",
-};
-
-/// A declarative versioned schema migration, in TS.
-pub const SQL_MIGRATION: TsAlias = TsAlias {
-    name: "SqlMigration",
-    ts: "{ version: number; name: string; sql: string }",
-    doc: "Versioned SQL schema migration matching Rust's `SqlMigration`.",
-};
-
-/// Outcome of executing a SQL statement, in TS.
-pub const SQL_EXEC_RESULT: TsAlias = TsAlias {
-    name: "SqlExecResult",
-    ts: "{ rowsAffected: number; lastInsertRowId: number }",
-    doc: "Outcome of executing a SQL statement matching Rust's `SqlExecResult`.",
-};
-
-/// A parameterized SQL statement in a batch, in TS.
-pub const SQL_STATEMENT: TsAlias = TsAlias {
-    name: "SqlStatement",
-    ts: "{ sql: string; params: SqlValue[] }",
-    doc: "Parameterized SQL statement inside a batch matching Rust's `SqlStatement`.",
-};
-
-/// Options for configuring [`SQLiteAppBuilderExt::add_sqlite_storage`] and
-/// [`SQLiteAppBuilderExt::add_in_memory_sqlite_storage`].
-#[derive(Clone, Debug, Default)]
-pub struct SQLiteStorageOptions {
-    /// Base directory where named database files are stored (native targets).
-    pub base_dir: Option<String>,
-    /// Default database name (defaults to `"default"`).
-    pub default_database: Option<String>,
-}
-
-/// Registers RayX's relational SQLite storage service on an app builder.
-pub trait SQLiteAppBuilderExt: AppBuilder {
-    /// Registers a persistent relational `dyn SQLiteStorage`, replacing any previously
-    /// registered implementation.
-    fn add_sqlite_storage(
-        self,
-        configure: impl Fn(&mut SQLiteStorageOptions) + Send + Sync + 'static,
-    ) -> Self {
-        let mut options = SQLiteStorageOptions::default();
-        configure(&mut options);
-        self
-    }
-
-    /// Registers an in-memory relational `dyn SQLiteStorage`, replacing any previously
-    /// registered implementation.
-    fn add_in_memory_sqlite_storage(
-        self,
-        configure: impl Fn(&mut SQLiteStorageOptions) + Send + Sync + 'static,
-    ) -> Self {
-        let mut options = SQLiteStorageOptions::default();
-        configure(&mut options);
-        self
-    }
-}
-
-impl<T> SQLiteAppBuilderExt for T where T: AppBuilder {}
-
-/// The app's relational SQLite storage service, for TSX.
-#[class]
-pub struct SQLiteStorage {
-    _service: Arc<dyn SQLiteStorageTrait>,
-}
-
-impl ServiceClass for SQLiteStorage {
-    type Service = dyn SQLiteStorageTrait;
-
-    fn wrap(service: Arc<dyn SQLiteStorageTrait>) -> Self {
-        Self { _service: service }
-    }
-}
-
-#[class]
-impl SQLiteStorage {
-    /// The contract this class is the token of (TS types only: `null` at run time).
-    #[getter]
-    #[ts("(): SQLiteStorageContract | null")]
-    pub fn contract(&self) -> Option<bool> {
-        None
-    }
-}
-
-/// The methods `rayx_services_sqlite` adds to TS's `RayXAppBuilder`.
-pub struct SQLiteBuilder;
-
-#[class_extension(RayXAppBuilder)]
-impl SQLiteBuilder {
-    /// Registers a persistent relational SQLite storage service as the app's `SQLiteStorage`,
-    /// replacing any other.
-    #[allow(non_snake_case)]
-    pub fn addSQLiteStorage(
-        this: Instance<RayXAppBuilder>,
-    ) -> Result<Instance<RayXAppBuilder>, String> {
-        RayXAppBuilder::extend_with(this, |builder| builder.add_sqlite_storage(|_| {}))
-    }
-
-    /// Registers an in-memory relational SQLite storage service as the app's `SQLiteStorage`,
-    /// replacing any other.
-    #[allow(non_snake_case)]
-    pub fn addInMemorySQLiteStorage(
-        this: Instance<RayXAppBuilder>,
-    ) -> Result<Instance<RayXAppBuilder>, String> {
-        RayXAppBuilder::extend_with(this, |builder| builder.add_in_memory_sqlite_storage(|_| {}))
-    }
-}
-
-/// Adds `rayx_services_sqlite`'s TS side to an app's set: the `SQLiteStorage` class, its
-/// `SQLiteStorageContract`, SQL type aliases, and `builder.addSQLiteStorage()` /
-/// `builder.addInMemorySQLiteStorage()`.
+/// Adds `rayx_services_sqlite`'s TS side to an app's set: the `SQLiteStorage` and `SQLiteDatabase`
+/// classes, `SQLiteOptions`, `SQLiteStorageContract`, SQL type aliases, and
+/// `builder.addSQLiteStorage(configure?)` / `builder.addInMemorySQLiteStorage(configure?)`.
 pub fn register(registry: &mut Registry) {
     registry
         .ts_alias(SQL_VALUE)
+        .ts_alias(SQL_PARAM)
+        .ts_alias(SQL_ROW)
         .ts_alias(SQL_MIGRATION)
         .ts_alias(SQL_EXEC_RESULT)
         .ts_alias(SQL_STATEMENT)
+        .ts_alias(SQL_BATCH_STATEMENT)
+        .ts_alias(WEB_VFS_MODE)
+        .class::<SQLiteOptions>()
+        .class::<SQLiteDatabase>()
         .contract_class::<SQLiteStorageContract, SQLiteStorage>()
         .class_extension::<SQLiteBuilder>();
 }
