@@ -17,10 +17,54 @@ rayx_app_nsh.workspace = true
 rayx_sqlite_engine.workspace = true
 nsh-core.workspace = true
 futures = { workspace = true, features = ["std"] }
+aes-gcm.workspace = true
+hkdf.workspace = true
+hmac.workspace = true
+pbkdf2.workspace = true
+sha2.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+getrandom.workspace = true
+keyring.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { workspace = true, features = ["wasm_js"] }
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys = { workspace = true, features = [
+    "AesGcmParams",
+    "AesKeyGenParams",
+    "Crypto",
+    "CryptoKey",
+    "DomException",
+    "DomStringList",
+    "Event",
+    "EventTarget",
+    "IdbCursor",
+    "IdbCursorWithValue",
+    "IdbDatabase",
+    "IdbFactory",
+    "IdbKeyRange",
+    "IdbObjectStore",
+    "IdbObjectStoreParameters",
+    "IdbOpenDbRequest",
+    "IdbRequest",
+    "IdbTransaction",
+    "IdbTransactionMode",
+    "IdbVersionChangeEvent",
+    "SubtleCrypto",
+    "Window",
+] }
 
 [dev-dependencies]
 rayx_app_nsh = { workspace = true, features = ["testing"] }
+rayx_services_history.workspace = true
+rayx_services_input_map.workspace = true
+rayx_services_operations.workspace = true
+rayx_services_storage.workspace = true
 nsh-core = { workspace = true, features = ["declarations"] }
 nsh-engine = { workspace = true, features = ["js", "inspect"] }
 futures = { workspace = true, features = ["std", "executor"] }
 serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
