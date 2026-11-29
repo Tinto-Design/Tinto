@@ -5,6 +5,11 @@
 //! for mixed-Rust apps) to import `BlockEditor` without pulling `rich-editor` or icon-set
 //! dependencies into core `rayx`.
 
+pub mod controller;
+pub mod icons;
+pub mod schema;
+pub mod theme;
+
 use nsh_core::element::Registry;
 
 /// The module specifier apps import `BlockEditor` from:
