@@ -9069,3 +9069,103 @@ dependencies = [
  "syn 3.0.9",
  "winnow 1.0.4",
 ]
+
+[[patch.unused]]
+name = "nsh-gpui-host"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-ios-app"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-ios-host"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-linux-app"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-linux-host"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-macos-app"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-macos-host"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-android"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-gpui"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-ios"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-linux"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-macos"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-tizen"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-tui"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-web"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-platform-windows"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-testing"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-tui-host"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-windows-app"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"
+
+[[patch.unused]]
+name = "nsh-windows-host"
+version = "0.7.2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1"

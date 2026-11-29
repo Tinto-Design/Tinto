@@ -1,0 +1,16 @@
+{
+  "name": "RayX TSX nshm Example",
+  "id": "dev.rayx.tsx-nshm-example",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "dependencies": {
+    "rayx": {
+      "path": "../../crates/rayx",
+      "features": ["theme"]
+    }
+  },
+  "window": {
+    "title": "RayX TSX nshm Example"
+  }
+}

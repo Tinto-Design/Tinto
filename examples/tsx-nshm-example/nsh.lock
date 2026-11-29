@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "rayx",
+      "version": "0.13.1",
+      "path": "../../crates/rayx",
+      "module": "rayx"
+    }
+  ]
+}

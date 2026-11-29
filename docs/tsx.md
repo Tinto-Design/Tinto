@@ -5,9 +5,37 @@ services from the `ServiceProvider` the start gives it, with the same lifetimes,
 the camelCase twin of the Rust one (`add_i18n` is `addI18n`, `required_service` is `getRequiredService`), and each RayX
 service's TS class has the Rust service's name.
 
+## Using `rayx` as an `nshm` (pure TSX)
+
+`rayx` is a Rust `nshm` (`#[nsh_core::element::native_module("rayx")]`): a pure-TSX app installs it in `nsh.json`
+`"dependencies"` with no `"rust"` field and no app-owned Rust crate at all:
+
+```json
+{
+  "dependencies": {
+    "rayx": { "path": "../../crates/rayx", "features": ["theme"] }
+  }
+}
+```
+
+NSH links `rayx`'s UI set under `"rayx"` (exporting `RayXAppBuilder`, `ServiceProvider`, `ServiceToken`, options and
+startup classes, and every enabled service feature's classes and builder methods) and exposes RayX's component library
+as its submodule `"rayx/components"`:
+
+```tsx
+import { RayXAppBuilder, ThemeService } from "rayx";
+import { Button } from "rayx/components";
+```
+
+When an app also needs Rust code of its own, it can add a separate `#[native_module("my-app/native")]` crate (for
+example under `ext/`) registering only its own components, modules, `#[rayx::app_extension]` methods (merged onto
+`RayXAppBuilder` automatically across UI sets), and `#[rayx::contract]` traits. See `examples/tsx-nshm-example/` for a
+complete pure-TSX workspace.
+
 ## The app's crate
 
-A TSX app keeps a Rust crate for its UI set (`nsh.json` `"rust"`). Its root is RayX's attribute on one function:
+Mixed-Rust apps can also keep a Rust crate for their UI set (`nsh.json` `"rust"`). Its root is RayX's attribute on one
+function:
 
 ```rust
 use rayx::prelude::*;

@@ -209,8 +209,20 @@ pub mod __private {
         rayx_services_suspension::register(registry);
         #[cfg(feature = "theme")]
         rayx_services_theme::register(registry);
-        registry.serve(rayx_components::set());
+        let components = rayx_components::set();
+        if registry.specifier() == Some("rayx") {
+            registry.submodule(components);
+        } else {
+            registry.serve(components);
+        }
     }
+}
+
+/// RayX's Rust `nshm` UI set (`"rayx"`): registers RayX's TS classes and every enabled service
+/// feature's set, and serves RayX's component library under `"rayx/components"`.
+#[nsh_core::element::native_module("rayx")]
+fn native(registry: &mut nsh_core::element::Registry) {
+    crate::__private::register(registry);
 }
 
 /// What an app uses most: the core's prelude, the NSH layer's classes, hooks and builder

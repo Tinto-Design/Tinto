@@ -48,10 +48,18 @@ from RayX's `Cargo.toml` at that tag.
 ## A first app
 
 An app has one composition root: a `RayXAppBuilder` with its configuration and services, started once on each NSH
-surface, which builds its own root provider from it. A TSX app builds it in TS, with the same methods in camelCase; its
-Rust crate is its UI set: RayX's attribute on one function, with RayX's TS classes and the TS side of every service its
-features enable, serving RayX's components as the set `rayx/components`. For the app below, `rayx`'s features are `["storage", "operations", "history",
-"i18n"]` beside the defaults:
+surface, which builds its own root provider from it.
+
+**Pure TSX (`nshm`):** `rayx` is a Rust `nshm`, so a TSX app needs no Rust crate of its own — list `rayx` in `nsh.json`
+`"dependencies"` with the service features it uses beyond the defaults (`platform`, `suspension`, `assets`, `fonts`),
+import `RayXAppBuilder` and service classes from `"rayx"`, and import components from `"rayx/components"` (see
+`examples/tsx-nshm-example/`).
+
+**Mixed Rust + TSX:** A TSX app with its own Rust crate builds the same chain in TS, with the same methods in camelCase;
+its Rust crate is its UI set: RayX's attribute on one function (or a plain `#[native_module("my-app")]` alongside the
+`rayx` `nshm`), with RayX's TS classes and the TS side of every service its features enable, serving RayX's components
+as the set `rayx/components`. For the app below, `rayx`'s features are `["storage", "operations", "history", "i18n"]`
+beside the defaults:
 
 ```rust
 // src/lib.rs
