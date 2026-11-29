@@ -51,8 +51,10 @@ pub mod keymap_editor;
 pub mod menu;
 pub mod meta;
 pub mod segmented_control;
+pub mod select;
 pub mod slot;
 pub mod theme;
+pub mod tree;
 
 use nsh_core::element::Registry;
 
@@ -90,9 +92,15 @@ pub mod prelude {
         SegmentedControl, SegmentedControlElement, SegmentedControlEvent, SegmentedControlProps,
         SegmentedItem, segmented_control,
     };
+    pub use crate::select::{
+        Select, SelectElement, SelectEvent, SelectOption, SelectProps, SelectValue, select,
+    };
     pub use crate::slot::{SlotProps, slot};
     pub use crate::theme::{
         ComponentSize, IntentRoles, LevelRoles, SizeRoles, SizeTextRoles, roles, value,
+    };
+    pub use crate::tree::{
+        Tree, TreeApi, TreeElement, TreeEntry, TreeEvent, TreeItem, TreeProps, tree,
     };
 }
 
@@ -130,6 +138,8 @@ pub fn set() -> Registry {
         .register::<menu::MenuSeparator>()
         .register::<dialog::Dialog>()
         .register::<hover_card::HoverCard>()
-        .register::<icon::Icon>();
+        .register::<icon::Icon>()
+        .register::<select::Select>()
+        .register::<tree::Tree>();
     set
 }
