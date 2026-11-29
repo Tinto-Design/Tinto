@@ -555,3 +555,22 @@ fn the_pin_of_a_relative_directory_is_absolute() {
     assert_eq!(pin.id().as_deref(), Some("c5e83119beb7"));
     let _: PathBuf = pin.dir;
 }
+
+#[test]
+fn a_pure_tsx_nshm_app_resolves_the_pin_from_path_dependencies_without_rust_field() {
+    let app = Workspace::fixture("nsh-split-app");
+    // Replace `"rust": [...]` with a pure-TSX `"dependencies"` path entry (no `"rust"` field).
+    app.write(
+        "nsh.json",
+        r#"{
+  "name": "tsx-nshm-app",
+  "dependencies": {
+    "one": { "path": "rust/one" }
+  }
+}"#,
+    );
+    let pin = pin_of(&app.root).expect("pin from nshm path dependency");
+    assert_eq!(pin.id().as_deref(), Some("c5e83119beb7"));
+    assert_eq!(pin.origin, Origin::Project);
+    assert!(pin.app);
+}

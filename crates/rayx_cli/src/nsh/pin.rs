@@ -564,7 +564,9 @@ pub(crate) fn workspace_root(runner: &mut Runner, dir: &Path) -> Option<PathBuf>
         .map(|project| project.workspace_root)
 }
 
-/// The workspaces of the crates `nsh.json` lists under `"rust"`.
+/// The workspaces of the crates `nsh.json` lists under `"rust"` (a string or array of paths),
+/// or — for pure-TSX `nshm` apps without `"rust"` and without a `rayx.toml` override — local
+/// `"path"` entries in `nsh.json` `"dependencies"`.
 fn manifest_roots(runner: &mut Runner, dir: &Path) -> Result<Vec<PathBuf>> {
     let path = dir.join(NSH_JSON);
     let Ok(text) = std::fs::read_to_string(&path) else {
@@ -572,11 +574,30 @@ fn manifest_roots(runner: &mut Runner, dir: &Path) -> Result<Vec<PathBuf>> {
     };
     let manifest: serde_json::Value =
         serde_json::from_str(&text).with_context(|| format!("reading {}", path.display()))?;
+    let mut crate_dirs: Vec<&str> = Vec::new();
+    match &manifest["rust"] {
+        serde_json::Value::String(crate_dir) => crate_dirs.push(crate_dir.as_str()),
+        serde_json::Value::Array(list) => {
+            for entry in list {
+                if let Some(crate_dir) = entry.as_str() {
+                    crate_dirs.push(crate_dir);
+                }
+            }
+        }
+        _ => {}
+    }
+    if crate_dirs.is_empty()
+        && !dir.join(RAYX_TOML).is_file()
+        && let Some(deps) = manifest["dependencies"].as_object()
+    {
+        for spec in deps.values() {
+            if let Some(dep_path) = spec.get("path").and_then(serde_json::Value::as_str) {
+                crate_dirs.push(dep_path);
+            }
+        }
+    }
     let mut roots: Vec<PathBuf> = Vec::new();
-    for crate_dir in manifest["rust"].as_array().into_iter().flatten() {
-        let Some(crate_dir) = crate_dir.as_str() else {
-            continue;
-        };
+    for crate_dir in crate_dirs {
         if let Some(root) = workspace_root(runner, &dir.join(crate_dir))
             && !roots.contains(&root)
         {

@@ -7,11 +7,13 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 repository.workspace = true
+keywords = ["nshm"]
 
 [lints]
 workspace = true
 
 [dependencies]
+nsh-core.workspace = true
 rayx_app.workspace = true
 rayx_app_nsh.workspace = true
 rayx_components.workspace = true
