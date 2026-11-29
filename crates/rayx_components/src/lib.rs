@@ -12,10 +12,11 @@
 //! - The layout components, Figma's auto layout and slots: [`AutoLayout`](auto_layout::AutoLayout),
 //!   RayX's container for several things, and [`Slot`](slot::Slot), the place in a component that
 //!   takes one component instance from outside.
-//! - [`meta`]: `ComponentMeta<C>`, `PrivateMeta<C>`, `MetaSection<P>` and `MetaState<P>`, the types of a
-//!   component's previews, the states a design tool or a gallery shows it in, declared in a
-//!   `*.meta.tsx` file beside the component. Each of RayX's components ships its own
-//!   (`button.meta.tsx`).
+//! - [`meta`]: `ComponentMeta<C>`, `ComponentMetaExport`, `ComponentEditableMode`,
+//!   `ComponentEditable`, `ComponentScope`, `ComponentStatus`, `MetaSection<P>`, `MetaState<P>`
+//!   and `MetaServices`, the types of a component's previews, the states a design tool or a gallery
+//!   shows it in, declared in a `*.meta.tsx` file beside the component. Each of RayX's components
+//!   ships its own (`button.meta.tsx`).
 //!
 //! The library is a UI set of its own, [`set`], imported as [`SPECIFIER`] (`rayx/components`):
 //! the components, the meta files' types, RayX's roles (TS's `role()` is typed with them) and
@@ -118,8 +119,12 @@ pub fn set() -> Registry {
     let mut set = Registry::ui_set(SPECIFIER);
     set.theme_document(theme::DOCUMENT)
         .roles(theme::roles::all())
+        .ts_alias(meta::COMPONENT_EDITABLE_MODE)
+        .ts_alias(meta::COMPONENT_EDITABLE)
+        .ts_alias(meta::COMPONENT_SCOPE)
+        .ts_alias(meta::COMPONENT_STATUS)
         .ts_alias(meta::COMPONENT_META)
-        .ts_alias(meta::PRIVATE_META)
+        .ts_alias(meta::COMPONENT_META_EXPORT)
         .ts_alias(meta::META_SECTION)
         .ts_alias(meta::META_STATE)
         .ts_alias(meta::META_SERVICES)

@@ -38,7 +38,7 @@ export function TripPlanner(props: { traveler: string; days?: number }) {
 "#;
 
 /// What every case file starts with: the meta files' types and the app's components.
-pub const IMPORTS: &str = r#"import type { ComponentMeta, PrivateMeta } from "rayx/components";
+pub const IMPORTS: &str = r#"import type { ComponentMeta } from "rayx/components";
 import { Divider, Hero, Stat, TripPlanner } from "./TripPlanner";
 "#;
 

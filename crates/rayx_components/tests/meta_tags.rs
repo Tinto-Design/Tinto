@@ -22,9 +22,8 @@ fn declared(name: &str) -> String {
 }
 
 #[test]
-fn previews_and_private_previews_take_optional_tags() {
+fn previews_take_optional_tags() {
     assert!(declared("ComponentMeta<C>").contains("readonly tags?: readonly string[];"));
-    assert!(declared("PrivateMeta<C>").contains("readonly tags?: readonly string[];"));
 }
 
 #[test]
@@ -72,20 +71,21 @@ fn tags_are_a_list_of_strings() {
 } satisfies ComponentMeta<typeof TripPlanner>;"#,
             ),
             (
-                "of-a-private-component",
-                r#"export default {
-  id: "trip-planner",
-  component: TripPlanner,
-  states: { Default: {} },
-  private: [
-    {
-      id: "hero",
-      tags: ["form"],
-      component: Hero,
-      states: { Wide: { props: { destination: "Lisbon" } } },
-    } satisfies PrivateMeta<typeof Hero>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;"#,
+                "of-a-scoped-component",
+                r#"export default [
+  {
+    id: "trip-planner",
+    component: TripPlanner,
+    states: { Default: {} },
+  } satisfies ComponentMeta<typeof TripPlanner>,
+  {
+    id: "hero",
+    tags: ["form"],
+    component: Hero,
+    scope: { in: [TripPlanner] },
+    states: { Wide: { props: { destination: "Lisbon" } } },
+  } satisfies ComponentMeta<typeof Hero>,
+] as const;"#,
             ),
         ],
         &[
@@ -118,23 +118,6 @@ fn tags_are_a_list_of_strings() {
   states: { Default: {} },
 } satisfies ComponentMeta<typeof TripPlanner>;"#,
                 &["'form' does not exist in type 'readonly string[]'"],
-            ),
-            (
-                "a-private-string",
-                r#"export default {
-  id: "trip-planner",
-  component: TripPlanner,
-  states: { Default: {} },
-  private: [
-    {
-      id: "hero",
-      tags: "form",
-      component: Hero,
-      states: { Wide: { props: { destination: "Lisbon" } } },
-    } satisfies PrivateMeta<typeof Hero>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;"#,
-                &["Type 'string' is not assignable to type 'readonly string[]'"],
             ),
             (
                 "of-a-state",

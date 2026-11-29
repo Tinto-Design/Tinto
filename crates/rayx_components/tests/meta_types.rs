@@ -1,10 +1,8 @@
-//! The meta files' types the library's set declares: `ComponentMeta<C>`, a component's meta as a
-//! `*.meta.tsx` file declares it, `PrivateMeta<C>`, the meta of one of its private components,
-//! `MetaSection<P>`, a titled group of states (a file has `states` or `sections`, never both),
-//! `MetaState<P>`, one named state's props and services, and `MetaServices`, what a state's
-//! `services` registers in. Every app serving the set imports them from `rayx/components`, as the
-//! library's own meta files do; their former names are declared nowhere. The type check runs a
-//! TypeScript compiler (`support::typecheck`), so it is `#[ignore]`d:
+//! The meta files' types the library's set declares: `ComponentMeta<C>`, `ComponentMetaExport`,
+//! `ComponentEditableMode`, `ComponentEditable`, `ComponentScope`, `ComponentStatus`,
+//! `MetaSection<P>`, `MetaState<P>`, and `MetaServices`. Every app serving the set imports them
+//! from `rayx/components`, as the library's own meta files do; their former names are declared
+//! nowhere. The type check runs a TypeScript compiler (`support::typecheck`), so it is `#[ignore]`d:
 //! `cargo test -p rayx_components --test meta_types -- --include-ignored`.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
@@ -20,21 +18,22 @@ fn the_library_set_declares_the_meta_types() {
     assert_eq!(set.specifier(), Some(rayx_components::SPECIFIER));
     let ts = declarations(&set, &[]);
     for declared in [
+        r#"export type ComponentEditableMode = "none" | "styles" | "full";"#,
+        r#"export type ComponentEditable = boolean | "styles" | "full" | { readonly mode: ComponentEditableMode; readonly reason?: string };"#,
+        r#"export type ComponentScope = "global" | "canvas" | "internal" | "window" | { readonly in: readonly (((props: any) => unknown) | string)[]; readonly slot?: string | readonly string[] };"#,
+        r#"export type ComponentStatus = "draft" | "stable" | "deprecated" | { readonly kind: "deprecated"; readonly reason?: string; readonly replacedBy?: ((props: any) => unknown) | string };"#,
         "export type ComponentMeta<C> = { readonly id: string; readonly title?: string; \
          readonly description?: string; readonly group?: string; readonly tags?: readonly string[]; \
          readonly size?: { readonly width: number; readonly height: number }; \
          readonly component: C; \
-         readonly private?: readonly PrivateMeta<(props: any) => unknown>[] } & \
-         ({ readonly states: { readonly [name: string]: \
+         readonly editable?: ComponentEditable; \
+         readonly scope?: ComponentScope; \
+         readonly status?: ComponentStatus } & \
+         ({ readonly states?: { readonly [name: string]: \
          MetaState<C extends (props: infer P) => unknown ? P : never> }; readonly sections?: never } | \
-         { readonly sections: readonly \
+         { readonly sections?: readonly \
          MetaSection<C extends (props: infer P) => unknown ? P : never>[]; readonly states?: never });",
-        "export type PrivateMeta<C> = { readonly id: string; readonly title?: string; \
-         readonly description?: string; readonly tags?: readonly string[]; readonly component: C } & \
-         ({ readonly states: { readonly [name: string]: \
-         MetaState<C extends (props: infer P) => unknown ? P : never> }; readonly sections?: never } | \
-         { readonly sections: readonly \
-         MetaSection<C extends (props: infer P) => unknown ? P : never>[]; readonly states?: never });",
+        "export type ComponentMetaExport = ComponentMeta<(props: any) => unknown> | readonly ComponentMeta<(props: any) => unknown>[];",
         "export type MetaSection<P> = { readonly title: string; readonly description?: string; \
          readonly states: { readonly [name: string]: MetaState<P> } };",
         "export type MetaState<P> = { readonly props?: Partial<P>; \
@@ -59,6 +58,7 @@ fn the_former_names_are_declared_nowhere() {
     for name in [
         former_top_level_type(),
         ["PrivatePrev", "iews"].concat(),
+        ["Private", "Meta"].concat(),
         ["PreviewSt", "ate"].concat(),
         ["PreviewServ", "ices"].concat(),
     ] {

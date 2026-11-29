@@ -1,6 +1,6 @@
 // MenuItem's previews: the states a design tool or a gallery shows it in, plain data a tool reads
 // without running it (docs/component-meta.md). Every value is a literal.
-import { MenuItem, type ComponentMeta } from "rayx/components";
+import { ContextMenu, Menu, MenuItem, type ComponentMeta } from "rayx/components";
 
 export default {
   id: "menu-item",
@@ -9,6 +9,7 @@ export default {
     "One action row inside a Menu or ContextMenu, supporting optional shortcuts, checkable state, danger emphasis, and modifier-aware selection.",
   group: "Components",
   component: MenuItem,
+  scope: { in: [Menu, ContextMenu] },
   sections: [
     {
       title: "Variants & Shortcuts",

@@ -110,25 +110,26 @@ fn services_register_in_the_instance_s_scope() {
             ),
         ),
         (
-            "of-a-private-component",
+            "of-a-scoped-component",
             case(
-                r#"export default {
-  id: "trip-planner",
-  component: TripPlanner,
-  states: { Default: {} },
-  private: [
-    {
-      id: "hero",
-      component: Hero,
-      states: {
-        Wide: {
-          props: { destination: "Lisbon" },
-          services: (scope) => { scope.addSingleton(Clock, () => new Clock()); },
-        },
+                r#"export default [
+  {
+    id: "trip-planner",
+    component: TripPlanner,
+    states: { Default: {} },
+  } satisfies ComponentMeta<typeof TripPlanner>,
+  {
+    id: "hero",
+    component: Hero,
+    scope: { in: [TripPlanner] },
+    states: {
+      Wide: {
+        props: { destination: "Lisbon" },
+        services: (scope) => { scope.addSingleton(Clock, () => new Clock()); },
       },
-    } satisfies PrivateMeta<typeof Hero>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;"#,
+    },
+  } satisfies ComponentMeta<typeof Hero>,
+] as const;"#,
             ),
         ),
     ];
