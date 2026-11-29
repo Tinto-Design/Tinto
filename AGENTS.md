@@ -70,9 +70,30 @@ a dependency. The workspace has twenty crates sharing one version (`rayx`, `rayx
 This repository is a child project of the RayX root, its parent folder `..`
 (`D:\Work\projects\RayX`), which is not a repository. The root's `AGENTS.md` covers what spans its
 projects: the code here, the design side in `../RayX.Design/` (its own project, with its own AgentX
-memory), the RayX skills shared by both in `../.claude/skills/`, and the reference-only projects in
-`../_archive/`. Read it for work that crosses into design or another project; inside this
-repository, this file governs. Nothing here depends on the root or a sibling by path.
+memory), the shared documentation repository in `../RayX.Docs/`, the RayX skills shared by both in
+`../.claude/skills/`, and the reference-only projects in `../_archive/`. Read it for work that
+crosses into design or another project; inside this repository, this file governs. Nothing here
+depends on the root or a sibling by path.
+
+## Documentation (`RayX.Docs`)
+
+Public framework and engineering documentation lives in the sibling repository `../RayX.Docs/RayX/`
+(`getting-started/`, `concepts/`, `guides/`, `reference/`), alongside in-repo `docs/`.
+
+Whenever you add a new feature, component, service, or CLI capability — or change public APIs,
+`ComponentMeta`, theme roles, asset contracts, or architectural conventions — **review the current
+docs in `../RayX.Docs/RayX/`** (and `docs/` here) and update or add documentation as part of the
+work:
+
+- **Avoid stale or missing documentation:** Update every affected page immediately when behavior or
+  APIs change, remove or rewrite outdated statements, and add new docs whenever new capabilities are
+  introduced.
+- **Keep indexes and links current:** Update `../RayX.Docs/RayX/README.md` (and `../RayX.Docs/README.md`
+  when top-level structure changes) whenever pages are added, moved, or renamed, and verify relative
+  links remain valid.
+- If a change affects RayX Studio users or Studio tooling (for example `ComponentMeta`, `Slot`,
+  `AutoLayout`, `BlockEditor`, or assets), review `../RayX.Docs/RayX.Studio/` as well (`user-guide/`
+  for designer-facing impact, `engineering/` for technical details).
 
 ## Dependencies
 
