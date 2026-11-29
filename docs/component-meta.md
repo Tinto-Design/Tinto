@@ -32,14 +32,21 @@ export default {
   the component's defaults. A state may add `services`, the services it shows its data with
   ([below](#design-services)).
 - `sections`: in place of `states`, the states grouped under titles ([below](#sections)). A file has `states` or
-  `sections`, never both.
+  `sections`, never both. If a component has no required props (or has `scope: "window"`), both `states` and
+  `sections` may be omitted — a tool synthesizes a single `{ Default: {} }` state for minimal metas (or renders
+  no preview canvas for `scope: "window"`).
 - `size`: only for a component with no natural size (a screen, which fills whatever it is given): the size a tool shows
   it at, `size: { width: 390, height: 844 }`, in points. A component with a natural size leaves it out and is shown at
   that size.
-- `private`: the previews of the component's private components ([below](#private-components)).
+- `editable`: visual editing policy (`"full"` | `"styles"` | `"none"`, or `{ mode, reason? }`; defaults to `"full"`
+  for workspace TSX components, forced to `"none"` for library or Rust components; [below](#editability-scope-status-and-multi-entry-files)).
+- `scope`: where the component may be placed and imported (`"global"` | `"canvas"` | `"internal"` | `"window"` |
+  `{ in: [...], slots?: [...] }`; defaults to `"global"`; [below](#editability-scope-status-and-multi-entry-files)).
+- `status`: lifecycle status (`"draft"` | `"stable"` | `"deprecated"` | `{ kind: "deprecated", reason?, replacedBy? }`;
+  defaults to `"stable"`; [below](#editability-scope-status-and-multi-entry-files)).
 
 Nothing runs to make a file a meta file: a tool reads the literal `id`, `title`, `description`, `group`, `tags`, `size`,
-sections, state names and props without running it, and imports the file only to show one of its states. Keep them literals; a value written as
+`editable`, `scope`, `status`, sections, state names and props without running it, and imports the file only to show one of its states. Keep them literals; a value written as
 code still reaches the component but the tool cannot show it. A state's `services` is the one exception: a function,
 which only a design host runs.
 
@@ -81,8 +88,8 @@ export default {
 
 - A section (`MetaSection<P>`) is a `title`, an optional `description` (Markdown) and its own `states`, typed and
   checked as the top level's are. It has no id: what names a state names the file's `id` and the state's name.
-- A state's name is unique within its entry (the file's top level, or one private entry) across all its sections, so
-  moving a state to another section changes nothing that names it. Two entries may share a name.
+- A state's name is unique within its entry across all its sections, so moving a state to another section changes
+  nothing that names it. Two entries in the same file may share a state name.
 - `title` and `description` are literals: a string, or a template literal with no substitution.
 - `states` and `sections` together are refused by the type; a tool refuses the file as well.
 
@@ -150,50 +157,82 @@ An app composed in Rust (its root is `RayXAppBuilder::new()….start()`) puts `c
 methods are its camelCase twins, and the app's own Rust extensions are exported to TS with `#[app_extension]`
 (`addWeather()`), so `configure` registers what the Rust root does and `configurePreviews` replaces it.
 
-## Private components
+## Editability, scope, status, and multi-entry files
 
-A component's file often holds components written for its own use: a trip planner's hero and its stat. They are no part
-of what the file offers the app; exported only so that the meta file can import them, they are shown on their own
-when the component's previews list theirs under `private`:
+Component Meta v2 models editability, placement/import scoping, lifecycle status, and multi-component meta files with
+first-class fields on `ComponentMeta<C>`:
+
+- **`editable` (`ComponentEditable` / `ComponentEditableMode`)**: controls visual editing in design tools:
+  - `"full"` (default for workspace TSX components): full layout, structure, and style editing.
+  - `"styles"`: style and class edits allowed; structural changes (move, insert, delete) refused.
+  - `"none"`: visual read-only (code-only editing). Library and Rust components are always treated as `"none"`.
+  - Object form `{ mode: "full" | "styles" | "none", reason?: string }` attaches an explanatory message shown when an
+    action is disabled.
+- **`scope` (`ComponentScope`)**: declares where a component may be placed in designs and imported in TSX code:
+  - `"global"` (default): usable anywhere on canvases, frames, slots, and TSX imports.
+  - `"canvas"`: intended for top-level design canvases only (not nested inside component slots).
+  - `"internal"`: internal helper component excluded from top-level global browsers and canvases.
+  - `"window"`: desktop `<Window>` shell (not renderable inside a design canvas or preview frame; requires no `states`
+    or `sections`).
+  - `{ in: readonly (ComponentRef | string)[], slots?: readonly string[] }`: scoped to specific parent components
+    (imported component references such as `[Menu, ContextMenu]` or `[TripPlanner]`) and/or workspace path globs
+    (such as `"src/shell/**"`), optionally restricted to named `slots`.
+- **`status` (`ComponentStatus`)**: lifecycle state of the component:
+  - `"draft"`, `"stable"` (default), `"deprecated"`, or `{ kind: "deprecated", reason?: string, replacedBy?: ComponentRef | string }`.
+
+### Multi-entry meta files
+
+When one TSX file exports a parent component alongside scoped child helpers (or a desktop window shell), a single
+`*.meta.tsx` file can default-export an array of entries typed with `ComponentMetaExport` (`ComponentMeta<any> |
+readonly ComponentMeta<any>[]`):
 
 ```tsx
 // src/screens/TripPlanner.meta.tsx
-import type { ComponentMeta, PrivateMeta } from "rayx/components";
+import type { ComponentMeta, ComponentMetaExport } from "rayx/components";
 import { Hero, Stat, TripPlanner } from "./TripPlanner";
 
-export default {
-  id: "trip-planner",
-  title: "Trip planner",
-  group: "Screens",
-  size: { width: 390, height: 844 },
-  component: TripPlanner,
-  states: { Default: { props: { traveler: "Ana" } } },
-  private: [
-    {
-      id: "hero",
-      component: Hero,
-      states: { Wide: { props: { destination: "Lisbon" } } },
-    } satisfies PrivateMeta<typeof Hero>,
-    {
-      id: "stat",
-      title: "Stat",
-      component: Stat,
-      states: { Days: { props: { value: "3", label: "days" } } },
-    } satisfies PrivateMeta<typeof Stat>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;
+export default [
+  {
+    id: "trip-planner",
+    title: "Trip planner",
+    group: "Screens",
+    size: { width: 390, height: 844 },
+    component: TripPlanner,
+    states: { Default: { props: { traveler: "Ana" } } },
+  } satisfies ComponentMeta<typeof TripPlanner>,
+  {
+    id: "hero",
+    title: "Hero",
+    component: Hero,
+    scope: { in: [TripPlanner] },
+    states: { Wide: { props: { destination: "Lisbon" } } },
+  } satisfies ComponentMeta<typeof Hero>,
+  {
+    id: "stat",
+    title: "Stat",
+    component: Stat,
+    scope: { in: [TripPlanner] },
+    editable: { mode: "styles", reason: "Layout structure is owned by TripPlanner." },
+    states: { Days: { props: { value: "3", label: "days" } } },
+  } satisfies ComponentMeta<typeof Stat>,
+] satisfies ComponentMetaExport;
 ```
 
-- Each entry is a preview of its own, typed with `PrivateMeta<C>`: an `id`, a `title` if it needs one, a
-  `description`, the `component` and its `states` or its `sections`, never both, all literals like the rest of the
-  file.
-- Its `id` is unique within the list, not the package: a tool names a private component by its component's `id` and its
-  own.
-- Write each entry `{ … } satisfies PrivateMeta<typeof Hero>`, naming its own component. The list takes the previews
-  of any component (one type cannot check each entry against a different component), so the entry's own `satisfies` is
-  what checks its props; without it a tool still reads the entry, and a wrong prop in it goes unnoticed.
-- It has no `group` (a tool lists it under its component), no `size` and no `private` of its own: private components
-  do not nest. It takes `tags`, as its component's previews do.
+- Every entry in a multi-entry file is a full `ComponentMeta<C>` with its own package-unique `id`, `component`,
+  optional `title`, `description`, `group`, `tags`, `size`, `editable`, `scope`, `status`, and `states` or `sections`.
+- Write each entry `{ … } satisfies ComponentMeta<typeof Hero>` so TypeScript validates its `props` against that
+  component's props type.
+- Minimal meta entries (such as a zero-required-prop helper or a `scope: "window"` shell) may omit both `states` and
+  `sections`:
+
+```tsx
+export default {
+  id: "app-window",
+  title: "App Window",
+  component: AppWindow,
+  scope: "window",
+} satisfies ComponentMeta<typeof AppWindow>;
+```
 
 ## A library's meta files
 
@@ -236,8 +275,9 @@ The files ship in the crate's source (its package keeps them), and every app ser
 show the library's components in their states beside the app's own, reading the files from the crate as Cargo has it;
 an app writes no meta files for RayX's components. A new component of RayX lands with its
 meta file: `crates/rayx_components/tests/meta_files.rs` checks that every component the set registers has a
-`<snake_name>.meta.tsx` beside its source, written as literals (a `size`, a `description`, `sections` and `private`
-previews too, where it has them; an entry with both `states` and `sections`, or naming a state twice, is refused), with a unique `id`, importing its component from `rayx/components`, and that every state renders in an app
-serving the set. What TypeScript accepts and refuses of a `size`, of `tags` and of `private` previews is checked by the
-crate's `meta_size`, `meta_tags`, `meta_private` and `meta_sections` groups, with the compiler `rayx app check` uses
-(`-- --include-ignored`).
+`<snake_name>.meta.tsx` beside its source, written as literals (including `size`, `description`, `sections`, `editable`,
+`scope`, and `status`, where declared; an entry with both `states` and `sections`, or naming a state twice, is refused),
+with a unique `id`, importing its component from `rayx/components`, and that every state renders in an app serving the
+set. What TypeScript accepts and refuses of `size`, `tags`, `sections`, and Component Meta v2 (`editable`, `scope`,
+`status`, multi-entry `ComponentMetaExport`, minimal meta defaults) is checked by the crate's `meta_size`, `meta_tags`,
+`meta_v2`, and `meta_sections` groups, with the compiler `rayx app check` uses (`-- --include-ignored`).
