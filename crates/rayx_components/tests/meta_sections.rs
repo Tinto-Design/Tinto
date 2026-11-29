@@ -1,5 +1,5 @@
-//! A component's meta in sections: `ComponentMeta<C>` and `PrivateMeta<C>` take a Markdown
-//! `description` and either named `states` or `sections`, never both; a section
+//! A component's meta in sections: `ComponentMeta<C>` takes a Markdown
+//! `description` and optionally either named `states` or `sections`, never both; a section
 //! (`MetaSection<P>`) is a `title`, a `description` and its own named `states`, whose props are
 //! checked against the component as the top level's are. The type checks run a TypeScript
 //! compiler (`support::typecheck`), so they are `#[ignore]`d:
@@ -29,16 +29,14 @@ fn the_set_declares_sections_and_the_either_or() {
         "export type MetaSection<P> = { readonly title: string; readonly description?: string; \
          readonly states: { readonly [name: string]: MetaState<P> } };"
     );
-    for name in ["ComponentMeta<C>", "PrivateMeta<C>"] {
-        let alias = declared(name);
-        for member in [
-            "readonly description?: string;",
-            "readonly sections?: never }",
-            "readonly states?: never }",
-            "{ readonly sections: readonly MetaSection<C extends (props: infer P) => unknown ? P : never>[];",
-        ] {
-            assert!(alias.contains(member), "no `{member}` in {alias}");
-        }
+    let alias = declared("ComponentMeta<C>");
+    for member in [
+        "readonly description?: string;",
+        "readonly sections?: never }",
+        "readonly states?: never }",
+        "{ readonly sections?: readonly MetaSection<C extends (props: infer P) => unknown ? P : never>[];",
+    ] {
+        assert!(alias.contains(member), "no `{member}` in {alias}");
     }
 }
 
@@ -78,23 +76,29 @@ fn sections_take_the_place_of_states() {
 } satisfies ComponentMeta<typeof TripPlanner>;"#,
             ),
             (
-                "private-sections",
-                r#"export default {
-  id: "trip-planner",
-  component: TripPlanner,
-  sections: [{ title: "Lengths", states: { Weekend: { props: { traveler: "Ana", days: 2 } } } }],
-  private: [
-    {
-      id: "hero",
-      description: "The picture at the top.",
-      component: Hero,
-      sections: [
-        { title: "Widths", description: "Narrow and wide.", states: { Wide: { props: { destination: "Lisbon", wide: true } } } },
-      ],
-    } satisfies PrivateMeta<typeof Hero>,
-    { id: "stat", component: Stat, states: { Days: { props: { value: "3", label: "days" } } } } satisfies PrivateMeta<typeof Stat>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;"#,
+                "scoped-sections",
+                r#"export default [
+  {
+    id: "trip-planner",
+    component: TripPlanner,
+    sections: [{ title: "Lengths", states: { Weekend: { props: { traveler: "Ana", days: 2 } } } }],
+  } satisfies ComponentMeta<typeof TripPlanner>,
+  {
+    id: "hero",
+    description: "The picture at the top.",
+    component: Hero,
+    scope: { in: [TripPlanner] },
+    sections: [
+      { title: "Widths", description: "Narrow and wide.", states: { Wide: { props: { destination: "Lisbon", wide: true } } } },
+    ],
+  } satisfies ComponentMeta<typeof Hero>,
+  {
+    id: "stat",
+    component: Stat,
+    scope: { in: [TripPlanner] },
+    states: { Days: { props: { value: "3", label: "days" } } },
+  } satisfies ComponentMeta<typeof Stat>,
+] as const;"#,
             ),
         ],
         &[
@@ -134,39 +138,6 @@ fn sections_take_the_place_of_states() {
   sections: [{ title: "Lengths", states: { Weekend: { props: { traveler: "Ana", nights: 2 } } } }],
 } satisfies ComponentMeta<typeof TripPlanner>;"#,
                 &["nights"],
-            ),
-            (
-                "private-both",
-                r#"export default {
-  id: "trip-planner",
-  component: TripPlanner,
-  states: { Default: { props: { traveler: "Ana" } } },
-  private: [
-    {
-      id: "hero",
-      component: Hero,
-      states: { Wide: { props: { destination: "Lisbon" } } },
-      sections: [{ title: "Widths", states: { Narrow: { props: { destination: "Lisbon" } } } }],
-    } satisfies PrivateMeta<typeof Hero>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;"#,
-                &["Types of property"],
-            ),
-            (
-                "private-wrong-prop",
-                r#"export default {
-  id: "trip-planner",
-  component: TripPlanner,
-  states: { Default: { props: { traveler: "Ana" } } },
-  private: [
-    {
-      id: "hero",
-      component: Hero,
-      sections: [{ title: "Widths", states: { Wide: { props: { destination: 7 } } } }],
-    } satisfies PrivateMeta<typeof Hero>,
-  ],
-} satisfies ComponentMeta<typeof TripPlanner>;"#,
-                &["Type 'number' is not assignable to type 'string'"],
             ),
         ],
     );

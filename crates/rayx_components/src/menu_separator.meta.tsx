@@ -1,6 +1,6 @@
 // MenuSeparator's previews: the states a design tool or a gallery shows it in, plain data a tool
 // reads without running it (docs/component-meta.md). Every value is a literal.
-import { MenuSeparator, type ComponentMeta } from "rayx/components";
+import { ContextMenu, Menu, MenuSeparator, type ComponentMeta } from "rayx/components";
 
 export default {
   id: "menu-separator",
@@ -9,6 +9,7 @@ export default {
     "Draws a muted horizontal rule between groups of related actions inside a Menu or ContextMenu.",
   group: "Components",
   component: MenuSeparator,
+  scope: { in: [Menu, ContextMenu] },
   sections: [
     {
       title: "Divider",

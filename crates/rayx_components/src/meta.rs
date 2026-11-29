@@ -15,136 +15,134 @@
 //! ```
 //!
 //! Nothing runs to make a file a meta file: a tool reads the literal `id`, `title`, `group`, `tags`,
-//! `description`, sections, state names and props without running it, and imports it to show one state. An app's components
-//! declare theirs the same way, importing the types from `rayx/components` too. Each of RayX's
-//! components ships its meta file beside its source (`button.meta.tsx`).
+//! `description`, `editable`, `scope`, `status`, sections, state names and props without running it,
+//! and imports it to show one state. An app's components declare theirs the same way, importing the
+//! types from `rayx/components` too. Each of RayX's components ships its meta file beside its
+//! source (`button.meta.tsx`).
+//!
+//! A meta file may export a single `ComponentMeta` object or an array of `ComponentMeta` objects
+//! (`ComponentMetaExport`), each with its own unique `id` in its package:
+//!
+//! ```tsx
+//! import type { ComponentMeta } from "rayx/components";
+//! import { Hero, TripPlanner } from "./TripPlanner";
+//!
+//! export default [
+//!   {
+//!     id: "trip-planner",
+//!     size: { width: 390, height: 844 },
+//!     component: TripPlanner,
+//!     states: { Default: { props: { traveler: "Ana" } } },
+//!   } satisfies ComponentMeta<typeof TripPlanner>,
+//!   {
+//!     id: "trip-planner-hero",
+//!     component: Hero,
+//!     scope: { in: [TripPlanner] },
+//!     states: { Wide: { props: { destination: "Lisbon" } } },
+//!   } satisfies ComponentMeta<typeof Hero>,
+//! ] as const;
+//! ```
 //!
 //! A meta file may carry `tags`, words in lower case to find it by (`tags: ["form", "auth"]`).
 //!
 //! A meta file may describe its component in `description`, Markdown a design tool shows above
 //! the states, and group its states in `sections` in place of `states`: each section a `title`,
 //! an optional `description` (Markdown too) and its own named `states`, shown in their order. A
-//! file has `states` or `sections`, never both, and a state's name is unique within its entry
-//! (the file's top level, or one private entry) across its sections, so moving a state from one
-//! section to another changes nothing that names it:
-//!
-//! ```tsx
-//! export default {
-//!   id: "button",
-//!   title: "Button",
-//!   description: "Starts an action. Use **primary** for the main action of a screen.",
-//!   component: Button,
-//!   sections: [
-//!     {
-//!       title: "Solid variants",
-//!       description: "One per kind of action.",
-//!       states: {
-//!         Neutral: { props: { text: "Button" } },
-//!         Primary: { props: { text: "Button", variant: "primary" } },
-//!       },
-//!     },
-//!     { title: "Sizes", states: { Small: { props: { text: "Button", size: "small" } } } },
-//!   ],
-//! } satisfies ComponentMeta<typeof Button>;
-//! ```
+//! meta entry has `states`, `sections`, or neither (minimal meta for zero-required-prop components),
+//! never both, and a state's name is unique within its entry across its sections, so moving a state
+//! from one section to another changes nothing that names it.
 //!
 //! A `title` or a `description` is a string literal, or a template literal with no substitution.
 //!
-//! Two fields are for the components that need them. A component with no natural size (a screen,
-//! which fills what it is given) declares the `size`, in points, a tool shows it at. A component
-//! whose file holds private components (written for its own use, and exported only for the
-//! meta file to import) lists their previews under `private`, each typed with
-//! `PrivateMeta<C>` of its own component, which checks its props:
-//!
-//! ```tsx
-//! import type { ComponentMeta, PrivateMeta } from "rayx/components";
-//! import { Hero, TripPlanner } from "./TripPlanner";
-//!
-//! export default {
-//!   id: "trip-planner",
-//!   size: { width: 390, height: 844 },
-//!   component: TripPlanner,
-//!   states: { Default: { props: { traveler: "Ana" } } },
-//!   private: [
-//!     {
-//!       id: "hero",
-//!       component: Hero,
-//!       states: { Wide: { props: { destination: "Lisbon" } } },
-//!     } satisfies PrivateMeta<typeof Hero>,
-//!   ],
-//! } satisfies ComponentMeta<typeof TripPlanner>;
-//! ```
+//! Orthogonal governance fields control how a design tool treats a component:
+//! - `editable`: visual editing mode (`"full"`, `"styles"`, `"none"`, boolean, or `{ mode, reason? }`).
+//! - `scope`: where the component may be placed or imported (`"global"`, `"canvas"`, `"internal"`,
+//!   `"window"`, or `{ in: [...], slot? }`).
+//! - `status`: lifecycle status (`"draft"`, `"stable"`, `"deprecated"`, or
+//!   `{ kind: "deprecated", reason?, replacedBy? }`).
 //!
 //! A state may add `services`: a function a design host runs to register, in the instance's own
 //! scope, the services that state shows its data with (a fake of a view model, say). It gets
 //! the scope's registrations ([`META_SERVICES`]), and it is the one part of the file a tool
-//! runs rather than reads:
-//!
-//! ```tsx
-//! states: {
-//!   Empty: {
-//!     props: { title: "Inbox" },
-//!     services: (scope) => {
-//!       scope.addSingletonAs(InboxViewModel, () => new DesignInboxViewModel([]));
-//!     },
-//!   },
-//! },
-//! ```
+//! runs rather than reads.
 
 use nsh_core::element::TsAlias;
 
+/// The visual editing mode for a workspace component in a design tool.
+pub const COMPONENT_EDITABLE_MODE: TsAlias = TsAlias {
+    name: "ComponentEditableMode",
+    ts: r#""none" | "styles" | "full""#,
+    doc: "The visual editing mode of a workspace component in a design tool: `\"full\"` allows \
+          all visual edits, `\"styles\"` allows theme-role class/token edits only, and `\"none\"` \
+          is visual inspect-only.",
+};
+
+/// Whether and how a workspace component may be visually edited in a design tool.
+pub const COMPONENT_EDITABLE: TsAlias = TsAlias {
+    name: "ComponentEditable",
+    ts: r#"boolean | "styles" | "full" | { readonly mode: ComponentEditableMode; readonly reason?: string }"#,
+    doc: "Visual editability policy for a workspace component: `true` / `\"full\"`, `\"styles\"`, \
+          `false` / `\"none\"`, or an object `{ mode, reason? }`. Library components, Rust \
+          components, and out-of-workspace files are always read-only.",
+};
+
+/// Where a component may be placed on the canvas or imported in code.
+pub const COMPONENT_SCOPE: TsAlias = TsAlias {
+    name: "ComponentScope",
+    ts: r#""global" | "canvas" | "internal" | "window" | { readonly in: readonly (((props: any) => unknown) | string)[]; readonly slot?: string | readonly string[] }"#,
+    doc: "Placement and import scope of a component: `\"global\"` (default, usable anywhere), \
+          `\"canvas\"` (top-level canvas/screen only), `\"internal\"` (workspace-internal, not for \
+          general placement), `\"window\"` (desktop `<Window>` shell), or `{ in: [...], slot? }` \
+          scoped to specific parent components or directory globs.",
+};
+
+/// The lifecycle status of a component.
+pub const COMPONENT_STATUS: TsAlias = TsAlias {
+    name: "ComponentStatus",
+    ts: r#""draft" | "stable" | "deprecated" | { readonly kind: "deprecated"; readonly reason?: string; readonly replacedBy?: ((props: any) => unknown) | string }"#,
+    doc: "Lifecycle status of a component: `\"draft\"`, `\"stable\"` (default), `\"deprecated\"`, \
+          or `{ kind: \"deprecated\", reason?, replacedBy? }`.",
+};
+
 /// A component's meta: the states a design tool or a gallery shows it in, declared in a
 /// `*.meta.tsx` file beside it as plain data typed with this alias (`export default { … }
-/// satisfies ComponentMeta<typeof Card>`). Nothing runs to make it one: a tool reads the literal `id`,
-/// `title`, `group`, `tags`, `size`, state names and props, and those of its `private` previews
-/// ([`PRIVATE_META`]), without running the file, and imports it to show one.
+/// satisfies ComponentMeta<typeof Card>` or as an element of `export default [ … ] as const`).
+/// Nothing runs to make it one: a tool reads the literal `id`, `title`, `group`, `tags`,
+/// `size`, `editable`, `scope`, `status`, state names and props without running the file, and
+/// imports it to show one.
 pub const COMPONENT_META: TsAlias = TsAlias {
     name: "ComponentMeta<C>",
     ts: "{ readonly id: string; readonly title?: string; readonly description?: string; \
          readonly group?: string; readonly tags?: readonly string[]; \
          readonly size?: { readonly width: number; readonly height: number }; \
          readonly component: C; \
-         readonly private?: readonly PrivateMeta<(props: any) => unknown>[] } & \
-         ({ readonly states: { readonly [name: string]: \
+         readonly editable?: ComponentEditable; \
+         readonly scope?: ComponentScope; \
+         readonly status?: ComponentStatus } & \
+         ({ readonly states?: { readonly [name: string]: \
          MetaState<C extends (props: infer P) => unknown ? P : never> }; readonly sections?: never } | \
-         { readonly sections: readonly \
+         { readonly sections?: readonly \
          MetaSection<C extends (props: infer P) => unknown ? P : never>[]; readonly states?: never })",
     doc: "A component's meta, declared in its `*.meta.tsx` file: a stable `id` (unique in \
           its package, the app's project or a library's crate, and kept when the file moves), a \
           `title` and `group` to list it under, a `description` (Markdown), `tags` to find it by \
-          (words in lower case, any number), the `component`, and either its named `states` or \
-          its `sections`, each a `title`, a `description` and named `states` of its own (never \
-          both; a state's name is unique within the entry across its sections). A component with no natural size (a \
-          screen, which fills what it is given) adds the \
-          `size`, in points, a tool shows it at; one with a natural size leaves it out. \
-          `private` lists the previews of its private components, each written `{ … } satisfies \
-          PrivateMeta<typeof Part>`.",
+          (words in lower case, any number), the `component`, optional governance fields \
+          (`editable`, `scope`, `status`), and optionally either its named `states` or its \
+          `sections`, each a `title`, a `description` and named `states` of its own (never both; \
+          omitting both synthesizes `{ Default: {} }` when the component has no required props). \
+          A component with no natural size (a screen, which fills what it is given) adds the \
+          `size`, in points, a tool shows it at; one with a natural size leaves it out.",
 };
 
-/// The meta of a private component: one written in the previewed component's file for its
-/// own use, and exported only for the meta file to import. They are the entries of that
-/// component's `private` list ([`COMPONENT_META`]), each written `{ … } satisfies
-/// PrivateMeta<typeof Part>`: the list itself takes the previews of any component, so it is
-/// the entry's own `satisfies` that checks its states' props against its component. An entry has
-/// no `group` (it is listed under its component), no `size` and no `private` of its own; it
-/// takes `tags`, a `description` and `states` or `sections`, as its component's meta does.
-pub const PRIVATE_META: TsAlias = TsAlias {
-    name: "PrivateMeta<C>",
-    ts: "{ readonly id: string; readonly title?: string; readonly description?: string; \
-         readonly tags?: readonly string[]; readonly component: C } & \
-         ({ readonly states: { readonly [name: string]: \
-         MetaState<C extends (props: infer P) => unknown ? P : never> }; readonly sections?: never } | \
-         { readonly sections: readonly \
-         MetaSection<C extends (props: infer P) => unknown ? P : never>[]; readonly states?: never })",
-    doc: "The meta of a private component: one written in the previewed component's file for \
-          its own use, and exported only for the meta file to import. An entry of that \
-          component's `private` list, written `{ … } satisfies PrivateMeta<typeof Part>`, \
-          which checks its states' props against its own component: an `id` unique within the \
-          list, a `title`, a `description` (Markdown), `tags` to find it by, the `component`, \
-          and either its named `states` or its `sections`, never both.",
+/// The default export shape of a `*.meta.tsx` file: one component's meta or a list of them.
+pub const COMPONENT_META_EXPORT: TsAlias = TsAlias {
+    name: "ComponentMetaExport",
+    ts: "ComponentMeta<(props: any) => unknown> | readonly ComponentMeta<(props: any) => unknown>[]",
+    doc: "The default export shape of a `*.meta.tsx` file: a single `ComponentMeta` entry or \
+          a readonly array of `ComponentMeta` entries.",
 };
 
-/// A section of a component's meta ([`COMPONENT_META`], [`PRIVATE_META`]): a `title`, an optional
+/// A section of a component's meta ([`COMPONENT_META`]): a `title`, an optional
 /// `description` (Markdown) and its own named states, which a design tool shows under the title,
 /// in the order the sections are written. A section has no id: a state is named once within its
 /// entry, across every section, so what names a state names the entry and the state alone.
@@ -157,7 +155,7 @@ pub const META_SECTION: TsAlias = TsAlias {
           name is unique within its entry across every section.",
 };
 
-/// One named state of a component's meta ([`COMPONENT_META`], [`PRIVATE_META`]): the props it
+/// One named state of a component's meta ([`COMPONENT_META`]): the props it
 /// is shown with, and the services it adds to the instance's own scope ([`META_SERVICES`]).
 pub const META_STATE: TsAlias = TsAlias {
     name: "MetaState<P>",
@@ -197,7 +195,7 @@ pub const ICON_SRC: TsAlias = TsAlias {
     name: "IconSrc",
     ts: "string",
     doc: "An icon asset reference (logical path `@<pkg>/<path>` or `asset:/` URI) for monochrome \
-          or duotone icons (`svg`, `png`, `webp`).",
+          or duotone icons (`svg`, `png`, or `webp`).",
 };
 
 /// A component prop taking an illustration asset reference (`illustration?: IllustrationSrc`):
@@ -207,7 +205,7 @@ pub const ILLUSTRATION_SRC: TsAlias = TsAlias {
     name: "IllustrationSrc",
     ts: "string",
     doc: "An illustration asset reference (logical path `@<pkg>/<path>` or `asset:/` URI) for \
-          multicolored artwork (`svg`, `png`, `webp`).",
+          multicolored artwork (`svg`, `png`, or `webp`).",
 };
 
 /// A component prop taking an asset reference filtered by kind (`asset?: AssetRef<"theme">`,

@@ -135,8 +135,12 @@ fn the_set_holds_rayx_and_what_the_body_adds_and_nothing_else() {
     // RayX's components are the library's, not the app's: the set serves `rayx/components`.
     for name in [
         "component rayx_components::button::Button",
+        "type ComponentEditableMode",
+        "type ComponentEditable",
+        "type ComponentScope",
+        "type ComponentStatus",
         "type ComponentMeta<C>",
-        "type PrivateMeta<C>",
+        "type ComponentMetaExport",
         "type MetaSection<P>",
         "type MetaState<P>",
         "type MetaServices",
@@ -154,8 +158,12 @@ fn the_set_holds_rayx_and_what_the_body_adds_and_nothing_else() {
     assert_eq!(exports(library), exports(&components));
     for name in [
         "component rayx_components::button::Button",
+        "type ComponentEditableMode",
+        "type ComponentEditable",
+        "type ComponentScope",
+        "type ComponentStatus",
         "type ComponentMeta<C>",
-        "type PrivateMeta<C>",
+        "type ComponentMetaExport",
         "type MetaSection<P>",
         "type MetaState<P>",
         "type MetaServices",
@@ -186,10 +194,11 @@ fn the_set_holds_rayx_and_what_the_body_adds_and_nothing_else() {
 
 /// The exports the meta types had under their former names, built from parts so that no source
 /// line holds them.
-fn former_meta_types() -> [String; 4] {
+fn former_meta_types() -> [String; 5] {
     [
         ["type Prev", "iews<C>"].concat(),
         ["type PrivatePrev", "iews<C>"].concat(),
+        ["type Private", "Meta<C>"].concat(),
         ["type PreviewSt", "ate<P>"].concat(),
         ["type PreviewServ", "ices"].concat(),
     ]

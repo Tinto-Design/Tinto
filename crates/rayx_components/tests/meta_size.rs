@@ -22,10 +22,9 @@ fn declared(name: &str) -> String {
 }
 
 #[test]
-fn previews_take_an_optional_size_and_private_previews_none() {
+fn previews_take_an_optional_size() {
     let size = "readonly size?: { readonly width: number; readonly height: number };";
     assert!(declared("ComponentMeta<C>").contains(size));
-    assert!(!declared("PrivateMeta<C>").contains("size"));
 }
 
 #[test]
