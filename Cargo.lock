@@ -5611,9 +5611,15 @@ dependencies = [
 name = "rayx_components_blockeditor"
 version = "0.13.1"
 dependencies = [
+ "crossbeam-channel",
  "nsh-base",
+ "nsh-bundler",
  "nsh-core",
+ "nsh-engine",
  "nsh-icon-phosphor",
+ "nsh-js",
+ "nsh-theme",
+ "rayx",
  "rayx_components",
  "serde_json",
 ]

@@ -5,8 +5,10 @@
 //! for mixed-Rust apps) to import `BlockEditor` without pulling `rich-editor` or icon-set
 //! dependencies into core `rayx`.
 
+pub mod block_editor;
 pub mod controller;
 pub mod icons;
+pub mod parts;
 pub mod schema;
 pub mod theme;
 
@@ -21,7 +23,16 @@ pub fn set() -> Registry {
     registry()
 }
 
+/// Commonly used types and builders for embedding [`BlockEditor`](crate::block_editor::BlockEditor)
+/// in Rust or TypeScript apps.
+pub mod prelude {
+    pub use crate::block_editor::{
+        BlockEditor, BlockEditorApi, BlockEditorEvent, BlockEditorProps, block_editor,
+    };
+    pub use crate::schema::blocks::MentionItem;
+}
+
 #[nsh_core::element::native_module("rayx/components/blockeditor")]
 fn native(registry: &mut Registry) {
-    let _ = registry;
+    registry.register::<block_editor::BlockEditor>();
 }

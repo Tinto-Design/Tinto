@@ -18,3 +18,12 @@ nsh-base = { workspace = true, features = ["rich-editor"] }
 rayx_components.workspace = true
 nsh-icon-phosphor.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+nsh-core = { workspace = true, features = ["declarations", "inspect"] }
+nsh-engine = { workspace = true, features = ["js", "inspect"] }
+nsh-bundler.workspace = true
+nsh-js.workspace = true
+nsh-theme.workspace = true
+crossbeam-channel.workspace = true
+rayx.workspace = true
