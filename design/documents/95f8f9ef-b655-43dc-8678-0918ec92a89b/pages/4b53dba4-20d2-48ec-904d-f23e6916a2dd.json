@@ -1,0 +1,76 @@
+{
+  "version": 3,
+  "id": "4b53dba4-20d2-48ec-904d-f23e6916a2dd",
+  "name": "Page 1",
+  "order": "a0",
+  "objects": {
+    "2e76cb8b-6149-4bab-809c-6cb0a1927418": {
+      "kind": "instance",
+      "order": "a0",
+      "x": 403,
+      "y": 240,
+      "name": "CountBadge / Default",
+      "preview": "gallery-count-badge",
+      "state": "Default",
+      "services": "shared",
+      "props": {}
+    },
+    "4a203f02-425d-4712-9cd7-1348c2bdf7aa": {
+      "kind": "instance",
+      "order": "a1",
+      "x": 800,
+      "y": 240,
+      "width": 1280,
+      "height": 832,
+      "name": "Gallery / Started",
+      "preview": "gallery-shell",
+      "state": "Started",
+      "services": "shared",
+      "props": {}
+    },
+    "7920bc69-f4aa-4a12-a296-105fd113b6cc": {
+      "kind": "instance",
+      "order": "a5",
+      "x": 799,
+      "y": 1236,
+      "name": "Stage / Row",
+      "preview": "gallery-stage",
+      "state": "Row",
+      "services": "shared",
+      "props": {}
+    },
+    "bfeb3eea-649f-4d48-ad24-ea691181a840": {
+      "kind": "instance",
+      "order": "a3",
+      "x": 1575,
+      "y": -135,
+      "name": "Section",
+      "preview": "gallery-section",
+      "state": "Default",
+      "services": "shared",
+      "props": {}
+    },
+    "cb9d6434-f075-4435-ad92-a257aa6a666f": {
+      "kind": "instance",
+      "order": "a2",
+      "x": 1025,
+      "y": -75,
+      "name": "Stage / Row",
+      "preview": "gallery-stage",
+      "state": "Row",
+      "services": "shared",
+      "props": {}
+    },
+    "d105163a-7016-4c76-a917-d138c487fd2e": {
+      "kind": "instance",
+      "order": "a4",
+      "x": 2302,
+      "y": 318,
+      "name": "Select / Default",
+      "preview": "rayx_components:select",
+      "state": "Placeholder",
+      "services": "shared",
+      "props": {}
+    }
+  }
+}
