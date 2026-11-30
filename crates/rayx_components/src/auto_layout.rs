@@ -5,8 +5,9 @@
 //! they are. Its props are Figma's auto layout properties: the direction, the gap between the
 //! children (or `spaceBetween`, Figma's "Auto" spacing), the padding on every side or on each, the
 //! alignment (Figma's nine positions), wrapping, and its own sizing along each axis (hug, fill or
-//! fixed). The gap and the padding are spacing roles (`spacing-gap<n>`, `spacing-inset<n>`), never
-//! numbers, so any theme that maps the roles spaces it.
+//! fixed). Gap and padding accept either theme spacing roles (`gap1` … `gap8`, `inset1` … `inset8`,
+//! `none`) or explicit point values (`Px(f32)`, JS numbers like `12`, or strings like `"12px"` /
+//! `"12"`).
 //!
 //! **A child's sizing.** In Figma, hug, fill and fixed are each child's own, read against the auto
 //! layout around it. JSX has no prop of a parent per child, so here they are each child's too:
@@ -22,7 +23,9 @@
 //!   `AutoLayout`'s direction, `self-stretch` fills across it, `w-[120px]` / `h-[40px]` fix it.
 //!   A design tool writes them from the direction it reads in the `AutoLayout`'s props.
 
-use nsh_core::element::{NumberRole, StyleRefinement};
+use nsh_core::element::{
+    JsHost, JsIn, JsOwned, JsValue, NumberRole, PropError, StyleRefinement, TsTypes,
+};
 use nsh_core::prelude::*;
 
 use crate::theme::roles::{
@@ -126,9 +129,22 @@ pub enum AutoLayoutSizing {
     Fixed,
 }
 
+/// Parses an explicit point length written as a number or `<number>px` string (`"12"`, `"12px"`,
+/// `"12.5px"`). Negative lengths clamp to `0.0`; non-finite or non-numeric strings return `None`.
+fn parse_px_str(text: &str) -> Option<f32> {
+    let trimmed = text.trim();
+    let num_str = trimmed
+        .strip_suffix("px")
+        .or_else(|| trimmed.strip_suffix("PX"))
+        .unwrap_or(trimmed)
+        .trim();
+    let n: f32 = num_str.parse().ok()?;
+    n.is_finite().then_some(n.max(0.0))
+}
+
 /// The space between an [`AutoLayout`]'s children: a gap role (`spacing-gap<n>`, the layout
-/// gap scale), or none.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+/// gap scale), an explicit length in points (`Px`), or none.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum SpacingGap {
     /// No space: the default.
     #[default]
@@ -149,10 +165,12 @@ pub enum SpacingGap {
     Gap7,
     /// `spacing-gap8`: page regions.
     Gap8,
+    /// An explicit gap in points (non-negative; negative values resolve to `0`).
+    Px(f32),
 }
 
 impl SpacingGap {
-    /// Every gap, none first.
+    /// Every named gap role, none first.
     pub const ALL: [SpacingGap; 9] = [
         SpacingGap::None,
         SpacingGap::Gap1,
@@ -165,10 +183,10 @@ impl SpacingGap {
         SpacingGap::Gap8,
     ];
 
-    /// The role it reads; none for [`SpacingGap::None`].
+    /// The role it reads; none for [`SpacingGap::None`] and [`SpacingGap::Px`].
     pub const fn role(self) -> Option<NumberRole> {
         Some(match self {
-            SpacingGap::None => return None,
+            SpacingGap::None | SpacingGap::Px(_) => return None,
             SpacingGap::Gap1 => SPACING_GAP1,
             SpacingGap::Gap2 => SPACING_GAP2,
             SpacingGap::Gap3 => SPACING_GAP3,
@@ -179,11 +197,95 @@ impl SpacingGap {
             SpacingGap::Gap8 => SPACING_GAP8,
         })
     }
+
+    /// Resolves to points: `0.0` for `None`, clamped non-negative points for `Px`, or the active
+    /// theme's role value.
+    pub fn resolve(self) -> f32 {
+        match self {
+            SpacingGap::None => 0.0,
+            SpacingGap::Px(n) => {
+                if n.is_finite() {
+                    n.max(0.0)
+                } else {
+                    0.0
+                }
+            }
+            role => role.role().map_or(0.0, value),
+        }
+    }
+
+    /// Parses a JS string spelling: `"none"`, `"gap1"` … `"gap8"`, or a numeric/`px` string.
+    pub fn from_js_str(text: &str) -> Option<Self> {
+        match text.trim() {
+            "none" => Some(Self::None),
+            "gap1" => Some(Self::Gap1),
+            "gap2" => Some(Self::Gap2),
+            "gap3" => Some(Self::Gap3),
+            "gap4" => Some(Self::Gap4),
+            "gap5" => Some(Self::Gap5),
+            "gap6" => Some(Self::Gap6),
+            "gap7" => Some(Self::Gap7),
+            "gap8" => Some(Self::Gap8),
+            other => parse_px_str(other).map(Self::Px),
+        }
+    }
+}
+
+impl From<f32> for SpacingGap {
+    fn from(points: f32) -> Self {
+        Self::Px(if points.is_finite() {
+            points.max(0.0)
+        } else {
+            0.0
+        })
+    }
+}
+
+impl JsValue for SpacingGap {
+    fn ts_type(types: &mut TsTypes) -> String {
+        types.declare("SpacingGap", |_| {
+            "/** The space between an `AutoLayout`'s children: a gap role (`gap1` … `gap8`), `none`, or an explicit point length (`number` or `\"12px\"`). */\nexport type SpacingGap = \"none\" | \"gap1\" | \"gap2\" | \"gap3\" | \"gap4\" | \"gap5\" | \"gap6\" | \"gap7\" | \"gap8\" | number | `${number}px`;\n".to_owned()
+        })
+    }
+
+    fn from_js(value: JsIn<'_>) -> Result<Self, PropError> {
+        if let Some(n) = value.as_number() {
+            if n.is_finite() {
+                return Ok(Self::Px((n as f32).max(0.0)));
+            }
+            return Err(value.expected("a finite point number or a gap role"));
+        }
+        if let Some(s) = value.as_string() {
+            return Self::from_js_str(&s).ok_or_else(|| {
+                value.expected(
+                    "a gap role (\"none\", \"gap1\"..\"gap8\") or a point length (12, \"12px\")",
+                )
+            });
+        }
+        Err(value
+            .expected("a gap role (\"none\", \"gap1\"..\"gap8\") or a point length (12, \"12px\")"))
+    }
+
+    fn to_js<'a>(&self, host: &'a dyn JsHost) -> Result<JsOwned<'a>, PropError> {
+        let name = match *self {
+            Self::Px(n) => return n.to_js(host),
+            Self::None => "none",
+            Self::Gap1 => "gap1",
+            Self::Gap2 => "gap2",
+            Self::Gap3 => "gap3",
+            Self::Gap4 => "gap4",
+            Self::Gap5 => "gap5",
+            Self::Gap6 => "gap6",
+            Self::Gap7 => "gap7",
+            Self::Gap8 => "gap8",
+        };
+        Ok(JsOwned::new(host, host.new_string(name)?))
+    }
 }
 
 /// The padding inside an [`AutoLayout`], on one side or every side: an inset role
-/// (`spacing-inset<n>`, the container inset scale), or none.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
+/// (`spacing-inset<n>`, the container inset scale), an explicit length in points (`Px`), or none.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum SpacingInset {
     /// No padding: the default.
     #[default]
@@ -204,10 +306,12 @@ pub enum SpacingInset {
     Inset7,
     /// `spacing-inset8`.
     Inset8,
+    /// An explicit inset in points (non-negative; negative values resolve to `0`).
+    Px(f32),
 }
 
 impl SpacingInset {
-    /// Every inset, none first.
+    /// Every named inset role, none first.
     pub const ALL: [SpacingInset; 9] = [
         SpacingInset::None,
         SpacingInset::Inset1,
@@ -220,10 +324,10 @@ impl SpacingInset {
         SpacingInset::Inset8,
     ];
 
-    /// The role it reads; none for [`SpacingInset::None`].
+    /// The role it reads; none for [`SpacingInset::None`] and [`SpacingInset::Px`].
     pub const fn role(self) -> Option<NumberRole> {
         Some(match self {
-            SpacingInset::None => return None,
+            SpacingInset::None | SpacingInset::Px(_) => return None,
             SpacingInset::Inset1 => SPACING_INSET1,
             SpacingInset::Inset2 => SPACING_INSET2,
             SpacingInset::Inset3 => SPACING_INSET3,
@@ -233,6 +337,91 @@ impl SpacingInset {
             SpacingInset::Inset7 => SPACING_INSET7,
             SpacingInset::Inset8 => SPACING_INSET8,
         })
+    }
+
+    /// Resolves to points: `0.0` for `None`, clamped non-negative points for `Px`, or the active
+    /// theme's role value.
+    pub fn resolve(self) -> f32 {
+        match self {
+            SpacingInset::None => 0.0,
+            SpacingInset::Px(n) => {
+                if n.is_finite() {
+                    n.max(0.0)
+                } else {
+                    0.0
+                }
+            }
+            role => role.role().map_or(0.0, value),
+        }
+    }
+
+    /// Parses a JS string spelling: `"none"`, `"inset1"` … `"inset8"`, or a numeric/`px` string.
+    pub fn from_js_str(text: &str) -> Option<Self> {
+        match text.trim() {
+            "none" => Some(Self::None),
+            "inset1" => Some(Self::Inset1),
+            "inset2" => Some(Self::Inset2),
+            "inset3" => Some(Self::Inset3),
+            "inset4" => Some(Self::Inset4),
+            "inset5" => Some(Self::Inset5),
+            "inset6" => Some(Self::Inset6),
+            "inset7" => Some(Self::Inset7),
+            "inset8" => Some(Self::Inset8),
+            other => parse_px_str(other).map(Self::Px),
+        }
+    }
+}
+
+impl From<f32> for SpacingInset {
+    fn from(points: f32) -> Self {
+        Self::Px(if points.is_finite() {
+            points.max(0.0)
+        } else {
+            0.0
+        })
+    }
+}
+
+impl JsValue for SpacingInset {
+    fn ts_type(types: &mut TsTypes) -> String {
+        types.declare("SpacingInset", |_| {
+            "/** The padding inside an `AutoLayout`: an inset role (`inset1` … `inset8`), `none`, or an explicit point length (`number` or `\"16px\"`). */\nexport type SpacingInset = \"none\" | \"inset1\" | \"inset2\" | \"inset3\" | \"inset4\" | \"inset5\" | \"inset6\" | \"inset7\" | \"inset8\" | number | `${number}px`;\n".to_owned()
+        })
+    }
+
+    fn from_js(value: JsIn<'_>) -> Result<Self, PropError> {
+        if let Some(n) = value.as_number() {
+            if n.is_finite() {
+                return Ok(Self::Px((n as f32).max(0.0)));
+            }
+            return Err(value.expected("a finite point number or an inset role"));
+        }
+        if let Some(s) = value.as_string() {
+            return Self::from_js_str(&s).ok_or_else(|| {
+                value.expected(
+                    "an inset role (\"none\", \"inset1\"..\"inset8\") or a point length (16, \"16px\")",
+                )
+            });
+        }
+        Err(value.expected(
+            "an inset role (\"none\", \"inset1\"..\"inset8\") or a point length (16, \"16px\")",
+        ))
+    }
+
+    fn to_js<'a>(&self, host: &'a dyn JsHost) -> Result<JsOwned<'a>, PropError> {
+        let name = match *self {
+            Self::Px(n) => return n.to_js(host),
+            Self::None => "none",
+            Self::Inset1 => "inset1",
+            Self::Inset2 => "inset2",
+            Self::Inset3 => "inset3",
+            Self::Inset4 => "inset4",
+            Self::Inset5 => "inset5",
+            Self::Inset6 => "inset6",
+            Self::Inset7 => "inset7",
+            Self::Inset8 => "inset8",
+        };
+        Ok(JsOwned::new(host, host.new_string(name)?))
     }
 }
 
@@ -455,13 +644,13 @@ pub struct Look {
 }
 
 impl Look {
-    /// The roles of these props, read where the layout is (reactive in a binding).
+    /// The spacing of these props, read where the layout is (reactive in a binding): theme roles
+    /// resolve through `theme::value`, raw `Px(n)` values pass through directly, and `None` is `0`.
     pub fn of(gap: SpacingGap, wrap_gap: Option<SpacingGap>, padding: [SpacingInset; 4]) -> Self {
-        let gap_of = |g: SpacingGap| g.role().map_or(0.0, value);
         Look {
-            gap: gap_of(gap),
-            wrap_gap: gap_of(wrap_gap.unwrap_or(gap)),
-            padding: padding.map(|p| p.role().map_or(0.0, value)),
+            gap: gap.resolve(),
+            wrap_gap: wrap_gap.unwrap_or(gap).resolve(),
+            padding: padding.map(SpacingInset::resolve),
         }
     }
 }

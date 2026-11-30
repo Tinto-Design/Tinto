@@ -178,3 +178,35 @@ fn under_another_theme_every_field_is_exactly_its_roles_value() {
         s.origins[&p1].0 + s.frames[&p1].0 + number("spacing-gap3")
     );
 }
+
+#[test]
+fn raw_point_spacing_resolves_directly_alongside_theme_roles() {
+    let look = Look::of(
+        SpacingGap::Px(14.0),
+        Some(SpacingGap::Px(22.0)),
+        [
+            SpacingInset::Px(6.0),
+            SpacingInset::Px(12.0),
+            SpacingInset::Px(8.0),
+            SpacingInset::Px(16.0),
+        ],
+    );
+    assert_eq!(look.gap, 14.0);
+    assert_eq!(look.wrap_gap, 22.0);
+    assert_eq!(look.padding, [6.0, 12.0, 8.0, 16.0]);
+
+    // Negative and non-finite raw values clamp cleanly to 0.
+    assert_eq!(SpacingGap::Px(-5.0).resolve(), 0.0);
+    assert_eq!(SpacingInset::Px(-3.0).resolve(), 0.0);
+    assert_eq!(SpacingGap::from_js_str("12px"), Some(SpacingGap::Px(12.0)));
+    assert_eq!(SpacingGap::from_js_str("8"), Some(SpacingGap::Px(8.0)));
+    assert_eq!(SpacingGap::from_js_str("gap3"), Some(SpacingGap::Gap3));
+    assert_eq!(
+        SpacingInset::from_js_str("16px"),
+        Some(SpacingInset::Px(16.0))
+    );
+    assert_eq!(
+        SpacingInset::from_js_str("inset4"),
+        Some(SpacingInset::Inset4)
+    );
+}
