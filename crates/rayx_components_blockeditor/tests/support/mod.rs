@@ -10,9 +10,11 @@ use crossbeam_channel::{Receiver, Sender};
 use nsh_core::color::{Hsla, Rgba};
 use nsh_core::element::Registry;
 use nsh_core::element::description::SetDescription;
+use nsh_core::geometry::{Bounds, Point, Points, Size, point, px};
+use nsh_core::platform::{Environment, Idiom, Os};
 use nsh_core::{
-    ApproxTextEngine, EventKind, EventMask, EventPayload, MountBatch, MountItem, NodeId, ViewProps,
-    ViewStyle,
+    ApproxTextEngine, Color, EventKind, EventMask, EventPayload, MountBatch, MountItem, MouseEvent,
+    NodeId, PointerType, ROOT_ID, TouchEvent, TouchPhase, TouchPoint, ViewProps, ViewStyle,
 };
 use nsh_engine::{App, Bundle, Engine, EngineConfig, LocalEngine, MountSink};
 
@@ -48,7 +50,9 @@ pub fn described_of(sets: &[Registry]) -> Vec<SetDescription> {
 pub struct Screen {
     pub parents: HashMap<NodeId, NodeId>,
     pub texts: HashMap<NodeId, String>,
+    pub text_colors: HashMap<NodeId, Color>,
     pub frames: HashMap<NodeId, (f32, f32)>,
+    pub bounds: HashMap<NodeId, Bounds<Points>>,
     pub events: HashMap<NodeId, EventMask>,
     pub props: HashMap<NodeId, ViewProps>,
     pub styles: HashMap<NodeId, ViewStyle>,
@@ -67,17 +71,23 @@ impl Screen {
                 MountItem::Delete { id } => {
                     self.parents.remove(id);
                     self.texts.remove(id);
+                    self.text_colors.remove(id);
                     self.frames.remove(id);
+                    self.bounds.remove(id);
                     self.events.remove(id);
                     self.props.remove(id);
                     self.styles.remove(id);
                 }
                 MountItem::Text { id, text, .. } => {
                     self.texts.insert(*id, text.text.to_string());
+                    if let Some(span) = text.spans.first() {
+                        self.text_colors.insert(*id, span.style.color);
+                    }
                 }
                 MountItem::Frame { id, frame } => {
                     self.frames
                         .insert(*id, (frame.size.width.0, frame.size.height.0));
+                    self.bounds.insert(*id, *frame);
                 }
                 MountItem::Events { id, events } => {
                     self.events.insert(*id, *events);
@@ -120,11 +130,51 @@ impl Screen {
             .map(|(id, _)| *id)
     }
 
+    pub fn text_node_containing(&self, needle: &str) -> Option<NodeId> {
+        self.texts
+            .iter()
+            .find(|(id, t)| t.contains(needle) && self.parents.contains_key(id))
+            .map(|(id, _)| *id)
+    }
+
     pub fn by_test_id(&self, test_id: &str) -> Option<NodeId> {
         self.props
             .iter()
             .find(|(id, p)| p.test_id.as_deref() == Some(test_id) && self.parents.contains_key(id))
             .map(|(id, _)| *id)
+    }
+
+    /// Computes a node's bounds in root/page coordinates by summing ancestor origins.
+    pub fn page_bounds(&self, id: NodeId) -> Option<Bounds<Points>> {
+        let own = *self.bounds.get(&id)?;
+        let mut x = own.origin.x.0;
+        let mut y = own.origin.y.0;
+        let mut cur = id;
+        while let Some(&parent) = self.parents.get(&cur) {
+            if let Some(pb) = self.bounds.get(&parent) {
+                x += pb.origin.x.0;
+                y += pb.origin.y.0;
+            }
+            cur = parent;
+        }
+        Some(Bounds::new(point(px(x), px(y)), own.size))
+    }
+
+    /// Ancestor chain from `start` outwards containing nodes that listen to `EventKind::Touch`.
+    pub fn touch_path(&self, start: NodeId) -> Vec<NodeId> {
+        let mut path = Vec::new();
+        let mut cur = Some(start);
+        while let Some(id) = cur {
+            if self
+                .events
+                .get(&id)
+                .is_some_and(|e| e.contains(EventKind::Touch))
+            {
+                path.push(id);
+            }
+            cur = self.parents.get(&id).copied();
+        }
+        path
     }
 
     pub fn pressable(&self, label: &str) -> Option<NodeId> {
@@ -168,6 +218,31 @@ impl Running {
         }
     }
 
+    pub fn start_desktop(app: App) -> Self {
+        let (tx, rx) = crossbeam_channel::unbounded();
+        let environment = Environment {
+            os: Os::Windows,
+            idiom: Idiom::Desktop,
+            ..Default::default()
+        };
+        let engine = LocalEngine::start(
+            EngineConfig {
+                ui_sets: ui_sets(),
+                viewport: Size::new(Points(800.0), Points(600.0)),
+                environment,
+                ..EngineConfig::new(app)
+            },
+            ApproxTextEngine,
+            ChannelSink(tx),
+        )
+        .unwrap();
+        Self {
+            engine,
+            rx,
+            screen: Screen::default(),
+        }
+    }
+
     pub fn wait(&mut self, done: impl Fn(&Screen) -> bool) -> bool {
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {
@@ -193,6 +268,95 @@ impl Running {
             self.engine
                 .control()
                 .dispatch_event(id, kind, EventPayload::None);
+        }
+    }
+
+    /// Dispatches `MouseMove` inside-out along the ancestor chain from `target` to root for
+    /// every view listening to `EventKind::MouseMove`, matching real platform dispatch.
+    pub fn mouse_move_over(&mut self, target: NodeId, page_pos: Point<Points>) {
+        let mut cur = Some(target);
+        while let Some(id) = cur {
+            if self
+                .screen
+                .events
+                .get(&id)
+                .is_some_and(|e| e.contains(EventKind::MouseMove))
+            {
+                let local = self.screen.page_bounds(id).map_or(page_pos, |b| {
+                    point(
+                        px(page_pos.x.0 - b.origin.x.0),
+                        px(page_pos.y.0 - b.origin.y.0),
+                    )
+                });
+                let mut ev = MouseEvent::default();
+                ev.position = local;
+                ev.page_position = page_pos;
+                ev.pointer_type = PointerType::Mouse;
+                self.engine.control().dispatch_event(
+                    id,
+                    EventKind::MouseMove,
+                    EventPayload::Mouse(ev),
+                );
+            }
+            cur = self.screen.parents.get(&id).copied();
+        }
+    }
+
+    /// Dispatches a `Touch` event on `ROOT_ID` through the real `nsh-core` touch responder
+    /// negotiation for `target` and its full `Touch`-listening ancestor path.
+    pub fn touch(
+        &mut self,
+        phase: TouchPhase,
+        target: NodeId,
+        path: Vec<NodeId>,
+        page_pos: Point<Points>,
+        timestamp: f64,
+    ) {
+        let location = self.screen.page_bounds(target).map_or(page_pos, |b| {
+            point(
+                px(page_pos.x.0 - b.origin.x.0),
+                px(page_pos.y.0 - b.origin.y.0),
+            )
+        });
+        let touch = TouchEvent {
+            phase,
+            timestamp,
+            points: vec![TouchPoint {
+                id: 1,
+                target,
+                path,
+                page: page_pos,
+                location,
+                changed: true,
+                pointer_type: PointerType::Mouse,
+                pressure: if matches!(phase, TouchPhase::End | TouchPhase::Cancel) {
+                    0.0
+                } else {
+                    0.5
+                },
+                tilt_x: 0.0,
+                tilt_y: 0.0,
+                coalesced: Vec::new(),
+                eraser: false,
+                barrel: false,
+            }],
+            activated: None,
+            modifiers: Default::default(),
+        };
+        self.engine.control().dispatch_event(
+            ROOT_ID,
+            EventKind::Touch,
+            EventPayload::Touch(Box::new(touch)),
+        );
+    }
+
+    /// Pumps the engine and drains mounted batches for `rounds` iterations.
+    pub fn settle(&mut self, rounds: usize) {
+        for _ in 0..rounds {
+            self.engine.pump();
+            while let Ok(batch) = self.rx.recv_timeout(Duration::from_millis(5)) {
+                self.screen.apply(&batch);
+            }
         }
     }
 

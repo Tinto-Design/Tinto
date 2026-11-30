@@ -1153,6 +1153,12 @@ impl BlockEditorController {
         ok
     }
 
+    /// Requests a fresh page-coordinate layout measurement from `RichEditor` so a subsequent
+    /// block drag has an accurate offset even when the editor sits inside an outer `<Scroll>`.
+    pub fn prepare_block_drag(&self, start: usize) {
+        let _ = self.inner.session.page_node_rect(start);
+    }
+
     /// Starts dragging the block at `start` from page point `page_pos`.
     pub fn start_block_drag(&self, start: usize, page_pos: Point<Points>) {
         self.block_menu.set(None);
@@ -1177,6 +1183,7 @@ impl BlockEditorController {
             nest: 0,
             is_list_item,
         }));
+        let _ = self.inner.session.page_node_rect(start);
         self.inner.session.drag_block(start, page_pos);
     }
 

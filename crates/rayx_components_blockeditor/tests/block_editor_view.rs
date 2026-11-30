@@ -9,7 +9,9 @@
 mod support;
 
 use nsh_core::element::{Root, component_ref, set_modifier};
+use nsh_core::geometry::{point, px};
 use nsh_core::prelude::*;
+use nsh_core::{Color, EventKind, TouchPhase};
 use nsh_engine::App;
 use rayx_components_blockeditor::prelude::*;
 use serde_json::json;
@@ -202,11 +204,17 @@ fn block_editor_mounts_json_exercises_api_and_reacts_to_rayx_theme_modifiers() {
     );
 
     let editor_id = app.screen.by_test_id("block-editor").unwrap();
-    let light_bg = app
-        .screen
-        .styles
-        .get(&editor_id)
-        .map(|st| st.background_color);
+    if let Some(st) = app.screen.styles.get(&editor_id) {
+        assert_eq!(
+            st.background_color,
+            Color::TRANSPARENT,
+            "BlockEditor container should be transparent by default"
+        );
+        assert_eq!(
+            st.borders.widths.top.0, 0.0,
+            "BlockEditor container should be borderless by default"
+        );
+    }
 
     // 1. Read JSON / Markdown / Text via BlockEditorApi.
     app.press("btn-read");
@@ -273,14 +281,21 @@ fn block_editor_mounts_json_exercises_api_and_reacts_to_rayx_theme_modifiers() {
         app.screen.shown()
     );
 
-    // 6. Theme modifier switching (colorMode=dark, accent=sky, density=touch) updates panel bg.
+    // 6. Theme modifier switching (colorMode=dark, accent=sky, density=touch) updates text role.
+    let text_id = app
+        .screen
+        .text_node_containing("Typed After JSON Update")
+        .expect("mounted paragraph text node");
+    let light_text_color = app.screen.text_colors.get(&text_id).copied();
     app.press("btn-theme-dark");
     assert!(
         app.wait(|s| {
-            let dark_bg = s.styles.get(&editor_id).map(|st| st.background_color);
-            dark_bg.is_some() && dark_bg != light_bg
+            let dark_text_color = s
+                .text_node_containing("Typed After JSON Update")
+                .and_then(|id| s.text_colors.get(&id).copied());
+            dark_text_color.is_some() && dark_text_color != light_text_color
         }),
-        "switching RayX colorMode/accent/density should update BlockEditor surface role"
+        "switching RayX colorMode/accent/density should update BlockEditor text role"
     );
 }
 
@@ -301,6 +316,274 @@ fn block_editor_mounts_from_default_markdown_in_read_only_mode() {
     assert!(
         app.wait(|s| s.text_node("md-init:h4=Some(4):has_alpha=true").is_some()),
         "{:?}",
+        app.screen.shown()
+    );
+}
+
+#[component]
+fn ShortAutoHeightScreen() -> impl IntoElement {
+    view()
+        .flex_1()
+        .child(
+            view().test_id("short-column-wrap").child(
+                block_editor()
+                    .default_markdown(Some(SharedString::new_static("Single line description."))),
+            ),
+        )
+        .child(text("below-editor-sentinel"))
+}
+
+#[component]
+fn TwoBlockScrollScreen() -> impl IntoElement {
+    let editor_ref = component_ref::<BlockEditor>();
+    let order = signal(String::from("pending"));
+    let r_dump = editor_ref;
+
+    scroll().flex_1().child(
+        view()
+            .child(text("header-above-editor"))
+            .child(
+                block_editor()
+                    .component_ref(&editor_ref)
+                    .default_markdown(Some(SharedString::new_static(
+                        "First block\n\nSecond block",
+                    ))),
+            )
+            .child(
+                view()
+                    .on_press(move || {
+                        if let Some(api) = r_dump.api::<BlockEditorApi>() {
+                            let md = api.get_markdown();
+                            let doc = api.get_json();
+                            let first = doc["content"][0]["content"][0]["text"]
+                                .as_str()
+                                .unwrap_or("");
+                            let second = doc["content"][1]["content"][0]["text"]
+                                .as_str()
+                                .unwrap_or("");
+                            let md_first = md.find("First block");
+                            let md_second = md.find("Second block");
+                            let md_reordered =
+                                matches!((md_second, md_first), (Some(s), Some(f)) if s < f);
+                            order.set(format!(
+                                "order:{first}|{second}:md_reordered={md_reordered}"
+                            ));
+                        }
+                    })
+                    .child(text("btn-dump-order")),
+            )
+            .child(text(move || order.get())),
+    )
+}
+
+#[test]
+fn block_editor_is_borderless_transparent_and_auto_sizes_tightly_to_short_content() {
+    let mut app = Running::start_desktop(App::Rust(Root::of::<ShortAutoHeightScreen>()));
+    assert!(
+        app.wait(|s| {
+            s.by_test_id("block-editor").is_some()
+                && s.has_text_containing("Single line description.")
+                && s.by_test_id("block-editor")
+                    .and_then(|id| s.frames.get(&id))
+                    .is_some_and(|&(_, h)| h > 0.0)
+        }),
+        "{:?}",
+        app.screen.shown()
+    );
+    app.settle(5);
+
+    let editor_id = app.screen.by_test_id("block-editor").unwrap();
+    let (_, height) = app.screen.frames[&editor_id];
+    assert!(
+        height > 0.0 && height < 120.0,
+        "1-line BlockEditor should auto-size tightly (<120px), got {height}px"
+    );
+
+    if let Some(st) = app.screen.styles.get(&editor_id) {
+        assert_eq!(
+            st.background_color,
+            Color::TRANSPARENT,
+            "BlockEditor container must be transparent by default"
+        );
+        assert_eq!(
+            st.borders.widths.top.0, 0.0,
+            "BlockEditor container must have no top border by default"
+        );
+        assert_eq!(
+            st.borders.widths.left.0, 0.0,
+            "BlockEditor container must have no left border by default"
+        );
+        assert_eq!(
+            st.border_radius.0, 0.0,
+            "BlockEditor container must have no card radius by default"
+        );
+    }
+}
+
+#[test]
+fn block_handle_grip_tap_opens_block_menu_and_blocks_editor_press_down() {
+    let mut app = Running::start_desktop(App::Rust(Root::of::<TwoBlockScrollScreen>()));
+    assert!(
+        app.wait(|s| {
+            s.has_text_containing("First block")
+                && s.has_text_containing("Second block")
+                && s.text_node_containing("Second block")
+                    .and_then(|id| s.page_bounds(id))
+                    .is_some_and(|b| b.size.height.0 > 0.0)
+        }),
+        "{:?}",
+        app.screen.shown()
+    );
+    app.settle(6);
+
+    let second_id = app.screen.text_node_containing("Second block").unwrap();
+    let second_bounds = app.screen.page_bounds(second_id).unwrap();
+    let hover_pt = point(
+        px(second_bounds.origin.x.0 + 12.0),
+        px(second_bounds.origin.y.0 + second_bounds.size.height.0 * 0.5),
+    );
+    app.mouse_move_over(second_id, hover_pt);
+
+    assert!(
+        app.wait(|s| {
+            s.by_test_id("block-handle-grip")
+                .and_then(|id| s.page_bounds(id))
+                .is_some_and(|b| b.size.width.0 > 0.0)
+        }),
+        "hovering a block should reveal block-handle-grip"
+    );
+
+    let grip_id = app.screen.by_test_id("block-handle-grip").unwrap();
+    assert!(
+        app.screen
+            .events
+            .get(&grip_id)
+            .is_some_and(|e| e.contains(EventKind::PressDown)),
+        "block-handle-grip must listen to PressDown so pick_press stops before rich_editor"
+    );
+
+    let grip_bounds = app.screen.page_bounds(grip_id).unwrap();
+    let grip_center = point(
+        px(grip_bounds.origin.x.0 + grip_bounds.size.width.0 * 0.5),
+        px(grip_bounds.origin.y.0 + grip_bounds.size.height.0 * 0.5),
+    );
+    let path = app.screen.touch_path(grip_id);
+    assert!(
+        path.len() >= 2,
+        "touch path must include both block-handle-grip and rich_editor content box: {path:?}"
+    );
+
+    // Tap with tiny <= 4pt jitter should open block-menu rather than starting a drag.
+    app.touch(TouchPhase::Start, grip_id, path.clone(), grip_center, 10.0);
+    app.settle(2);
+    app.touch(
+        TouchPhase::Move,
+        grip_id,
+        path.clone(),
+        point(px(grip_center.x.0 + 1.0), px(grip_center.y.0 + 1.0)),
+        20.0,
+    );
+    app.settle(2);
+    app.touch(
+        TouchPhase::End,
+        grip_id,
+        path,
+        point(px(grip_center.x.0 + 1.0), px(grip_center.y.0 + 1.0)),
+        30.0,
+    );
+
+    assert!(
+        app.wait(|s| s.by_test_id("block-menu").is_some()),
+        "tapping block-handle-grip without dragging >4pt must open block-menu"
+    );
+}
+
+#[test]
+fn block_handle_grip_drag_reorders_blocks_in_document() {
+    let mut app = Running::start_desktop(App::Rust(Root::of::<TwoBlockScrollScreen>()));
+    assert!(
+        app.wait(|s| {
+            s.has_text_containing("First block")
+                && s.has_text_containing("Second block")
+                && s.text_node_containing("First block")
+                    .and_then(|id| s.page_bounds(id))
+                    .is_some_and(|b| b.size.height.0 > 0.0)
+                && s.text_node_containing("Second block")
+                    .and_then(|id| s.page_bounds(id))
+                    .is_some_and(|b| b.size.height.0 > 0.0)
+        }),
+        "{:?}",
+        app.screen.shown()
+    );
+    app.settle(6);
+
+    let first_id = app.screen.text_node_containing("First block").unwrap();
+    let first_bounds = app.screen.page_bounds(first_id).unwrap();
+    let second_id = app.screen.text_node_containing("Second block").unwrap();
+    let second_bounds = app.screen.page_bounds(second_id).unwrap();
+
+    // Hover over Second block so the handle mounts next to it and rich_editor notes pointer.
+    let hover_pt = point(
+        px(second_bounds.origin.x.0 + 12.0),
+        px(second_bounds.origin.y.0 + second_bounds.size.height.0 * 0.5),
+    );
+    app.mouse_move_over(second_id, hover_pt);
+
+    assert!(
+        app.wait(|s| {
+            s.by_test_id("block-handle-grip")
+                .and_then(|id| s.page_bounds(id))
+                .is_some_and(|b| b.size.width.0 > 0.0)
+        }),
+        "hovering Second block should reveal block-handle-grip"
+    );
+
+    let grip_id = app.screen.by_test_id("block-handle-grip").unwrap();
+    let grip_bounds = app.screen.page_bounds(grip_id).unwrap();
+    let start_pt = point(
+        px(grip_bounds.origin.x.0 + grip_bounds.size.width.0 * 0.5),
+        px(grip_bounds.origin.y.0 + grip_bounds.size.height.0 * 0.5),
+    );
+    let path = app.screen.touch_path(grip_id);
+    assert!(
+        path.len() >= 2,
+        "touch path must include both block-handle-grip and rich_editor content box: {path:?}"
+    );
+
+    // Move past the 4pt threshold, then drag above the top half of First block and release.
+    let past_threshold = point(px(start_pt.x.0), px(start_pt.y.0 - 8.0));
+    let above_first = point(px(start_pt.x.0), px(first_bounds.origin.y.0 + 1.0));
+
+    app.touch(TouchPhase::Start, grip_id, path.clone(), start_pt, 10.0);
+    app.settle(3);
+    app.touch(
+        TouchPhase::Move,
+        grip_id,
+        path.clone(),
+        past_threshold,
+        25.0,
+    );
+    app.settle(4);
+    assert!(
+        app.wait(|s| s.by_test_id("block-ghost").is_some()),
+        "dragging past 4pt must start block drag and show block-ghost"
+    );
+    app.touch(TouchPhase::Move, grip_id, path.clone(), above_first, 40.0);
+    app.settle(4);
+    app.touch(TouchPhase::End, grip_id, path, above_first, 55.0);
+    assert!(
+        app.wait(|s| s.by_test_id("block-ghost").is_none()),
+        "releasing drag should hide block-ghost"
+    );
+    app.settle(6);
+
+    app.press("btn-dump-order");
+    assert!(
+        app.wait(|s| {
+            s.text_node("order:Second block|First block:md_reordered=true")
+                .is_some()
+        }),
+        "dragging Second block above First block must reorder get_json() and get_markdown(); got: {:?}",
         app.screen.shown()
     );
 }
