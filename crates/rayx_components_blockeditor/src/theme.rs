@@ -350,13 +350,11 @@ pub fn rich_editor_classes(pointer: bool) -> RichEditorClasses {
     );
 
     let mut classes = RichEditorClasses::default();
-    classes.root = Some(SharedString::from(
-        "flex-1 bg-surface-panel1 text-surface-text",
-    ));
+    classes.root = Some(SharedString::from("bg-transparent text-surface-text"));
     classes.content = Some(SharedString::from(if pointer {
-        "gap-gap3 pl-16 pr-10 py-8"
+        "gap-gap2 pl-16 pr-0 py-1"
     } else {
-        "gap-gap3 px-inset5 py-inset6"
+        "gap-gap2 px-inset3 py-1"
     }));
     classes.caret = Some(SharedString::from("bg-interaction-caret"));
     classes.selection = Some(SharedString::from("bg-interaction-text-selection-bg"));

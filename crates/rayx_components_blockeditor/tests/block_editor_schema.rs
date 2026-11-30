@@ -167,6 +167,17 @@ fn theme_classes_and_quantized_column_styles_use_only_rayx_roles() {
                 "class `{val}` must not contain hardcoded hex colors"
             );
         }
+
+        // Verify borderless transparent root and tight padding preserving the 64px (`pl-16`) left gutter.
+        assert_eq!(
+            classes.root.as_deref(),
+            Some("bg-transparent text-surface-text")
+        );
+        if pointer {
+            assert_eq!(classes.content.as_deref(), Some("gap-gap2 pl-16 pr-0 py-1"));
+        } else {
+            assert_eq!(classes.content.as_deref(), Some("gap-gap2 px-inset3 py-1"));
+        }
     }
 
     let styles = rich_editor_styles();

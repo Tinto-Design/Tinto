@@ -333,17 +333,9 @@ pub fn BlockEditor(props: BlockEditorProps, cx: Scope<BlockEditorEvent>) -> impl
         .on_content_size_change(move |_: &RichEditorEvent| {
             ctrl_size.refresh_overlays();
         })
-        .flex_1();
+        .flex_auto();
 
-    let mut container = view()
-        .test_id("block-editor")
-        .flex_1()
-        .min_h(px(240.0))
-        .rounded(move || px(look.with(|l| l.radius_large)))
-        .border(move || px(look.with(|l| l.border_width_outline)))
-        .border_color(move || look.with(|l| l.border_muted))
-        .bg(move || look.with(|l| l.surface_panel))
-        .overflow_hidden();
+    let mut container = view().test_id("block-editor");
 
     if pointer {
         container = container.on_mouse_move(move |e: &MouseEvent| {
