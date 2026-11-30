@@ -62,6 +62,16 @@ export default {
       description: "How wide the layout is itself: as wide as its content by default, or filling the space its parent gives it.",
       states: {
         Fill: { props: { width: "fill", padding: "inset3" } },
+        "Raw Points": {
+          props: {
+            direction: "horizontal",
+            gap: 12,
+            paddingTop: 10,
+            paddingRight: 16,
+            paddingBottom: 10,
+            paddingLeft: 16,
+          },
+        },
       },
     },
   ],

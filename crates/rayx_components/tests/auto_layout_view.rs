@@ -123,12 +123,23 @@ fn Layouts() -> impl IntoElement {
                 .child(button().text("Wide").flex_1())
                 .child(text("BZ")),
         )
+        // Raw numeric points alongside theme roles.
+        .child(
+            auto_layout()
+                .direction(Horizontal)
+                .gap(14.0_f32)
+                .padding(SpacingInset::Px(10.0))
+                .padding_left(Some(SpacingInset::Px(18.0)))
+                .padding_top(Some(SpacingInset::Inset3))
+                .child(text("RP1"))
+                .child(text("RP2")),
+        )
 }
 
 fn start() -> Running {
     let mut app = Running::start(App::Rust(Root::of::<Layouts>()));
     assert!(
-        app.wait(|s| ["H2", "v8", "S3", "W4", "RG", "CG", "BZ"]
+        app.wait(|s| ["H2", "v8", "S3", "W4", "RG", "CG", "BZ", "RP2"]
             .iter()
             .all(|label| s.text_frame(label).is_some())),
         "{:?}",
@@ -261,4 +272,19 @@ fn a_child_that_is_no_auto_layout_fills_by_its_styles() {
     let z = in_layout(s, "BZ");
     let wide = s.button("Wide").unwrap();
     assert_eq!(s.frames[&wide].0, 300.0 - z.2, "flex_1 along the row");
+}
+
+#[test]
+fn raw_numeric_gap_and_padding_mix_cleanly_with_theme_roles() {
+    let app = start();
+    let s = &app.screen;
+    let inset3 = number("spacing-inset3");
+    let rp1 = in_layout(s, "RP1");
+    let rp2 = in_layout(s, "RP2");
+    assert_eq!((rp1.0, rp1.1), (18.0, inset3));
+    assert_eq!(rp2.0, rp1.0 + rp1.2 + 14.0);
+    assert_eq!(rp2.1, inset3);
+    let (width, height) = layout_size(s, "RP1");
+    assert_eq!(width, 18.0 + rp1.2 + 14.0 + rp2.2 + 10.0);
+    assert_eq!(height, inset3 + rp1.3.max(rp2.3) + 10.0);
 }

@@ -21,8 +21,8 @@ fn the_library_set_declares_figmas_auto_layout_props() {
         r#"export type AutoLayoutDirection = "vertical" | "horizontal";"#,
         r#"export type AutoLayoutAlign = "topLeft" | "top" | "topRight" | "left" | "center" | "right" | "bottomLeft" | "bottom" | "bottomRight";"#,
         r#"export type AutoLayoutSizing = "hug" | "fill" | "fixed";"#,
-        r#"export type SpacingGap = "none" | "gap1" | "gap2" | "gap3" | "gap4" | "gap5" | "gap6" | "gap7" | "gap8";"#,
-        r#"export type SpacingInset = "none" | "inset1" | "inset2" | "inset3" | "inset4" | "inset5" | "inset6" | "inset7" | "inset8";"#,
+        r#"export type SpacingGap = "none" | "gap1" | "gap2" | "gap3" | "gap4" | "gap5" | "gap6" | "gap7" | "gap8" | number | `${number}px`;"#,
+        r#"export type SpacingInset = "none" | "inset1" | "inset2" | "inset3" | "inset4" | "inset5" | "inset6" | "inset7" | "inset8" | number | `${number}px`;"#,
         "  direction?: AutoLayoutDirection;",
         "  gap?: SpacingGap;",
         "  spaceBetween?: boolean;",
@@ -76,6 +76,10 @@ mount(() => (
         </AutoLayout>
       }
     />
+    <AutoLayout direction="horizontal" gap={12} padding="10px" paddingLeft={18} paddingTop="inset3">
+      <Text>RawA</Text>
+      <Text>RawB</Text>
+    </AutoLayout>
   </View>
 ));
 "#;
@@ -84,7 +88,7 @@ mount(() => (
 fn a_tsx_screen_lays_out_rows_with_roles_and_fills() {
     let mut app = Tsx::start(TSX);
     assert!(
-        app.wait(|s| ["One", "Fills", "Two", "Z", "Panel", "Save"]
+        app.wait(|s| ["One", "Fills", "Two", "Z", "Panel", "Save", "RawB"]
             .iter()
             .all(|label| s.text_frame(label).is_some())),
         "{:?}",
@@ -122,4 +126,10 @@ fn a_tsx_screen_lays_out_rows_with_roles_and_fills() {
     let save = s.button("Save").unwrap();
     assert_eq!(s.parents[&cancel], s.parents[&save], "in one AutoLayout");
     assert!(!warned().iter().any(|n| n == "actions"), "{:?}", warned());
+
+    // Raw numeric points (`gap={12}`, `padding="10px"`, `paddingLeft={18}`) alongside `paddingTop="inset3"`.
+    let ((rx1, ry1), (rw1, _)) = at("RawA");
+    let ((rx2, ry2), _) = at("RawB");
+    assert_eq!((rx1, ry1), (18.0, inset3));
+    assert_eq!((rx2, ry2), (rx1 + rw1 + 12.0, inset3));
 }
