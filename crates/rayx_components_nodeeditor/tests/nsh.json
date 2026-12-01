@@ -1,0 +1,16 @@
+{
+  "name": "RayX NodeEditor Tests",
+  "id": "dev.rayx.nodeeditor.tests",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "dependencies": {
+    "rayx": {
+      "path": "../../rayx",
+      "features": ["theme"]
+    },
+    "rayx_components_nodeeditor": {
+      "path": ".."
+    }
+  }
+}
