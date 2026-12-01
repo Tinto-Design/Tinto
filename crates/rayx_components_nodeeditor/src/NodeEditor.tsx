@@ -86,6 +86,7 @@ export function NodeEditor(props: NodeEditorProps) {
   } | null = null;
 
   let activeWireSource: { nodeId: string; port: NodePortDef } | null = null;
+  let didInitialFit = false;
 
   // Build effective graph combining props.graph with any local drag offsets or initial auto-layout.
   const effectiveGraph = (): NodeGraph => {
@@ -640,11 +641,19 @@ export function NodeEditor(props: NodeEditorProps) {
       accessibilityLabel="Node editor canvas"
       focusable
       onLayout={(e) => {
-        viewportSize.set({
+        const size = {
           width: e.bounds.size.width,
           height: e.bounds.size.height,
-        });
+        };
+        viewportSize.set(size);
         rootOrigin.set({ x: e.bounds.origin.x, y: e.bounds.origin.y });
+        if (!didInitialFit && size.width > 0 && size.height > 0) {
+          const graph = effectiveGraph();
+          if (graph.nodes.length > 0) {
+            didInitialFit = true;
+            viewport.set(computeFitViewport(graph, size));
+          }
+        }
       }}
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
