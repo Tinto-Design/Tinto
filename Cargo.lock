@@ -5615,6 +5615,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "rayx_components_nodeeditor"
+version = "0.13.1"
+dependencies = [
+ "crossbeam-channel",
+ "nsh-base",
+ "nsh-bundler",
+ "nsh-core",
+ "nsh-engine",
+ "nsh-js",
+ "nsh-theme",
+ "rayx",
+ "rayx_components",
+ "serde_json",
+]
+
+[[package]]
 name = "rayx_devtools_protocol"
 version = "0.13.1"
 dependencies = [
