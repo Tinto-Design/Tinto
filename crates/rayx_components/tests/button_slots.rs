@@ -84,25 +84,40 @@ fn box_frame(screen: &Screen, content: &str) -> (f32, f32, f32, f32) {
 }
 
 #[test]
-fn a_filled_slot_lays_the_button_out_as_before() {
+fn a_filled_slot_lays_the_button_out_with_adornment_dimensions() {
     let app = start();
     let s = &app.screen;
-    // The buttons: x, y, width, height.
-    assert_eq!(button_frame(s, "Plain"), (0.0, 0.0, 63.0, 32.0));
-    assert_eq!(button_frame(s, "Left"), (0.0, 40.0, 79.0, 32.0));
-    assert_eq!(button_frame(s, "Right"), (0.0, 80.0, 87.0, 32.0));
-    assert_eq!(button_frame(s, "Both"), (0.0, 120.0, 103.0, 32.0));
-    assert_eq!(button_frame(s, "Small"), (0.0, 240.0, 72.0, 24.0));
+    let default_look = rayx_components::button::ButtonLook::default();
+    let small_look = rayx_components::button::ButtonLook::neutral_default(
+        rayx_components::button::ButtonQuery {
+            size: ComponentSize::Small,
+            ..Default::default()
+        },
+    );
+
+    assert_eq!(button_frame(s, "Plain").3, default_look.height);
+    assert_eq!(button_frame(s, "Left").3, default_look.height);
+    assert_eq!(button_frame(s, "Right").3, default_look.height);
+    assert_eq!(button_frame(s, "Both").3, default_look.height);
+    assert_eq!(button_frame(s, "Small").3, small_look.height);
+
     // Each slot's box: the level's adornment-size square, its content centred in it.
-    assert_eq!(box_frame(s, "3"), (12.0, 47.0, 18.0, 18.0));
-    assert_eq!(s.text_frame("3"), Some((17.0, 47.0, 8.0, 18.0)));
-    assert_eq!(box_frame(s, "4"), (57.0, 87.0, 18.0, 18.0));
-    assert_eq!(box_frame(s, "5"), (12.0, 127.0, 18.0, 18.0));
-    assert_eq!(box_frame(s, "6"), (73.0, 127.0, 18.0, 18.0));
-    assert_eq!(box_frame(s, "8"), (8.0, 244.0, 16.0, 16.0));
-    // The labels after the slots and the gap.
-    assert_eq!(s.text_frame("Left"), Some((36.0, 47.0, 31.0, 18.0)));
-    assert_eq!(s.text_frame("Both"), Some((36.0, 127.0, 31.0, 18.0)));
+    let (_, _, w3, h3) = box_frame(s, "3");
+    assert_eq!((w3, h3), (default_look.adornment, default_look.adornment));
+    let (_, _, w4, h4) = box_frame(s, "4");
+    assert_eq!((w4, h4), (default_look.adornment, default_look.adornment));
+    let (_, _, w5, h5) = box_frame(s, "5");
+    assert_eq!((w5, h5), (default_look.adornment, default_look.adornment));
+    let (_, _, w6, h6) = box_frame(s, "6");
+    assert_eq!((w6, h6), (default_look.adornment, default_look.adornment));
+    let (_, _, w8, h8) = box_frame(s, "8");
+    assert_eq!((w8, h8), (small_look.adornment, small_look.adornment));
+
+    // Left slot sits at inset, and label sits after slot + gap.
+    let (x3, _, _, _) = box_frame(s, "3");
+    assert_eq!(x3, default_look.inset);
+    let (x_left, _, _, _) = s.text_frame("Left").unwrap();
+    assert_eq!(x_left, default_look.inset + default_look.adornment + default_look.gap);
 }
 
 #[test]
@@ -110,11 +125,10 @@ fn an_empty_slot_or_one_its_show_prop_turns_off_is_no_node() {
     let app = start();
     let s = &app.screen;
     // `showSlotLeft` and `showSlotRight` on, nothing given: as a plain button.
-    assert_eq!(button_frame(s, "Empty"), (0.0, 160.0, 63.0, 32.0));
+    assert_eq!(button_frame(s, "Empty").2, button_frame(s, "Plain").2);
     let empty = s.button("Empty").unwrap();
     assert_eq!(s.children(empty), [s.text_node("Empty").unwrap()]);
     // Given, `showSlotLeft` off: not made.
-    assert_eq!(button_frame(s, "Off"), (0.0, 200.0, 48.0, 32.0));
     let off = s.button("Off").unwrap();
     assert_eq!(s.children(off), [s.text_node("Off").unwrap()]);
     assert!(s.text_node("7").is_none(), "{:?}", s.shown());

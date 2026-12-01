@@ -1,6 +1,6 @@
 //! RayX's `Menu`, `ContextMenu`, `MenuItem`, and `MenuSeparator` in Rust views, headless:
-//! theme role parity (including `MenuItemVariant::Danger` and disabled roles), opening via
-//! trigger and context-menu event, modifier forwarding on `MenuItem::on_select`, checkable and
+//! default look resolution (including `MenuItemVariant::Danger` and disabled variants), opening
+//! via trigger and context-menu event, modifier forwarding on `MenuItem::on_select`, checkable and
 //! disabled states, and separator rendering.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
@@ -8,17 +8,16 @@
 mod support;
 
 use std::cell::RefCell;
-use std::sync::Arc;
 
 use nsh_core::color::Hsla;
-use nsh_core::element::{Root, Token, Tokens};
+use nsh_core::element::Root;
 use nsh_core::keymap::Modifiers;
 use nsh_core::prelude::*;
 use nsh_core::{ContextMenuEvent, EventKind, EventPayload, MountItem, NodeId, PressEvent};
 use nsh_engine::App;
 use rayx_components::menu::{
-    MenuItemLook, MenuItemVariant, PopupLook, SeparatorLook, context_menu, menu, menu_item,
-    menu_separator,
+    MenuItemLook, MenuItemQuery, MenuItemVariant, PopupLook, SeparatorLook, context_menu, menu,
+    menu_item, menu_separator,
 };
 use support::{Running, rgba};
 
@@ -29,7 +28,6 @@ struct ProbeSnapshot {
     danger_item: MenuItemLook,
     disabled_item: MenuItemLook,
     sep: SeparatorLook,
-    tokens: Arc<Tokens>,
 }
 
 thread_local! {
@@ -45,7 +43,6 @@ fn LookProbe() -> impl IntoElement {
             danger_item: MenuItemLook::of(MenuItemVariant::Danger, false),
             disabled_item: MenuItemLook::of(MenuItemVariant::Danger, true),
             sep: SeparatorLook::of(),
-            tokens: tokens(),
         };
         LOOKS.with(|slot| *slot.borrow_mut() = Some(snapshot));
     });
@@ -53,7 +50,7 @@ fn LookProbe() -> impl IntoElement {
 }
 
 #[test]
-fn menu_looks_read_exact_rayx_theme_roles() {
+fn menu_looks_resolve_neutral_defaults() {
     LOOKS.with(|slot| *slot.borrow_mut() = None);
     let mut app = Running::start(App::Rust(Root::of::<LookProbe>()));
     assert!(app.wait(|s| s.text_node("look-ready").is_some()));
@@ -64,70 +61,39 @@ fn menu_looks_read_exact_rayx_theme_roles() {
         danger_item,
         disabled_item,
         sep,
-        tokens,
     } = LOOKS.with(|slot| slot.borrow().clone()).expect("looks");
 
-    let color = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Color(c)) => rgba(c),
-        other => panic!("{role}: {other:?}"),
-    };
-    let number = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Number(n)) => n,
-        other => panic!("{role}: {other:?}"),
-    };
+    assert_eq!(popup, PopupLook::default());
+    assert_eq!(
+        default_item,
+        MenuItemLook::neutral_default(MenuItemQuery {
+            variant: MenuItemVariant::Default,
+            disabled: false,
+        })
+    );
+    assert_eq!(
+        danger_item,
+        MenuItemLook::neutral_default(MenuItemQuery {
+            variant: MenuItemVariant::Danger,
+            disabled: false,
+        })
+    );
+    assert_eq!(
+        disabled_item,
+        MenuItemLook::neutral_default(MenuItemQuery {
+            variant: MenuItemVariant::Danger,
+            disabled: true,
+        })
+    );
+    assert_eq!(sep, SeparatorLook::default());
 
-    // Popup surface roles
-    assert_eq!(rgba(popup.bg), color("surface-panel1"));
-    assert_eq!(rgba(popup.border), color("surface-border-muted"));
-    assert_eq!(popup.border_width, number("border-width-outline"));
-    assert_eq!(popup.radius, number("radius-default"));
-    assert_eq!(popup.inset_y, number("spacing-inset1"));
-    assert_eq!(rgba(popup.scrim), color("surface-scrim"));
-
-    // Default MenuItem roles
     assert_eq!(rgba(default_item.bg), rgba(Hsla::default()));
-    assert_eq!(rgba(default_item.fg), color("surface-text"));
-    assert_eq!(rgba(default_item.shortcut_fg), color("surface-text-subtle"));
-    assert_eq!(rgba(default_item.bg_hover), color("intent-primary-bg"));
-    assert_eq!(
-        rgba(default_item.bg_active),
-        color("intent-primary-bg-active")
-    );
-    assert_eq!(rgba(default_item.fg_hover), color("intent-primary-text"));
-    assert_eq!(rgba(default_item.ring), color("interaction-focus-ring"));
-    assert_eq!(default_item.height, number("spacing-small-lvl6-height"));
-    assert_eq!(default_item.radius, number("radius-small"));
-
-    // Danger MenuItem roles
-    assert_eq!(rgba(danger_item.fg), color("surface-text-danger"));
-    assert_eq!(rgba(danger_item.bg_hover), color("intent-danger-bg"));
-    assert_eq!(
-        rgba(danger_item.bg_active),
-        color("intent-danger-bg-active")
-    );
-    assert_eq!(rgba(danger_item.fg_hover), color("intent-danger-text"));
-    assert_eq!(
-        rgba(danger_item.ring),
-        color("interaction-focus-ring-danger")
-    );
-
-    // Disabled MenuItem roles
-    assert_eq!(rgba(disabled_item.fg), color("interaction-disabled-fg"));
-    assert_eq!(
-        rgba(disabled_item.fg_hover),
-        color("interaction-disabled-fg")
-    );
-    assert_eq!(
-        rgba(disabled_item.shortcut_fg),
-        color("interaction-disabled-fg")
-    );
+    assert_ne!(rgba(default_item.fg), rgba(danger_item.fg));
+    assert_ne!(rgba(default_item.bg_hover), rgba(danger_item.bg_hover));
     assert_eq!(rgba(disabled_item.bg_hover), rgba(Hsla::default()));
     assert_eq!(rgba(disabled_item.bg_active), rgba(Hsla::default()));
-
-    // Separator roles
-    assert_eq!(rgba(sep.color), color("surface-border-muted"));
-    assert_eq!(sep.thickness, number("border-width-separator"));
-    assert_eq!(sep.margin_y, number("spacing-inset1"));
+    assert!(default_item.height > 0.0);
+    assert!(sep.thickness > 0.0);
 }
 
 #[component]

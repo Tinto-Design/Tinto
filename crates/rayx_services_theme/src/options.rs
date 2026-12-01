@@ -1,11 +1,16 @@
-//! [`ThemeOptions`]: the light/dark modifier and the choice it starts with, and the contexts to
-//! pick when the app starts.
+//! [`ThemeOptions`]: the light/dark modifier and the choice it starts with, the contexts to pick
+//! when the app starts, the `*.look.json` document or asset URI, and optional custom
+//! [`LookTableCompiler`]s.
 
 use std::collections::BTreeMap;
+use std::fmt;
+use std::sync::Arc;
 
 use rayx_app::services::platform::ColorScheme;
 use rayx_app::services::theme::ColorModeChoice;
 use serde::{Deserialize, Serialize};
+
+use crate::provider::LookTableCompiler;
 
 /// The configuration section [`ThemeOptions`] bind from.
 pub const THEME_CONFIG_PATH: &str = "RayX:Services:Theme";
@@ -60,6 +65,31 @@ impl ColorModeOptions {
     }
 }
 
+/// Custom [`LookTableCompiler`] hooks registered in code on [`ThemeOptions`] (skipped by serde).
+#[derive(Clone, Default)]
+pub struct LookCompilers(pub Vec<Arc<dyn LookTableCompiler>>);
+
+impl fmt::Debug for LookCompilers {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LookCompilers")
+            .field("count", &self.0.len())
+            .finish()
+    }
+}
+
+impl PartialEq for LookCompilers {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.len() == other.0.len()
+            && self
+                .0
+                .iter()
+                .zip(&other.0)
+                .all(|(a, b)| Arc::ptr_eq(a, b))
+    }
+}
+
+impl Eq for LookCompilers {}
+
 /// RayX's theme service's options, bound from [`THEME_CONFIG_PATH`] and then changed by
 /// `add_theme`'s `configure`.
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -70,6 +100,14 @@ pub struct ThemeOptions {
     /// The contexts to pick when the app starts, by modifier (`{ "accent": "cyan" }`); not the
     /// light/dark modifier's, which [`ColorModeOptions::choice`] sets.
     pub contexts: BTreeMap<String, String>,
+    /// Inline `*.look.json` document string mapping workspace tokens to component looks.
+    pub look_json: Option<String>,
+    /// Asset path or URI (`"themes/rayx.look.json"`, `"asset:/@app/themes/rayx.look.json"`)
+    /// pointing to a `*.look.json` document loaded at startup via `AssetService`.
+    pub look_asset: Option<String>,
+    /// Additional custom [`LookTableCompiler`]s for external component libraries.
+    #[serde(skip)]
+    pub look_compilers: LookCompilers,
 }
 
 impl ThemeOptions {
@@ -99,6 +137,25 @@ impl ThemeOptions {
         context: impl Into<String>,
     ) -> &mut Self {
         self.contexts.insert(modifier.into(), context.into());
+        self
+    }
+
+    /// Supplies an inline `*.look.json` document string compiled before the first frame.
+    pub fn look_json(&mut self, json: impl Into<String>) -> &mut Self {
+        self.look_json = Some(json.into());
+        self
+    }
+
+    /// Supplies an asset path or URI pointing to a `*.look.json` document loaded at startup.
+    pub fn look_asset(&mut self, asset_uri: impl Into<String>) -> &mut Self {
+        self.look_asset = Some(asset_uri.into());
+        self
+    }
+
+    /// Registers a custom [`LookTableCompiler`] (e.g. for an external component library) that
+    /// participates in `O(1)` compilation and live `set_look_json` hot-reload.
+    pub fn look_compiler(&mut self, compiler: Arc<dyn LookTableCompiler>) -> &mut Self {
+        self.look_compilers.0.push(compiler);
         self
     }
 
@@ -133,6 +190,15 @@ impl ThemeOptions {
                      `colorMode.choice` instead"
                 ));
             }
+        }
+        if let Some(asset) = &self.look_asset
+            && asset.trim().is_empty()
+        {
+            return Err("the theme option `lookAsset` is empty".into());
+        }
+        if let Some(json) = &self.look_json {
+            crate::look_json::parse_look_json(json)
+                .map_err(|error| format!("the theme option `lookJson` is invalid: {error}"))?;
         }
         Ok(())
     }

@@ -27,7 +27,9 @@ pub fn App() -> impl IntoElement {
         .add_suspension()
         .add_assets(|_| {})
         .add_fonts(|_| {})
-        .add_theme(|_| {})
+        .add_theme(|options| {
+            options.look_asset("themes/rayx.look.json");
+        })
         .add_default_key_value_store()
         .add_operations()
         .add_history()

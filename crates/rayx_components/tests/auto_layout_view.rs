@@ -17,7 +17,7 @@ use rayx_components::auto_layout::{
     auto_layout,
 };
 use rayx_components::button::button;
-use support::{Running, Screen, number};
+use support::{Running, Screen};
 
 use AutoLayoutDirection::{Horizontal, Vertical};
 use AutoLayoutSizing::{Fill, Fixed, Hug};
@@ -170,8 +170,8 @@ fn near(a: f32, b: f32) -> bool {
 fn direction_gap_and_padding_come_from_spacing_roles() {
     let app = start();
     let s = &app.screen;
-    let (gap4, gap2) = (number("spacing-gap4"), number("spacing-gap2"));
-    let (inset3, inset5) = (number("spacing-inset3"), number("spacing-inset5"));
+    let (gap4, gap2) = (SpacingGap::Gap4.resolve(), SpacingGap::Gap2.resolve());
+    let (inset3, inset5) = (SpacingInset::Inset3.resolve(), SpacingInset::Inset5.resolve());
     assert!(gap4 > 0.0 && gap2 > 0.0 && inset3 > 0.0 && inset5 != inset3);
 
     // A row: `paddingLeft` over `padding` on the left, `padding` elsewhere.
@@ -232,7 +232,7 @@ fn space_between_spreads_the_children_and_align_places_them_across() {
 fn wrapping_puts_the_children_on_lines_the_wrap_gap_apart() {
     let app = start();
     let s = &app.screen;
-    let (gap2, gap6) = (number("spacing-gap2"), number("spacing-gap6"));
+    let (gap2, gap6) = (SpacingGap::Gap2.resolve(), SpacingGap::Gap6.resolve());
     let (w1, w2, w3, w4) = (
         in_layout(s, "W1"),
         in_layout(s, "W2"),
@@ -278,7 +278,7 @@ fn a_child_that_is_no_auto_layout_fills_by_its_styles() {
 fn raw_numeric_gap_and_padding_mix_cleanly_with_theme_roles() {
     let app = start();
     let s = &app.screen;
-    let inset3 = number("spacing-inset3");
+    let inset3 = SpacingInset::Inset3.resolve();
     let rp1 = in_layout(s, "RP1");
     let rp2 = in_layout(s, "RP2");
     assert_eq!((rp1.0, rp1.1), (18.0, inset3));

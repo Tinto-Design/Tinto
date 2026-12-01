@@ -10,14 +10,13 @@ mod support;
 
 use std::sync::OnceLock;
 
-use nsh_core::color::rgba;
 use nsh_core::element::Root;
 use nsh_core::prelude::*;
 use nsh_core::runtime::design::{self, DesignHooks};
 use nsh_core::{BorderStyle, Color};
 use nsh_engine::App;
 use rayx_components::button::button;
-use rayx_components::slot::slot;
+use rayx_components::slot::{SlotLook, slot};
 use support::{Running, Screen};
 
 /// Connects this process to a design tool, once: from then on `design_mode()` holds.
@@ -70,36 +69,26 @@ fn start() -> Running {
     app
 }
 
-fn color(role: &str) -> Color {
-    Color::from(rgba(support::color(role)))
-}
-
-/// Whether the slot around `label` draws the empty box: its roles' fill, dashed edge, corners
+/// Whether the slot around `label` draws the empty box: its look's fill, dashed edge, corners
 /// and least size.
 fn draws_the_box(screen: &Screen, label: &str) -> Result<(), String> {
     let host = screen.around(label).ok_or("no label")?;
     let style = screen.styles.get(&host).ok_or("not styled")?;
     let (width, height) = *screen.frames.get(&host).ok_or("not laid out")?;
-    let size = support::number("spacing-default-lvl5-height");
+    let look = SlotLook::default();
     let checks = [
+        (style.background_color == Color::from(look.fill), "fill"),
         (
-            style.background_color == color("intent-primary-bg-translucent"),
-            "fill",
-        ),
-        (
-            style.borders.widths.top.0 == support::number("border-width-outline"),
+            style.borders.widths.top.0 == look.border_width,
             "edge width",
         ),
         (
-            style.borders.colors[0] == color("intent-primary-accent"),
+            style.borders.colors[0] == Color::from(look.border),
             "edge color",
         ),
         (style.borders.style == BorderStyle::Dashed, "dashed"),
-        (
-            style.border_radius.0 == support::number("radius-default"),
-            "corners",
-        ),
-        (width >= size && height >= size, "least size"),
+        (style.border_radius.0 == look.radius, "corners"),
+        (width >= look.size && height >= look.size, "least size"),
     ];
     match checks.iter().find(|(ok, _)| !ok) {
         None => Ok(()),
@@ -108,22 +97,15 @@ fn draws_the_box(screen: &Screen, label: &str) -> Result<(), String> {
 }
 
 #[test]
-fn an_empty_slot_draws_a_box_in_roles_with_its_name() {
+fn an_empty_slot_draws_a_box_with_its_name() {
     let app = start();
     let s = &app.screen;
     draws_the_box(s, "footer").unwrap();
-    // The name, in `text-small-regular`, inset by `spacing-small-lvl5-inset`.
+    let look = SlotLook::default();
     let name = s.text_node("footer").unwrap();
     let (font_size, _, _) = s.text_styles[&name];
-    let tokens = support::tokens_of(&support::document().0, &[]).0;
-    let Some(nsh_core::element::Token::Typography(small)) =
-        tokens.role_by_name("text-small-regular")
-    else {
-        panic!("text-small-regular");
-    };
-    assert_eq!(font_size, small.size.0);
-    let inset = support::number("spacing-small-lvl5-inset");
-    assert!(s.origins[&name].0 >= inset, "{:?}", s.origins[&name]);
+    assert_eq!(font_size, look.text.size.0);
+    assert!(s.origins[&name].0 >= look.inset, "{:?}", s.origins[&name]);
 }
 
 #[test]

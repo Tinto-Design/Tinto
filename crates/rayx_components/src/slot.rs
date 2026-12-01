@@ -21,11 +21,7 @@ use nsh_core::element::Typography;
 use nsh_core::prelude::*;
 
 use crate::auto_layout::ParentLayout;
-use crate::theme::roles::{
-    BORDER_WIDTH_OUTLINE, INTENT_PRIMARY_ACCENT, INTENT_PRIMARY_BG_TRANSLUCENT, RADIUS_DEFAULT,
-    SPACING_DEFAULT_LVL5_HEIGHT, SPACING_SMALL_LVL5_INSET, SURFACE_TEXT_SUBTLE, TEXT_SMALL_REGULAR,
-};
-use crate::theme::value;
+use crate::theme::{neutral, use_rayx_look};
 
 /// The props of [`Slot`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -149,42 +145,41 @@ pub fn Slot(props: SlotProps) -> impl IntoElement {
         ))
 }
 
-/// What an empty slot draws in design mode: each field the value of one of RayX's roles
-/// (`theme::value`). Public for the crate's tests (`tests/slot_design.rs`), not API.
-#[doc(hidden)]
+/// Concrete visual values for a design-mode empty [`Slot`] placeholder.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Look {
-    /// `intent-primary-bg-translucent`.
+pub struct SlotLook {
     pub fill: Hsla,
-    /// `intent-primary-accent`, dashed.
     pub border: Hsla,
-    /// `border-width-outline`.
     pub border_width: f32,
-    /// `radius-default`.
     pub radius: f32,
-    /// `spacing-default-lvl5-height`: the least width and height.
     pub size: f32,
-    /// `spacing-small-lvl5-inset`: the name's inset from the left and right edges.
     pub inset: f32,
-    /// `text-small-regular`: the name's text style.
     pub text: Typography,
-    /// `surface-text-subtle`: the name's color.
     pub label: Hsla,
 }
 
-impl Look {
-    /// The roles an empty slot reads, where it is (reactive in a binding).
-    pub fn of() -> Self {
-        Look {
-            fill: value(INTENT_PRIMARY_BG_TRANSLUCENT),
-            border: value(INTENT_PRIMARY_ACCENT),
-            border_width: value(BORDER_WIDTH_OUTLINE),
-            radius: value(RADIUS_DEFAULT),
-            size: value(SPACING_DEFAULT_LVL5_HEIGHT),
-            inset: value(SPACING_SMALL_LVL5_INSET),
-            text: value(TEXT_SMALL_REGULAR),
-            label: value(SURFACE_TEXT_SUBTLE),
+/// Compatibility alias for [`SlotLook`].
+pub type Look = SlotLook;
+
+impl Default for SlotLook {
+    fn default() -> Self {
+        Self {
+            fill: neutral::primary_translucent(),
+            border: neutral::primary_accent(),
+            border_width: 1.0,
+            radius: 6.0,
+            size: 32.0,
+            inset: 8.0,
+            text: neutral::typo(12.0, 16.0, 400.0),
+            label: neutral::text_subtle(),
         }
+    }
+}
+
+impl SlotLook {
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider).
+    pub fn of() -> Self {
+        use_rayx_look().slot()
     }
 }
 

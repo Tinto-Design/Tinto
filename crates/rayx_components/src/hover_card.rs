@@ -15,11 +15,7 @@ use nsh_core::BoxShadow;
 use nsh_core::element::{Props as _, Style, StyleRefinement};
 use nsh_core::prelude::*;
 
-use crate::theme::roles::{
-    BORDER_WIDTH_OUTLINE, RADIUS_DEFAULT, SHADOW_LG, SPACING_INSET3, SURFACE_BORDER_MUTED,
-    SURFACE_PANEL1,
-};
-use crate::theme::value;
+use crate::theme::{neutral, use_rayx_look};
 
 /// The props of [`HoverCard`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -164,8 +160,7 @@ pub fn HoverCard(props: HoverCardProps, cx: Scope<HoverCardEvent>) -> impl IntoE
         .child(props.children)
 }
 
-/// Resolved RayX theme values for a [`HoverCard`] popup surface. Public only for crate tests.
-#[doc(hidden)]
+/// Concrete visual values for a [`HoverCard`] popup surface.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HoverCardLook {
     pub bg: Hsla,
@@ -176,16 +171,22 @@ pub struct HoverCardLook {
     pub shadow: Arc<[BoxShadow]>,
 }
 
-impl HoverCardLook {
-    /// Reads the hover card popup roles in the active theme context.
-    pub fn of() -> Self {
+impl Default for HoverCardLook {
+    fn default() -> Self {
         Self {
-            bg: value(SURFACE_PANEL1),
-            border: value(SURFACE_BORDER_MUTED),
-            border_width: value(BORDER_WIDTH_OUTLINE),
-            radius: value(RADIUS_DEFAULT),
-            inset: value(SPACING_INSET3),
-            shadow: value(SHADOW_LG),
+            bg: neutral::surface_panel1(),
+            border: neutral::border_muted(),
+            border_width: 1.0,
+            radius: 6.0,
+            inset: 12.0,
+            shadow: neutral::shadow_lg(),
         }
+    }
+}
+
+impl HoverCardLook {
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider).
+    pub fn of() -> Self {
+        use_rayx_look().hover_card()
     }
 }

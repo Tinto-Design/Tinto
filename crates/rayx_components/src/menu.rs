@@ -15,13 +15,7 @@ use nsh_core::element::Typography;
 use nsh_core::keymap::Modifiers;
 use nsh_core::prelude::*;
 
-use crate::theme::roles::{
-    BORDER_WIDTH_FOCUS_RING, BORDER_WIDTH_OUTLINE, BORDER_WIDTH_SEPARATOR, INTERACTION_DISABLED_FG,
-    INTERACTION_FOCUS_RING, INTERACTION_FOCUS_RING_DANGER, RADIUS_DEFAULT, SHADOW_MD, SPACING_GAP2,
-    SPACING_GAP3, SPACING_INSET1, SPACING_INSET3, SURFACE_BORDER_MUTED, SURFACE_PANEL1,
-    SURFACE_SCRIM, SURFACE_TEXT, SURFACE_TEXT_DANGER, SURFACE_TEXT_SUBTLE,
-};
-use crate::theme::{ComponentSize, IntentRoles, value};
+use crate::theme::{neutral, use_rayx_look};
 
 /// The props of [`Menu`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -205,6 +199,30 @@ pub enum MenuItemVariant {
 impl MenuItemVariant {
     /// Every menu item variant.
     pub const ALL: [MenuItemVariant; 2] = [MenuItemVariant::Default, MenuItemVariant::Danger];
+
+    /// Its canonical name in TSX and `*.look.json`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            MenuItemVariant::Default => "default",
+            MenuItemVariant::Danger => "danger",
+        }
+    }
+
+    /// Zero-based index into flat lookup tables (`0..2`).
+    pub const fn index(self) -> usize {
+        match self {
+            MenuItemVariant::Default => 0,
+            MenuItemVariant::Danger => 1,
+        }
+    }
+
+    /// Reconstructs a variant from its table index (`0..2`).
+    pub const fn from_index(index: usize) -> Self {
+        match index {
+            1 => MenuItemVariant::Danger,
+            _ => MenuItemVariant::Default,
+        }
+    }
 }
 
 /// The props of [`MenuItem`].
@@ -379,10 +397,9 @@ pub fn MenuSeparator(_props: MenuSeparatorProps, cx: Scope<NoEvent>) -> impl Int
         .bg(move || look.with(|l| l.color))
 }
 
-/// Resolved RayX theme values for a menu popup surface. Public only for crate tests.
-#[doc(hidden)]
+/// Concrete visual values for a [`Menu`] / [`ContextMenu`] popup surface.
 #[derive(Debug, Clone, PartialEq)]
-pub struct PopupLook {
+pub struct MenuPopupLook {
     pub bg: Hsla,
     pub border: Hsla,
     pub border_width: f32,
@@ -392,23 +409,56 @@ pub struct PopupLook {
     pub shadow: Arc<[BoxShadow]>,
 }
 
-impl PopupLook {
-    /// Reads the menu popup roles in the active theme context.
-    pub fn of() -> Self {
+/// Compatibility alias for [`MenuPopupLook`].
+pub type PopupLook = MenuPopupLook;
+
+impl Default for MenuPopupLook {
+    fn default() -> Self {
         Self {
-            bg: value(SURFACE_PANEL1),
-            border: value(SURFACE_BORDER_MUTED),
-            border_width: value(BORDER_WIDTH_OUTLINE),
-            radius: value(RADIUS_DEFAULT),
-            inset_y: value(SPACING_INSET1),
-            scrim: value(SURFACE_SCRIM),
-            shadow: value(SHADOW_MD),
+            bg: neutral::surface_panel1(),
+            border: neutral::border_muted(),
+            border_width: 1.0,
+            radius: 6.0,
+            inset_y: 4.0,
+            scrim: neutral::scrim(),
+            shadow: neutral::shadow_md(),
         }
     }
 }
 
-/// Resolved RayX theme values for a [`MenuItem`]. Public only for crate tests.
-#[doc(hidden)]
+impl MenuPopupLook {
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider).
+    pub fn of() -> Self {
+        use_rayx_look().menu()
+    }
+}
+
+/// Style query passed to [`RayXLookProvider::menu_item`](crate::theme::RayXLookProvider::menu_item).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct MenuItemQuery {
+    pub variant: MenuItemVariant,
+    pub disabled: bool,
+}
+
+impl MenuItemQuery {
+    /// Total number of finite combinations (`2 variants * 2 disabled`).
+    pub const COUNT: usize = 4;
+
+    /// Flat `O(1)` lookup table index (`0..4`).
+    pub const fn index(self) -> usize {
+        self.variant.index() * 2 + self.disabled as usize
+    }
+
+    /// Reconstructs a query from its table index (`0..4`).
+    pub const fn from_index(index: usize) -> Self {
+        Self {
+            variant: MenuItemVariant::from_index(index / 2),
+            disabled: !index.is_multiple_of(2),
+        }
+    }
+}
+
+/// Concrete visual values for a [`MenuItem`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct MenuItemLook {
     pub bg: Hsla,
@@ -429,32 +479,34 @@ pub struct MenuItemLook {
     pub shortcut_text: Typography,
 }
 
-impl MenuItemLook {
-    /// Reads the menu item roles for `variant` and `disabled` in the active theme context.
-    pub fn of(variant: MenuItemVariant, disabled: bool) -> Self {
-        let sizes = ComponentSize::Small.roles();
-        let row = sizes.level(6);
-        let none = Hsla::default();
+impl Default for MenuItemLook {
+    fn default() -> Self {
+        Self::neutral_default(MenuItemQuery::default())
+    }
+}
 
-        let (fg, bg_hover, bg_active, fg_hover, shortcut_fg, ring) = match variant {
+impl MenuItemLook {
+    /// Sensible neutral default look for `query` when no workspace look provider is installed.
+    pub fn neutral_default(query: MenuItemQuery) -> Self {
+        let none = Hsla::default();
+        let (fg, bg_hover, bg_active, fg_hover, shortcut_fg, ring) = match query.variant {
             MenuItemVariant::Default => (
-                value(SURFACE_TEXT),
-                value(IntentRoles::PRIMARY.bg),
-                value(IntentRoles::PRIMARY.bg_active),
-                value(IntentRoles::PRIMARY.text),
-                value(SURFACE_TEXT_SUBTLE),
-                value(INTERACTION_FOCUS_RING),
+                neutral::text(),
+                neutral::primary_bg(),
+                neutral::primary_bg_active(),
+                neutral::primary_fg(),
+                neutral::text_subtle(),
+                neutral::focus_ring(),
             ),
             MenuItemVariant::Danger => (
-                value(SURFACE_TEXT_DANGER),
-                value(IntentRoles::DANGER.bg),
-                value(IntentRoles::DANGER.bg_active),
-                value(IntentRoles::DANGER.text),
-                value(SURFACE_TEXT_DANGER),
-                value(INTERACTION_FOCUS_RING_DANGER),
+                neutral::danger_text(),
+                neutral::danger_bg(),
+                neutral::danger_bg_active(),
+                neutral::primary_fg(),
+                neutral::danger_text(),
+                neutral::focus_ring_danger(),
             ),
         };
-
         let mut look = Self {
             bg: none,
             bg_hover,
@@ -463,19 +515,18 @@ impl MenuItemLook {
             fg_hover,
             shortcut_fg,
             ring,
-            ring_width: value(BORDER_WIDTH_FOCUS_RING),
-            height: value(row.height),
-            outer_inset: value(SPACING_INSET1),
-            inset_x: value(SPACING_INSET3),
-            gap: value(SPACING_GAP3).min(value(SPACING_GAP2) + value(SPACING_INSET1)),
-            radius: value(sizes.radius),
-            adornment: value(row.adornment_size),
-            text: value(sizes.text.regular),
-            shortcut_text: value(sizes.text.subtitle1_regular),
+            ring_width: 2.0,
+            height: 28.0,
+            outer_inset: 4.0,
+            inset_x: 10.0,
+            gap: 8.0,
+            radius: 5.0,
+            adornment: 14.0,
+            text: neutral::typo(13.0, 18.0, 400.0),
+            shortcut_text: neutral::typo(12.0, 16.0, 400.0),
         };
-
-        if disabled {
-            let disabled_fg = value(INTERACTION_DISABLED_FG);
+        if query.disabled {
+            let disabled_fg = neutral::disabled_fg();
             look.bg = none;
             look.bg_hover = none;
             look.bg_active = none;
@@ -483,27 +534,39 @@ impl MenuItemLook {
             look.fg_hover = disabled_fg;
             look.shortcut_fg = disabled_fg;
         }
-
         look
+    }
+
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider) for these props.
+    pub fn of(variant: MenuItemVariant, disabled: bool) -> Self {
+        use_rayx_look().menu_item(MenuItemQuery { variant, disabled })
     }
 }
 
-/// Resolved RayX theme values for a [`MenuSeparator`]. Public only for crate tests.
-#[doc(hidden)]
+/// Concrete visual values for a [`MenuSeparator`].
 #[derive(Debug, Clone, PartialEq)]
-pub struct SeparatorLook {
+pub struct MenuSeparatorLook {
     pub color: Hsla,
     pub thickness: f32,
     pub margin_y: f32,
 }
 
-impl SeparatorLook {
-    /// Reads the separator roles in the active theme context.
-    pub fn of() -> Self {
+/// Compatibility alias for [`MenuSeparatorLook`].
+pub type SeparatorLook = MenuSeparatorLook;
+
+impl Default for MenuSeparatorLook {
+    fn default() -> Self {
         Self {
-            color: value(SURFACE_BORDER_MUTED),
-            thickness: value(BORDER_WIDTH_SEPARATOR),
-            margin_y: value(SPACING_INSET1),
+            color: neutral::border_muted(),
+            thickness: 1.0,
+            margin_y: 4.0,
         }
+    }
+}
+
+impl MenuSeparatorLook {
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider).
+    pub fn of() -> Self {
+        use_rayx_look().menu_separator()
     }
 }

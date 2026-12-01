@@ -30,9 +30,15 @@ pub mod prelude {
         BlockEditor, BlockEditorApi, BlockEditorEvent, BlockEditorProps, block_editor,
     };
     pub use crate::schema::blocks::MentionItem;
+    pub use crate::theme::{
+        BlockEditorLook, BlockEditorLookProvider, DefaultBlockEditorLookProvider, look_schemas,
+        use_block_editor_look,
+    };
 }
 
 #[nsh_core::element::native_module("rayx/components/blockeditor")]
 fn native(registry: &mut Registry) {
-    registry.register::<block_editor::BlockEditor>();
+    registry
+        .look_schemas(theme::look_schemas())
+        .register::<block_editor::BlockEditor>();
 }

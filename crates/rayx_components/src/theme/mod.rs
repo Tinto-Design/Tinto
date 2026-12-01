@@ -1,77 +1,39 @@
-//! RayX's theme: the roles RayX's components read, and RayX's default theme, which maps them.
+//! Component look providers, size presets, and machine-readable look schemas for
+//! `rayx/components`.
 //!
-//! - **Roles.** A role is a name RayX reads (`intent-primary-bg`, `spacing-default-lvl5-height`,
-//!   `text-default-title1-bold`): the design system's semantic layer. [`roles`] has one typed
-//!   constant per role, generated from `crates/rayx_components/roles.json`, RayX's role list, and
-//!   [`roles::all`], their declarations, which [`crate::register`] registers. [`value`] reads one
-//!   where it is used and follows every change of it (`.bg(move || value(roles::SURFACE_PANEL1))`);
-//!   [`IntentRoles`], [`ComponentSize::roles`], [`SizeRoles::level`] and [`SizeTextRoles`] pick
-//!   roles by intent, size and level. TSX reads them with `role()` and role-named classes
-//!   (`bg-surface-panel1`; a namespaced utility drops its namespace's prefix, so
-//!   `h-default-lvl5-height` reads `spacing-default-lvl5-height`, `rounded-default` reads
-//!   `radius-default` and `p-gap4` reads `spacing-gap4`; `text-default-title1-bold` is the
-//!   typography role of that name). A role known only by its name at run time is NSH's
-//!   `Tokens::role_by_name`.
-//! - **Themes.** A theme is any NSH theme document that maps RayX's roles onto its own tokens
-//!   (`"roles": { "intent-primary-bg": "brand-500" }`). RayX's default theme, [`DOCUMENT`]
-//!   (`theme.json`, generated from the design system's DTCG by the `rayx-components` skill's
-//!   `theme_export.py`, never edited by hand), is one: [`crate::register`] registers it. Its
-//!   tokens belong to it, and RayX's code never names one.
-//! - **Modes** are the document's modifiers: `colorMode` (light, dark), `accent` (cyan, sky,
-//!   blue), `density` (desktop, touch) and `os` (windows, macos, gnome, kde), each at its default
-//!   (light, cyan, desktop, windows) until the app picks one: NSH's `set_modifier("accent",
-//!   "sky")`, TSX `setModifier`, a `ThemeScope`'s `modifiers`, or the theme service. RayX sets
-//!   none itself.
-//! - **Custom themes** are NSH's: an app's own document (`Root::theme`, `nsh.json`'s `"theme"`,
-//!   `set_theme`), a patch over the active one (`nsh.json`'s `themeOverrides`, `update_tokens`
-//!   with a `Patch` of token values or of `roles`), and `ThemeScope`.
+//! `rayx_components` defines only component props, typed `*Look` structs with sensible neutral
+//! Rust `Default` implementations, a [`RayXLookProvider`] trait, and [`look_schemas`]. It embeds
+//! no theme document and hardcodes no role names.
+//!
+//! Workspaces bind their own design tokens onto component looks by installing a
+//! [`RayXLookProvider`] via [`nsh_core::element::provide_look_provider`] (or through
+//! `rayx_services_theme`'s `*.look.json` runtime).
 
-use nsh_core::element::{NumberRole, Role, RoleValue, Typography};
+use std::sync::{Arc, LazyLock};
+
+use nsh_core::color::{Hsla, rgb, rgba};
+use nsh_core::element::{
+    ComponentLookSchema, LookAxisSchema, LookFieldSchema, LookFieldType, Typography,
+    use_look_provider,
+};
 use nsh_core::prelude::*;
+use nsh_core::{BoxShadow, Color, LineHeight};
 
-/// RayX's roles: one constant per role of `roles.json`, named as the role in upper snake case
-/// (`intent-primary-bg-hover` is [`INTENT_PRIMARY_BG_HOVER`](roles::INTENT_PRIMARY_BG_HOVER)),
-/// typed by what it reads ([`Role`] for a color, [`NumberRole`], `FontRole`,
-/// `Role<Typography>`, `Role<Arc<[BoxShadow]>>`, `Role<Blur>`), and [`all`](roles::all).
-///
-/// A role that leaves `roles.json` leaves this module, so code that names it no longer
-/// compiles:
-///
-/// ```compile_fail
-/// let _ = rayx_components::theme::roles::INTENT_PRIMARY_BG_ON_MEDIA;
-/// ```
-///
-/// ```
-/// use rayx_components::theme::roles;
-///
-/// assert_eq!(roles::INTENT_PRIMARY_BG.name(), "intent-primary-bg");
-/// assert!(roles::all().iter().any(|r| r.name == "text-default-title1-bold" && r.required));
-/// ```
-pub mod roles {
-    #![allow(clippy::all, missing_docs, unused_imports)]
-    use std::sync::Arc;
+use crate::SPECIFIER;
+use crate::button::{ButtonLook, ButtonQuery, ButtonVariant};
+use crate::combobox::{ComboboxLook, ComboboxQuery};
+use crate::dialog::DialogLook;
+use crate::hover_card::HoverCardLook;
+use crate::keymap_editor::KeymapEditorLook;
+use crate::menu::{
+    MenuItemLook, MenuItemQuery, MenuItemVariant, MenuPopupLook, MenuSeparatorLook,
+};
+use crate::segmented_control::{SegmentedControlLook, SegmentedControlQuery};
+use crate::select::{SelectLook, SelectQuery};
+use crate::slot::SlotLook;
+use crate::tree::{TreeLook, TreeQuery};
 
-    use nsh_core::element::{
-        Blur, Border, CubicBezier, FontRole, NumberRole, Role, RoleSpec, TransitionToken,
-        Typography,
-    };
-    use nsh_core::{BoxShadow, Gradient};
-
-    include!(concat!(env!("OUT_DIR"), "/roles.rs"));
-}
-
-/// RayX's default theme document, as [`crate::register`] registers it.
-pub const DOCUMENT: &str = include_str!("../../theme.json");
-
-/// The value of `role` where it is read (reactive in a binding: it follows a picked context, a
-/// patch and another theme), or its type's default (a transparent color, 0) when the active
-/// theme maps it onto nothing.
-pub fn value<V: RoleValue + Default>(role: Role<V>) -> V {
-    nsh_core::element::role(role).unwrap_or_default()
-}
-
-/// A component's size (Figma's `size` property): every component height comes from a level in
-/// one of these.
+/// A component's size preset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
 pub enum ComponentSize {
     /// Dense toolbars, tables and inspectors.
@@ -91,7 +53,7 @@ impl ComponentSize {
         ComponentSize::Large,
     ];
 
-    /// Its name in Figma, TSX and its roles (`spacing-<size>-…`).
+    /// Its canonical name in TSX and `*.look.json` (`"small"`, `"default"`, `"large"`).
     pub const fn name(self) -> &'static str {
         match self {
             ComponentSize::Small => "small",
@@ -100,113 +62,566 @@ impl ComponentSize {
         }
     }
 
-    /// The roles of this size (`spacing-<size>-…`, `radius-<size>`, `text-<size>-…`).
-    pub const fn roles(self) -> &'static SizeRoles {
+    /// Zero-based index into flat lookup tables (`0..3`).
+    pub const fn index(self) -> usize {
         match self {
-            ComponentSize::Small => &SMALL,
-            ComponentSize::Default => &DEFAULT,
-            ComponentSize::Large => &LARGE,
+            ComponentSize::Small => 0,
+            ComponentSize::Default => 1,
+            ComponentSize::Large => 2,
+        }
+    }
+
+    /// Reconstructs a size from its table index (`0..3`, clamping out-of-range to `Default`).
+    pub const fn from_index(index: usize) -> Self {
+        match index {
+            0 => ComponentSize::Small,
+            2 => ComponentSize::Large,
+            _ => ComponentSize::Default,
         }
     }
 }
 
-/// The roles of one level of a size (`spacing-<size>-lvl<n>-…`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct LevelRoles {
-    /// The outer height of the components on the level.
-    pub height: NumberRole,
-    /// The height of the nested element (a switch thumb, a segment, an icon in a row).
-    pub inner_height: NumberRole,
-    /// The space between the outer edge and the nested element, on every side.
-    pub inner_inset: NumberRole,
-    /// The space between the left or right edge and the content.
-    pub inset: NumberRole,
-    /// The size of an adornment: an icon, or a slot holding a badge or a small control.
-    pub adornment_size: NumberRole,
-}
+/// Provider trait supplying typed `*Look` values for every styled component in `rayx/components`.
+///
+/// Every method defaults to the component's sensible neutral look so partial overrides only need
+/// to implement the components they customize.
+pub trait RayXLookProvider: Send + Sync + 'static {
+    /// Look for a [`Button`](crate::button::Button) at `query`.
+    fn button(&self, query: ButtonQuery) -> ButtonLook {
+        ButtonLook::neutral_default(query)
+    }
 
-/// The text styles of a size (`text-<size>-<style>`, Figma's `text/size/<size>/*`), each a
-/// whole typography: font size, line height, letter spacing, weight and family.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SizeTextRoles {
-    pub regular: Role<Typography>,
-    pub code: Role<Typography>,
-    pub subtitle1_bold: Role<Typography>,
-    pub subtitle1_regular: Role<Typography>,
-    pub title1_bold: Role<Typography>,
-    pub title1_regular: Role<Typography>,
-    pub title2_regular: Role<Typography>,
-    pub title3_regular: Role<Typography>,
-}
+    /// Look for a [`Select`](crate::select::Select) at `query`.
+    fn select(&self, query: SelectQuery) -> SelectLook {
+        SelectLook::neutral_default(query)
+    }
 
-/// The roles of one component size: levels 1 to 7, corner radii, spacing and text styles.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SizeRoles {
-    /// Levels 1 to 7 ([`Self::level`]).
-    pub levels: [LevelRoles; 7],
-    /// The outer corner radius of the size's components (`radius-<size>`).
-    pub radius: NumberRole,
-    /// The corner radius of elements nested in a component, and of the smallest components
-    /// (`radius-<size>-inner`).
-    pub radius_inner: NumberRole,
-    /// The space between the parts of one element: icon, label, caret, badge
-    /// (`spacing-<size>-content`).
-    pub content: NumberRole,
-    /// The space between the elements of a bar or group (`spacing-<size>-items`).
-    pub items: NumberRole,
-    /// The size's text styles.
-    pub text: SizeTextRoles,
-}
+    /// Look for a [`Combobox`](crate::combobox::Combobox) at `query`.
+    fn combobox(&self, query: ComboboxQuery) -> ComboboxLook {
+        ComboboxLook::neutral_default(query)
+    }
 
-impl SizeRoles {
-    /// Level `n` (1 to 7; others clamp to that range).
-    pub const fn level(&self, n: u8) -> LevelRoles {
-        let index = match n {
-            0 | 1 => 0,
-            2..=7 => n as usize - 1,
-            _ => 6,
-        };
-        self.levels[index]
+    /// Look for a [`Dialog`](crate::dialog::Dialog).
+    fn dialog(&self) -> DialogLook {
+        DialogLook::default()
+    }
+
+    /// Look for a [`HoverCard`](crate::hover_card::HoverCard).
+    fn hover_card(&self) -> HoverCardLook {
+        HoverCardLook::default()
+    }
+
+    /// Look for a [`Menu`](crate::menu::Menu) / [`ContextMenu`](crate::menu::ContextMenu) popup.
+    fn menu(&self) -> MenuPopupLook {
+        MenuPopupLook::default()
+    }
+
+    /// Look for a [`MenuItem`](crate::menu::MenuItem) at `query`.
+    fn menu_item(&self, query: MenuItemQuery) -> MenuItemLook {
+        MenuItemLook::neutral_default(query)
+    }
+
+    /// Look for a [`MenuSeparator`](crate::menu::MenuSeparator).
+    fn menu_separator(&self) -> MenuSeparatorLook {
+        MenuSeparatorLook::default()
+    }
+
+    /// Look for a [`SegmentedControl`](crate::segmented_control::SegmentedControl) at `query`.
+    fn segmented_control(&self, query: SegmentedControlQuery) -> SegmentedControlLook {
+        SegmentedControlLook::neutral_default(query)
+    }
+
+    /// Look for a [`Tree`](crate::tree::Tree) at `query`.
+    fn tree(&self, query: TreeQuery) -> TreeLook {
+        TreeLook::neutral_default(query)
+    }
+
+    /// Look for a [`KeymapEditor`](crate::keymap_editor::KeymapEditor).
+    fn keymap_editor(&self) -> KeymapEditorLook {
+        KeymapEditorLook::default()
+    }
+
+    /// Look for a design-mode empty [`Slot`](crate::slot::Slot).
+    fn slot(&self) -> SlotLook {
+        SlotLook::default()
     }
 }
 
-// `SMALL`, `DEFAULT` and `LARGE`, generated by `build.rs` over the constants of [`roles`].
-include!(concat!(env!("OUT_DIR"), "/size_groups.rs"));
+/// Default provider returning clean, legible neutral looks for all `rayx/components` components.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DefaultRayXLookProvider;
 
-/// The color roles of one intent (`intent-<intent>-…`): an element's fills and the text and
-/// accent on them.
-///
-/// The groups ([`IntentRoles`]'s constants, [`ComponentSize::roles`]) are generated over the
-/// constants of [`roles`], so each field is its role's constant, and a role that leaves
-/// `roles.json` fails to compile in them as it does anywhere code names its constant:
-///
-/// ```
-/// use rayx_components::theme::{ComponentSize, IntentRoles, roles};
-///
-/// assert_eq!(IntentRoles::PRIMARY.bg_hover, roles::INTENT_PRIMARY_BG_HOVER);
-/// assert_eq!(ComponentSize::Large.roles().level(5).height, roles::SPACING_LARGE_LVL5_HEIGHT);
-/// ```
-///
-/// ```compile_fail
-/// use rayx_components::theme::{IntentRoles, roles};
-///
-/// // `intent-primary-bg-pressed` is no role of `roles.json`.
-/// let _ = IntentRoles { bg_active: roles::INTENT_PRIMARY_BG_PRESSED, ..IntentRoles::PRIMARY };
-/// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct IntentRoles {
-    pub bg: Role,
-    pub bg_hover: Role,
-    pub bg_active: Role,
-    pub bg_selected: Role,
-    pub bg_selected_hover: Role,
-    pub bg_translucent: Role,
-    pub text: Role,
-    pub text_muted: Role,
-    pub text_subtle: Role,
-    pub accent: Role,
+impl RayXLookProvider for DefaultRayXLookProvider {}
+
+static DEFAULT_PROVIDER: LazyLock<Arc<dyn RayXLookProvider>> =
+    LazyLock::new(|| Arc::new(DefaultRayXLookProvider));
+
+/// Reads the active [`RayXLookProvider`] from NSH's reactive look provider chain
+/// (`use_look_provider::<dyn RayXLookProvider>()`), falling back to [`DefaultRayXLookProvider`].
+pub fn use_rayx_look() -> Arc<dyn RayXLookProvider> {
+    use_look_provider::<dyn RayXLookProvider>().unwrap_or_else(|| Arc::clone(&DEFAULT_PROVIDER))
 }
 
-// `IntentRoles::NEUTRAL` … `IntentRoles::ALERT_SUCCESS`, generated by `build.rs` over the
-// constants of [`roles`]: a role renamed or removed in `roles.json` fails to compile here.
-include!(concat!(env!("OUT_DIR"), "/intent_groups.rs"));
+/// Alias for [`use_rayx_look`].
+pub fn use_rayx_look_provider() -> Arc<dyn RayXLookProvider> {
+    use_rayx_look()
+}
+
+// ---------------------------------------------------------------------------
+// Shared neutral palette & typography helpers for `*Look::default()` impls
+
+pub(crate) mod neutral {
+    use super::*;
+
+    pub(crate) fn surface_app() -> Hsla {
+        rgb(0x14171d).into()
+    }
+    pub(crate) fn surface_panel1() -> Hsla {
+        rgb(0x1c2028).into()
+    }
+    pub(crate) fn surface_panel2() -> Hsla {
+        rgb(0x242934).into()
+    }
+    pub(crate) fn surface_overlay() -> Hsla {
+        rgb(0x222731).into()
+    }
+    pub(crate) fn alternate_row() -> Hsla {
+        rgba(0xffffff08).into()
+    }
+    pub(crate) fn scrim() -> Hsla {
+        rgba(0x00000080).into()
+    }
+    pub(crate) fn border() -> Hsla {
+        rgb(0x3a4150).into()
+    }
+    pub(crate) fn border_muted() -> Hsla {
+        rgb(0x2d3340).into()
+    }
+    pub(crate) fn text() -> Hsla {
+        rgb(0xf3f4f6).into()
+    }
+    pub(crate) fn text_muted() -> Hsla {
+        rgb(0xa3acb9).into()
+    }
+    pub(crate) fn text_subtle() -> Hsla {
+        rgb(0x7c8594).into()
+    }
+    pub(crate) fn link() -> Hsla {
+        rgb(0x60a5fa).into()
+    }
+    pub(crate) fn link_hover() -> Hsla {
+        rgb(0x93c5fd).into()
+    }
+    pub(crate) fn neutral_bg() -> Hsla {
+        rgb(0x2b313d).into()
+    }
+    pub(crate) fn neutral_bg_hover() -> Hsla {
+        rgb(0x363e4d).into()
+    }
+    pub(crate) fn neutral_bg_active() -> Hsla {
+        rgb(0x222732).into()
+    }
+    pub(crate) fn neutral_bg_strong() -> Hsla {
+        rgb(0x232833).into()
+    }
+    pub(crate) fn primary_bg() -> Hsla {
+        rgb(0x2563eb).into()
+    }
+    pub(crate) fn primary_bg_hover() -> Hsla {
+        rgb(0x1d4ed8).into()
+    }
+    pub(crate) fn primary_bg_active() -> Hsla {
+        rgb(0x1e40af).into()
+    }
+    pub(crate) fn primary_fg() -> Hsla {
+        rgb(0xffffff).into()
+    }
+    pub(crate) fn primary_accent() -> Hsla {
+        rgb(0x3b82f6).into()
+    }
+    pub(crate) fn primary_translucent() -> Hsla {
+        rgba(0x3b82f62e).into()
+    }
+    pub(crate) fn primary_selected() -> Hsla {
+        rgba(0x3b82f638).into()
+    }
+    pub(crate) fn primary_selected_hover() -> Hsla {
+        rgba(0x3b82f64d).into()
+    }
+    pub(crate) fn danger_bg() -> Hsla {
+        rgb(0xdc2626).into()
+    }
+    pub(crate) fn danger_bg_hover() -> Hsla {
+        rgb(0xb91c1c).into()
+    }
+    pub(crate) fn danger_bg_active() -> Hsla {
+        rgb(0x991b1b).into()
+    }
+    pub(crate) fn danger_text() -> Hsla {
+        rgb(0xf87171).into()
+    }
+    pub(crate) fn danger_translucent() -> Hsla {
+        rgba(0xef444429).into()
+    }
+    pub(crate) fn success_bg() -> Hsla {
+        rgb(0x16a34a).into()
+    }
+    pub(crate) fn success_bg_hover() -> Hsla {
+        rgb(0x15803d).into()
+    }
+    pub(crate) fn success_bg_active() -> Hsla {
+        rgb(0x166534).into()
+    }
+    pub(crate) fn warning_accent() -> Hsla {
+        rgb(0xf59e0b).into()
+    }
+    pub(crate) fn warning_text() -> Hsla {
+        rgb(0xfbbf24).into()
+    }
+    pub(crate) fn warning_translucent() -> Hsla {
+        rgba(0xf59e0b29).into()
+    }
+    pub(crate) fn disabled_bg() -> Hsla {
+        rgb(0x232730).into()
+    }
+    pub(crate) fn disabled_fg() -> Hsla {
+        rgb(0x6b7280).into()
+    }
+    pub(crate) fn disabled_border() -> Hsla {
+        rgb(0x2d323d).into()
+    }
+    pub(crate) fn focus_ring() -> Hsla {
+        rgb(0x3b82f6).into()
+    }
+    pub(crate) fn focus_ring_danger() -> Hsla {
+        rgb(0xef4444).into()
+    }
+    pub(crate) fn focus_ring_success() -> Hsla {
+        rgb(0x22c55e).into()
+    }
+
+    pub(crate) fn typo(size: f32, line_height: f32, weight: f32) -> Typography {
+        Typography::new(px(size))
+            .with_line_height(LineHeight::Points(px(line_height)))
+            .with_font_weight(weight)
+    }
+
+    pub(crate) fn shadow_md() -> Arc<[BoxShadow]> {
+        Arc::from([BoxShadow {
+            offset_x: px(0.0),
+            offset_y: px(4.0),
+            blur: px(12.0),
+            spread: px(0.0),
+            color: Color::rgba(0, 0, 0, 72),
+            inset: false,
+        }])
+    }
+
+    pub(crate) fn shadow_lg() -> Arc<[BoxShadow]> {
+        Arc::from([BoxShadow {
+            offset_x: px(0.0),
+            offset_y: px(10.0),
+            blur: px(24.0),
+            spread: px(0.0),
+            color: Color::rgba(0, 0, 0, 96),
+            inset: false,
+        }])
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Machine-readable look schemas (`rayx/components`)
+
+fn size_axis() -> LookAxisSchema {
+    LookAxisSchema::new("size", ComponentSize::ALL.iter().map(|s| s.name()))
+}
+
+fn bool_axis(name: &str) -> LookAxisSchema {
+    LookAxisSchema::new(name, ["false", "true"])
+}
+
+fn field(name: &str, field_type: LookFieldType) -> LookFieldSchema {
+    LookFieldSchema::new(name, field_type)
+}
+
+/// Machine-readable look schemas for all styled components in `rayx/components`.
+pub fn look_schemas() -> Vec<ComponentLookSchema> {
+    use LookFieldType::*;
+
+    vec![
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Button",
+            vec![
+                LookAxisSchema::new("variant", ButtonVariant::ALL.iter().map(|v| v.name())),
+                size_axis(),
+                bool_axis("outlined"),
+                bool_axis("disabled"),
+            ],
+            vec![
+                field("bg", Color),
+                field("bgHover", Color),
+                field("bgActive", Color),
+                field("fg", Color),
+                field("fgHover", Color),
+                field("border", Color),
+                field("borderWidth", Number),
+                field("ring", Color),
+                field("ringWidth", Number),
+                field("height", Number),
+                field("inset", Number),
+                field("gap", Number),
+                field("radius", Number),
+                field("adornment", Number),
+                field("text", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Select",
+            vec![size_axis(), bool_axis("disabled")],
+            vec![
+                field("bg", Color),
+                field("bgHover", Color),
+                field("border", Color),
+                field("popupBg", Color),
+                field("popupBorder", Color),
+                field("fg", Color),
+                field("fgMuted", Color),
+                field("fgDisabled", Color),
+                field("borderWidth", Number),
+                field("ring", Color),
+                field("ringWidth", Number),
+                field("height", Number),
+                field("inset", Number),
+                field("itemPy", Number),
+                field("gap", Number),
+                field("radius", Number),
+                field("innerRadius", Number),
+                field("text", Typography),
+                field("textGroup", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Combobox",
+            vec![size_axis(), bool_axis("disabled")],
+            vec![
+                field("bg", Color),
+                field("border", Color),
+                field("popupBg", Color),
+                field("popupBorder", Color),
+                field("fg", Color),
+                field("fgMuted", Color),
+                field("fgDisabled", Color),
+                field("borderWidth", Number),
+                field("ring", Color),
+                field("ringWidth", Number),
+                field("height", Number),
+                field("inset", Number),
+                field("itemPy", Number),
+                field("gap", Number),
+                field("radius", Number),
+                field("innerRadius", Number),
+                field("text", Typography),
+                field("textGroup", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Dialog",
+            Vec::new(),
+            vec![
+                field("scrim", Color),
+                field("surface", Color),
+                field("border", Color),
+                field("borderWidth", Number),
+                field("radius", Number),
+                field("inset", Number),
+                field("headerGap", Number),
+                field("bodyGap", Number),
+                field("footerGap", Number),
+                field("text", Color),
+                field("textMuted", Color),
+                field("titleText", Typography),
+                field("descriptionText", Typography),
+                field("shadow", Shadow),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "HoverCard",
+            Vec::new(),
+            vec![
+                field("bg", Color),
+                field("border", Color),
+                field("borderWidth", Number),
+                field("radius", Number),
+                field("inset", Number),
+                field("shadow", Shadow),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Menu",
+            Vec::new(),
+            vec![
+                field("bg", Color),
+                field("border", Color),
+                field("borderWidth", Number),
+                field("radius", Number),
+                field("insetY", Number),
+                field("scrim", Color),
+                field("shadow", Shadow),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "MenuItem",
+            vec![
+                LookAxisSchema::new("variant", MenuItemVariant::ALL.iter().map(|v| v.name())),
+                bool_axis("disabled"),
+            ],
+            vec![
+                field("bg", Color),
+                field("bgHover", Color),
+                field("bgActive", Color),
+                field("fg", Color),
+                field("fgHover", Color),
+                field("shortcutFg", Color),
+                field("ring", Color),
+                field("ringWidth", Number),
+                field("height", Number),
+                field("outerInset", Number),
+                field("insetX", Number),
+                field("gap", Number),
+                field("radius", Number),
+                field("adornment", Number),
+                field("text", Typography),
+                field("shortcutText", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "MenuSeparator",
+            Vec::new(),
+            vec![
+                field("color", Color),
+                field("thickness", Number),
+                field("marginY", Number),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "SegmentedControl",
+            vec![size_axis(), bool_axis("disabled")],
+            vec![
+                field("trackBg", Color),
+                field("trackBorder", Color),
+                field("indicatorBg", Color),
+                field("indicatorBorder", Color),
+                field("fg", Color),
+                field("fgSelected", Color),
+                field("fgMuted", Color),
+                field("fgDisabled", Color),
+                field("borderWidth", Number),
+                field("ring", Color),
+                field("ringWidth", Number),
+                field("height", Number),
+                field("innerHeight", Number),
+                field("innerInset", Number),
+                field("inset", Number),
+                field("contentGap", Number),
+                field("itemGap", Number),
+                field("radius", Number),
+                field("innerRadius", Number),
+                field("text", Typography),
+                field("textSelected", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Tree",
+            vec![size_axis()],
+            vec![
+                field("fg", Color),
+                field("fgMuted", Color),
+                field("fgDisabled", Color),
+                field("bgHover", Color),
+                field("bgSelected", Color),
+                field("bgSelectedHover", Color),
+                field("ring", Color),
+                field("ringWidth", Number),
+                field("rowHeight", Number),
+                field("insetX", Number),
+                field("gap", Number),
+                field("indent", Number),
+                field("chevronSize", Number),
+                field("radius", Number),
+                field("text", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "KeymapEditor",
+            Vec::new(),
+            vec![
+                field("surfaceApp", Color),
+                field("surfacePanel1", Color),
+                field("surfacePanel2", Color),
+                field("surfaceOverlay", Color),
+                field("alternateRow", Color),
+                field("scrim", Color),
+                field("border", Color),
+                field("borderMuted", Color),
+                field("outlineWidth", Number),
+                field("text", Color),
+                field("textMuted", Color),
+                field("textSubtle", Color),
+                field("textDanger", Color),
+                field("textWarning", Color),
+                field("neutralBg", Color),
+                field("neutralHover", Color),
+                field("primaryAccent", Color),
+                field("primaryTranslucent", Color),
+                field("dangerBg", Color),
+                field("dangerTranslucent", Color),
+                field("warningAccent", Color),
+                field("warningTranslucent", Color),
+                field("gap1", Number),
+                field("gap2", Number),
+                field("gap3", Number),
+                field("inset1", Number),
+                field("inset2", Number),
+                field("inset3", Number),
+                field("inset4", Number),
+                field("inset6", Number),
+                field("controlHeight", Number),
+                field("rowHeight", Number),
+                field("radiusSmall", Number),
+                field("radiusSmallInner", Number),
+                field("radiusDefault", Number),
+                field("textSmall", Typography),
+                field("textSmallBold", Typography),
+                field("textSmallCode", Typography),
+                field("textDefaultBold", Typography),
+                field("textDefaultCode", Typography),
+            ],
+        ),
+        ComponentLookSchema::new(
+            SPECIFIER,
+            "Slot",
+            Vec::new(),
+            vec![
+                field("fill", Color),
+                field("border", Color),
+                field("borderWidth", Number),
+                field("radius", Number),
+                field("size", Number),
+                field("inset", Number),
+                field("text", Typography),
+                field("label", Color),
+            ],
+        ),
+    ]
+}

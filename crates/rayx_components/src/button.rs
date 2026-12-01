@@ -9,13 +9,7 @@
 use nsh_core::element::Typography;
 use nsh_core::prelude::*;
 
-use crate::theme::roles::{
-    BORDER_WIDTH_FOCUS_RING, BORDER_WIDTH_OUTLINE, INTERACTION_DISABLED_BG,
-    INTERACTION_DISABLED_BORDER, INTERACTION_DISABLED_FG, INTERACTION_FOCUS_RING,
-    INTERACTION_FOCUS_RING_DANGER, INTERACTION_FOCUS_RING_SUCCESS, SURFACE_BORDER, SURFACE_LINK,
-    SURFACE_LINK_HOVER,
-};
-use crate::theme::{ComponentSize, IntentRoles, value};
+use crate::theme::{ComponentSize, neutral, use_rayx_look};
 
 /// A [`Button`]'s color and emphasis (Figma's `variant`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
@@ -46,6 +40,42 @@ impl ButtonVariant {
         ButtonVariant::Ghost,
         ButtonVariant::Link,
     ];
+
+    /// Its canonical name in TSX and `*.look.json`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            ButtonVariant::Neutral => "neutral",
+            ButtonVariant::Primary => "primary",
+            ButtonVariant::Danger => "danger",
+            ButtonVariant::Success => "success",
+            ButtonVariant::Ghost => "ghost",
+            ButtonVariant::Link => "link",
+        }
+    }
+
+    /// Zero-based index into flat lookup tables (`0..6`).
+    pub const fn index(self) -> usize {
+        match self {
+            ButtonVariant::Neutral => 0,
+            ButtonVariant::Primary => 1,
+            ButtonVariant::Danger => 2,
+            ButtonVariant::Success => 3,
+            ButtonVariant::Ghost => 4,
+            ButtonVariant::Link => 5,
+        }
+    }
+
+    /// Reconstructs a variant from its table index (`0..6`).
+    pub const fn from_index(index: usize) -> Self {
+        match index {
+            1 => ButtonVariant::Primary,
+            2 => ButtonVariant::Danger,
+            3 => ButtonVariant::Success,
+            4 => ButtonVariant::Ghost,
+            5 => ButtonVariant::Link,
+            _ => ButtonVariant::Neutral,
+        }
+    }
 }
 
 /// The props of [`Button`]: Figma's `buttons/Button` properties, with the same names and
@@ -130,15 +160,15 @@ pub enum ButtonEvent {
 /// ```
 #[component]
 pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
-    // One memo of the look: every binding below reads it, and runs again only when the theme
-    // (a picked context, a patch, another document) or a prop it depends on changes it.
+    // One memo of the look: every binding below reads it, and runs again only when the active
+    // look provider or a prop it depends on changes it.
     let look = computed(move || {
-        Look::of(
-            props.variant.get(),
-            props.size.get(),
-            props.outlined.get(),
-            props.disabled.get(),
-        )
+        use_rayx_look().button(ButtonQuery {
+            variant: props.variant.get(),
+            size: props.size.get(),
+            outlined: props.outlined.get(),
+            disabled: props.disabled.get(),
+        })
     });
 
     // Each icon is a box of the button's own, there while the app gives it and its `show*` prop
@@ -240,12 +270,45 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .child(icon(props.icon_right, props.show_right_icon))
 }
 
-/// What a button draws with, for its variant, size, outline and disabled state: each field the
-/// value of one of RayX's roles (`theme::value`), or a constant (transparent, 0). Public for the
-/// crate's tests (`tests/button_roles.rs`), not API.
-#[doc(hidden)]
+/// Style query passed to [`RayXLookProvider::button`](crate::theme::RayXLookProvider::button).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct ButtonQuery {
+    pub variant: ButtonVariant,
+    pub size: ComponentSize,
+    pub outlined: bool,
+    pub disabled: bool,
+}
+
+impl ButtonQuery {
+    /// Total number of finite combinations (`6 variants * 3 sizes * 2 outlined * 2 disabled`).
+    pub const COUNT: usize = 72;
+
+    /// Flat `O(1)` lookup table index (`0..72`).
+    pub const fn index(self) -> usize {
+        (((self.variant.index() * 3) + self.size.index()) * 2 + self.outlined as usize) * 2
+            + self.disabled as usize
+    }
+
+    /// Reconstructs a query from its table index (`0..72`).
+    pub const fn from_index(index: usize) -> Self {
+        let disabled = !index.is_multiple_of(2);
+        let index = index / 2;
+        let outlined = !index.is_multiple_of(2);
+        let index = index / 2;
+        let size = ComponentSize::from_index(index % 3);
+        let variant = ButtonVariant::from_index(index / 3);
+        Self {
+            variant,
+            size,
+            outlined,
+            disabled,
+        }
+    }
+}
+
+/// Concrete visual values for a [`Button`].
 #[derive(Debug, Clone, PartialEq)]
-pub struct Look {
+pub struct ButtonLook {
     pub bg: Hsla,
     pub bg_hover: Hsla,
     pub bg_active: Hsla,
@@ -263,83 +326,107 @@ pub struct Look {
     pub text: Typography,
 }
 
-impl Look {
-    /// The roles Figma's `buttons/Button` binds, for these props, read where the button is
-    /// (reactive in a binding).
-    pub fn of(variant: ButtonVariant, size: ComponentSize, outlined: bool, disabled: bool) -> Self {
-        let sizes = size.roles();
+/// Compatibility alias for [`ButtonLook`].
+pub type Look = ButtonLook;
+
+impl Default for ButtonLook {
+    fn default() -> Self {
+        Self::neutral_default(ButtonQuery::default())
+    }
+}
+
+impl ButtonLook {
+    /// Sensible neutral default look for `query` when no workspace look provider is installed.
+    pub fn neutral_default(query: ButtonQuery) -> Self {
         let none = Hsla::default();
-        let intent = |r: IntentRoles| {
-            (
-                value(r.bg),
-                value(r.bg_hover),
-                value(r.bg_active),
-                value(r.text),
-                value(r.text),
-            )
+        let (height, inset, gap, radius, adornment, text) = match query.size {
+            ComponentSize::Small => (28.0, 10.0, 6.0, 5.0, 14.0, neutral::typo(12.0, 16.0, 600.0)),
+            ComponentSize::Default => (32.0, 12.0, 8.0, 6.0, 18.0, neutral::typo(13.0, 18.0, 600.0)),
+            ComponentSize::Large => (36.0, 16.0, 8.0, 8.0, 20.0, neutral::typo(14.0, 20.0, 600.0)),
         };
-        let neutral = IntentRoles::NEUTRAL;
-        let (bg, bg_hover, bg_active, fg, fg_hover) = match variant {
-            ButtonVariant::Neutral => intent(neutral),
-            ButtonVariant::Primary => intent(IntentRoles::PRIMARY),
-            ButtonVariant::Danger => intent(IntentRoles::DANGER),
-            ButtonVariant::Success => intent(IntentRoles::SUCCESS),
+        let (bg, bg_hover, bg_active, fg, fg_hover) = match query.variant {
+            ButtonVariant::Neutral => (
+                neutral::neutral_bg(),
+                neutral::neutral_bg_hover(),
+                neutral::neutral_bg_active(),
+                neutral::text(),
+                neutral::text(),
+            ),
+            ButtonVariant::Primary => (
+                neutral::primary_bg(),
+                neutral::primary_bg_hover(),
+                neutral::primary_bg_active(),
+                neutral::primary_fg(),
+                neutral::primary_fg(),
+            ),
+            ButtonVariant::Danger => (
+                neutral::danger_bg(),
+                neutral::danger_bg_hover(),
+                neutral::danger_bg_active(),
+                neutral::primary_fg(),
+                neutral::primary_fg(),
+            ),
+            ButtonVariant::Success => (
+                neutral::success_bg(),
+                neutral::success_bg_hover(),
+                neutral::success_bg_active(),
+                neutral::primary_fg(),
+                neutral::primary_fg(),
+            ),
             ButtonVariant::Ghost => (
                 none,
-                value(neutral.bg_hover),
-                value(neutral.bg_active),
-                value(neutral.text),
-                value(neutral.text),
+                neutral::neutral_bg_hover(),
+                neutral::neutral_bg_active(),
+                neutral::text(),
+                neutral::text(),
             ),
-            ButtonVariant::Link => (
-                none,
-                none,
-                none,
-                value(SURFACE_LINK),
-                value(SURFACE_LINK_HOVER),
-            ),
+            ButtonVariant::Link => (none, none, none, neutral::link(), neutral::link_hover()),
         };
-        let ring = value(match variant {
-            ButtonVariant::Danger => INTERACTION_FOCUS_RING_DANGER,
-            ButtonVariant::Success => INTERACTION_FOCUS_RING_SUCCESS,
-            _ => INTERACTION_FOCUS_RING,
-        });
-        let outlined = outlined && variant != ButtonVariant::Link;
-        let border_width = if outlined {
-            value(BORDER_WIDTH_OUTLINE)
-        } else {
-            0.0
+        let ring = match query.variant {
+            ButtonVariant::Danger => neutral::focus_ring_danger(),
+            ButtonVariant::Success => neutral::focus_ring_success(),
+            _ => neutral::focus_ring(),
         };
-        let level = sizes.level(5);
-        let mut look = Look {
+        let outlined = query.outlined && query.variant != ButtonVariant::Link;
+        let mut look = Self {
             bg,
             bg_hover,
             bg_active,
             fg,
             fg_hover,
-            border: value(SURFACE_BORDER),
-            border_width,
+            border: neutral::border(),
+            border_width: if outlined { 1.0 } else { 0.0 },
             ring,
-            ring_width: value(BORDER_WIDTH_FOCUS_RING),
-            height: value(level.height),
-            inset: value(level.inset),
-            gap: value(sizes.content),
-            radius: value(sizes.radius),
-            adornment: value(level.adornment_size),
-            text: value(sizes.text.title1_bold),
+            ring_width: 2.0,
+            height,
+            inset,
+            gap,
+            radius,
+            adornment,
+            text,
         };
-        if disabled {
-            let fill = match variant {
+        if query.disabled {
+            let fill = match query.variant {
                 ButtonVariant::Ghost | ButtonVariant::Link => none,
-                _ => value(INTERACTION_DISABLED_BG),
+                _ => neutral::disabled_bg(),
             };
             look.bg = fill;
             look.bg_hover = fill;
             look.bg_active = fill;
-            look.fg = value(INTERACTION_DISABLED_FG);
-            look.fg_hover = value(INTERACTION_DISABLED_FG);
-            look.border = value(INTERACTION_DISABLED_BORDER);
+            look.fg = neutral::disabled_fg();
+            look.fg_hover = neutral::disabled_fg();
+            look.border = neutral::disabled_border();
         }
         look
+    }
+
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider) for these props.
+    pub fn of(variant: ButtonVariant, size: ComponentSize, outlined: bool, disabled: bool) -> Self {
+        use_rayx_look().button(ButtonQuery {
+            variant,
+            size,
+            outlined,
+            disabled,
+        })
     }
 }

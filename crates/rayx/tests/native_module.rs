@@ -183,12 +183,14 @@ fn the_set_holds_rayx_and_what_the_body_adds_and_nothing_else() {
             assert!(!names.contains(&name), "{name} in {of}");
         }
     }
-    assert_eq!(
-        library.theme_documents(),
-        components.theme_documents(),
-        "RayX's theme document"
+    assert!(
+        library.theme_documents().is_empty(),
+        "rayx/components embeds no theme document"
     );
-    assert!(!library.theme_documents().is_empty());
+    assert!(
+        !library.registered_look_schemas().is_empty(),
+        "rayx/components registers its look schemas"
+    );
     assert_eq!(set.specifier(), Some("test/app"));
 }
 

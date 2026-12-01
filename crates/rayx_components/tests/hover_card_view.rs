@@ -1,8 +1,6 @@
-//! RayX's `HoverCard` in Rust views, headless: theme role parity in light and dark themes
-//! (`SURFACE_PANEL1`, `SURFACE_BORDER_MUTED`, `BORDER_WIDTH_OUTLINE`, `RADIUS_DEFAULT`,
-//! `SPACING_INSET3`, `SHADOW_LG`), controlled and uncontrolled open/close, `open_delay(0.0)`
-//! immediate opening, `disabled` suppression and immediate closing without disturbing trigger
-//! presses, and lazy child mounting.
+//! RayX's `HoverCard` in Rust views, headless: default look and live `RayXLookProvider` updates,
+//! controlled and uncontrolled open/close, `open_delay(0.0)` immediate opening, `disabled`
+//! suppression and immediate closing without disturbing trigger presses, and lazy child mounting.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
@@ -13,13 +11,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use nsh_core::ApproxTextEngine;
-use nsh_core::element::{Root, Token, Tokens, set_modifier};
+use nsh_core::color::{Hsla, rgb};
+use nsh_core::element::look::set_look_provider;
+use nsh_core::element::Root;
 use nsh_core::platform::{Environment, Idiom, Os};
 use nsh_core::prelude::*;
 use nsh_core::{EventKind, EventPayload, MouseEvent, NodeId};
 use nsh_engine::{App, EngineConfig, LocalEngine};
 use rayx_components::button::button;
 use rayx_components::hover_card::{HoverCardEvent, HoverCardLook, OpenChangeReason, hover_card};
+use rayx_components::theme::RayXLookProvider;
 use support::{ChannelSink, Running, Screen, rgba, ui_sets};
 
 fn start_desktop(app: App) -> Running {
@@ -45,70 +46,55 @@ fn start_desktop(app: App) -> Running {
     }
 }
 
+struct DarkHoverCardProvider;
+
+impl RayXLookProvider for DarkHoverCardProvider {
+    fn hover_card(&self) -> HoverCardLook {
+        HoverCardLook {
+            bg: Hsla::from(rgb(0x111827)),
+            ..HoverCardLook::default()
+        }
+    }
+}
+
 thread_local! {
-    static LOOK: RefCell<Option<(HoverCardLook, Arc<Tokens>)>> = const { RefCell::new(None) };
+    static LOOK: RefCell<Option<HoverCardLook>> = const { RefCell::new(None) };
 }
 
 #[component]
 fn HoverCardLookProbe() -> impl IntoElement {
-    let mode = signal("light");
+    let mode = signal("default");
     effect(move || {
         let look = HoverCardLook::of();
-        let toks = tokens();
-        LOOK.with(|slot| *slot.borrow_mut() = Some((look, toks)));
+        LOOK.with(|slot| *slot.borrow_mut() = Some(look));
     });
     view()
-        .child(button().text("Switch Dark").on_press(move || {
-            set_modifier("colorMode", "dark");
-            mode.set("dark");
+        .child(button().text("Switch Provider").on_press(move || {
+            set_look_provider::<dyn RayXLookProvider>(Arc::new(DarkHoverCardProvider));
+            mode.set("custom");
         }))
         .child(text(move || format!("hover-card-look-{}", mode.get())))
 }
 
-fn assert_look_matches_tokens(look: &HoverCardLook, tokens: &Tokens) {
-    let color = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Color(c)) => rgba(c),
-        other => panic!("{role}: {other:?}"),
-    };
-    let number = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Number(n)) => n,
-        other => panic!("{role}: {other:?}"),
-    };
-    let shadow = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Shadow(s)) => s,
-        other => panic!("{role}: {other:?}"),
-    };
-
-    assert_eq!(rgba(look.bg), color("surface-panel1"));
-    assert_eq!(rgba(look.border), color("surface-border-muted"));
-    assert_eq!(look.border_width, number("border-width-outline"));
-    assert_eq!(look.radius, number("radius-default"));
-    assert_eq!(look.inset, number("spacing-inset3"));
-    assert_eq!(look.shadow, shadow("shadow-lg"));
-    assert!(!look.shadow.is_empty());
-}
-
 #[test]
-fn hover_card_look_reads_exact_rayx_theme_roles_in_light_and_dark_themes() {
+fn hover_card_look_reads_default_and_updates_on_provider_change() {
     LOOK.with(|slot| *slot.borrow_mut() = None);
     let mut app = Running::start(App::Rust(Root::of::<HoverCardLookProbe>()));
     assert!(app.wait(|s| {
-        s.text_node("hover-card-look-light").is_some() && s.pressable("Switch Dark").is_some()
+        s.text_node("hover-card-look-default").is_some()
+            && s.pressable("Switch Provider").is_some()
     }));
 
-    let (light_look, light_tokens) = LOOK.with(|slot| slot.borrow().clone()).expect("light look");
-    assert_look_matches_tokens(&light_look, &light_tokens);
+    let default_look = LOOK.with(|slot| slot.borrow().clone()).expect("default look");
+    assert_eq!(default_look, HoverCardLook::default());
+    assert!(!default_look.shadow.is_empty());
 
-    app.press("Switch Dark");
-    assert!(app.wait(|s| s.text_node("hover-card-look-dark").is_some()));
+    app.press("Switch Provider");
+    assert!(app.wait(|s| s.text_node("hover-card-look-custom").is_some()));
 
-    let (dark_look, dark_tokens) = LOOK.with(|slot| slot.borrow().clone()).expect("dark look");
-    assert_look_matches_tokens(&dark_look, &dark_tokens);
-    assert_ne!(
-        rgba(light_look.bg),
-        rgba(dark_look.bg),
-        "dark theme resolves a distinct surface-panel1 color"
-    );
+    let custom_look = LOOK.with(|slot| slot.borrow().clone()).expect("custom look");
+    assert_eq!(rgba(custom_look.bg), rgba(Hsla::from(rgb(0x111827))));
+    assert_ne!(rgba(default_look.bg), rgba(custom_look.bg));
 }
 
 fn find_mouse_enter_ancestor(screen: &Screen, label: &str) -> NodeId {

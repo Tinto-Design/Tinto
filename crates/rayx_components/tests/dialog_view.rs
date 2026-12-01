@@ -1,6 +1,5 @@
-//! RayX's `Dialog` in a Rust view, headless: theme role parity (`SURFACE_SCRIM`,
-//! `SURFACE_PANEL1`, `SURFACE_BORDER_MUTED`, `SURFACE_TEXT`, `SURFACE_TEXT_MUTED`, spacing and
-//! radius roles), controlled `open` visibility, `role="alertdialog"`, header/body/footer rendering,
+//! RayX's `Dialog` in a Rust view, headless: neutral default and custom `RayXLookProvider`
+//! resolution, controlled `open` visibility, `role="alertdialog"`, header/body/footer rendering,
 //! and Escape / backdrop cancel behavior.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
@@ -8,9 +7,8 @@
 mod support;
 
 use std::cell::RefCell;
-use std::sync::Arc;
 
-use nsh_core::element::{Root, Token, Tokens};
+use nsh_core::element::Root;
 use nsh_core::prelude::*;
 use nsh_core::{EventKind, EventPayload};
 use nsh_engine::App;
@@ -19,46 +17,28 @@ use rayx_components::dialog::{DialogEvent, DialogLook, OpenChangeReason, dialog}
 use support::{Running, rgba};
 
 thread_local! {
-    static LOOK: RefCell<Option<(DialogLook, Arc<Tokens>)>> = const { RefCell::new(None) };
+    static LOOK: RefCell<Option<DialogLook>> = const { RefCell::new(None) };
 }
 
 #[component]
 fn DialogLookProbe() -> impl IntoElement {
     effect(move || {
         let look = DialogLook::of();
-        let toks = tokens();
-        LOOK.with(|slot| *slot.borrow_mut() = Some((look, toks)));
+        LOOK.with(|slot| *slot.borrow_mut() = Some(look));
     });
     text("dialog-look-ready")
 }
 
 #[test]
-fn dialog_look_reads_exact_rayx_theme_roles() {
+fn dialog_look_reads_default_look() {
     LOOK.with(|slot| *slot.borrow_mut() = None);
     let mut app = Running::start(App::Rust(Root::of::<DialogLookProbe>()));
     assert!(app.wait(|s| s.text_node("dialog-look-ready").is_some()));
 
-    let (look, tokens) = LOOK.with(|slot| slot.borrow().clone()).expect("look");
-    let color = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Color(c)) => rgba(c),
-        other => panic!("{role}: {other:?}"),
-    };
-    let number = |role: &str| match tokens.role_by_name(role) {
-        Some(Token::Number(n)) => n,
-        other => panic!("{role}: {other:?}"),
-    };
-
-    assert_eq!(rgba(look.scrim), color("surface-scrim"));
-    assert_eq!(rgba(look.surface), color("surface-panel1"));
-    assert_eq!(rgba(look.border), color("surface-border-muted"));
-    assert_eq!(look.border_width, number("border-width-outline"));
-    assert_eq!(look.radius, number("radius-default"));
-    assert_eq!(look.inset, number("spacing-inset4"));
-    assert_eq!(look.header_gap, number("spacing-gap2"));
-    assert_eq!(look.body_gap, number("spacing-gap4"));
-    assert_eq!(look.footer_gap, number("spacing-gap3"));
-    assert_eq!(rgba(look.text), color("surface-text"));
-    assert_eq!(rgba(look.text_muted), color("surface-text-muted"));
+    let look = LOOK.with(|slot| slot.borrow().clone()).expect("look");
+    assert_eq!(look, DialogLook::default());
+    assert!(look.inset > 0.0);
+    assert!(look.radius > 0.0);
 }
 
 #[component]
@@ -179,6 +159,7 @@ fn dialog_opens_closes_and_handles_escape_and_backdrop_cancel() {
     app.press("Open Dialog");
     assert!(app.wait(|s| s.text_node("Delete item?").is_some()));
 
+    let scrim = rgba(DialogLook::default().scrim);
     let backdrop = app
         .screen
         .events
@@ -189,7 +170,7 @@ fn dialog_opens_closes_and_handles_escape_and_backdrop_cancel() {
                     .screen
                     .styles
                     .get(id)
-                    .is_some_and(|st| st.background_color.0 == support::color("surface-scrim"))
+                    .is_some_and(|st| st.background_color.0 == scrim)
         })
         .map(|(id, _)| *id)
         .expect("scrim backdrop pressable");

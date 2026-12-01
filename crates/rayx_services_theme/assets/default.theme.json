@@ -7842,6 +7842,1298 @@
         }
       ],
       "path": "theme.styles.focusRing.success"
+    },
+    "surface-app": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-app}"
+    },
+    "surface-panel1": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-panel1}"
+    },
+    "surface-panel1-hover": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-panel1-hover}"
+    },
+    "surface-panel1-selected": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-panel1-selected}"
+    },
+    "surface-panel2": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-panel2}"
+    },
+    "surface-panel2-hover": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-panel2-hover}"
+    },
+    "surface-panel2-selected": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-panel2-selected}"
+    },
+    "surface-overlay": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-overlay}"
+    },
+    "surface-text": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text}"
+    },
+    "surface-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text-muted}"
+    },
+    "surface-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text-subtle}"
+    },
+    "surface-alternate-row-bg": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-alternate-row-bg}"
+    },
+    "surface-link": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-link}"
+    },
+    "surface-link-hover": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-link-hover}"
+    },
+    "surface-border": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-border}"
+    },
+    "surface-border-muted": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-border-muted}"
+    },
+    "surface-text-danger": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text-danger}"
+    },
+    "surface-text-success": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text-success}"
+    },
+    "surface-scrim": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-scrim}"
+    },
+    "surface-text-info": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text-info}"
+    },
+    "surface-text-warning": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-text-warning}"
+    },
+    "surface-on-media": {
+      "kind": "color",
+      "value": "{theme-colors-surfaces-on-media}"
+    },
+    "intent-neutral-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg}"
+    },
+    "intent-neutral-bg-strong": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg-strong}"
+    },
+    "intent-neutral-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg-translucent}"
+    },
+    "intent-neutral-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg-hover}"
+    },
+    "intent-neutral-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg-selected}"
+    },
+    "intent-neutral-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg-selected-hover}"
+    },
+    "intent-neutral-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-text}"
+    },
+    "intent-neutral-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-text-muted}"
+    },
+    "intent-neutral-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-text-subtle}"
+    },
+    "intent-neutral-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-accent}"
+    },
+    "intent-neutral-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-neutral-bg-active}"
+    },
+    "intent-primary-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-bg}"
+    },
+    "intent-primary-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-bg-translucent}"
+    },
+    "intent-primary-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-bg-hover}"
+    },
+    "intent-primary-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-bg-selected}"
+    },
+    "intent-primary-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-bg-selected-hover}"
+    },
+    "intent-primary-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-text}"
+    },
+    "intent-primary-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-text-muted}"
+    },
+    "intent-primary-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-text-subtle}"
+    },
+    "intent-primary-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-accent}"
+    },
+    "intent-primary-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-primary-bg-active}"
+    },
+    "intent-danger-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-bg}"
+    },
+    "intent-danger-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-bg-translucent}"
+    },
+    "intent-danger-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-bg-hover}"
+    },
+    "intent-danger-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-bg-selected}"
+    },
+    "intent-danger-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-bg-selected-hover}"
+    },
+    "intent-danger-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-text}"
+    },
+    "intent-danger-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-text-muted}"
+    },
+    "intent-danger-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-text-subtle}"
+    },
+    "intent-danger-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-accent}"
+    },
+    "intent-danger-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-danger-bg-active}"
+    },
+    "intent-success-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-bg}"
+    },
+    "intent-success-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-bg-translucent}"
+    },
+    "intent-success-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-bg-hover}"
+    },
+    "intent-success-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-bg-selected}"
+    },
+    "intent-success-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-bg-selected-hover}"
+    },
+    "intent-success-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-text}"
+    },
+    "intent-success-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-text-muted}"
+    },
+    "intent-success-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-text-subtle}"
+    },
+    "intent-success-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-accent}"
+    },
+    "intent-success-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-success-bg-active}"
+    },
+    "intent-alerts-info-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-bg}"
+    },
+    "intent-alerts-info-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-bg-hover}"
+    },
+    "intent-alerts-info-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-bg-translucent}"
+    },
+    "intent-alerts-info-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-bg-selected}"
+    },
+    "intent-alerts-info-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-bg-selected-hover}"
+    },
+    "intent-alerts-info-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-text}"
+    },
+    "intent-alerts-info-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-text-muted}"
+    },
+    "intent-alerts-info-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-text-subtle}"
+    },
+    "intent-alerts-info-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-accent}"
+    },
+    "intent-alerts-info-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-info-bg-active}"
+    },
+    "intent-alerts-warning-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-bg}"
+    },
+    "intent-alerts-warning-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-bg-translucent}"
+    },
+    "intent-alerts-warning-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-bg-hover}"
+    },
+    "intent-alerts-warning-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-bg-selected}"
+    },
+    "intent-alerts-warning-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-bg-selected-hover}"
+    },
+    "intent-alerts-warning-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-text}"
+    },
+    "intent-alerts-warning-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-text-muted}"
+    },
+    "intent-alerts-warning-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-text-subtle}"
+    },
+    "intent-alerts-warning-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-accent}"
+    },
+    "intent-alerts-warning-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-warning-bg-active}"
+    },
+    "intent-alerts-error-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-bg}"
+    },
+    "intent-alerts-error-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-bg-hover}"
+    },
+    "intent-alerts-error-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-bg-translucent}"
+    },
+    "intent-alerts-error-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-bg-selected}"
+    },
+    "intent-alerts-error-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-bg-selected-hover}"
+    },
+    "intent-alerts-error-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-text}"
+    },
+    "intent-alerts-error-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-text-muted}"
+    },
+    "intent-alerts-error-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-text-subtle}"
+    },
+    "intent-alerts-error-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-accent}"
+    },
+    "intent-alerts-error-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-error-bg-active}"
+    },
+    "intent-alerts-success-bg": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-bg}"
+    },
+    "intent-alerts-success-bg-translucent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-bg-translucent}"
+    },
+    "intent-alerts-success-bg-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-bg-hover}"
+    },
+    "intent-alerts-success-bg-selected": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-bg-selected}"
+    },
+    "intent-alerts-success-bg-selected-hover": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-bg-selected-hover}"
+    },
+    "intent-alerts-success-text": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-text}"
+    },
+    "intent-alerts-success-text-muted": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-text-muted}"
+    },
+    "intent-alerts-success-text-subtle": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-text-subtle}"
+    },
+    "intent-alerts-success-accent": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-accent}"
+    },
+    "intent-alerts-success-bg-active": {
+      "kind": "color",
+      "value": "{theme-colors-intents-alerts-success-bg-active}"
+    },
+    "interaction-disabled-bg": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-disabled-bg}"
+    },
+    "interaction-disabled-fg": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-disabled-fg}"
+    },
+    "interaction-disabled-border": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-disabled-border}"
+    },
+    "interaction-focus-ring": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-focus-ring}"
+    },
+    "interaction-focus-ring-danger": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-focus-ring-danger}"
+    },
+    "interaction-focus-ring-success": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-focus-ring-success}"
+    },
+    "interaction-drag-border": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-drag-border}"
+    },
+    "interaction-drop-target": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-drop-target}"
+    },
+    "interaction-caret": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-caret}"
+    },
+    "interaction-text-selection-fg": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-text-selection-fg}"
+    },
+    "interaction-text-selection-bg": {
+      "kind": "color",
+      "value": "{theme-colors-interaction-text-selection-bg}"
+    },
+    "gap1": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap1}"
+    },
+    "gap2": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap2}"
+    },
+    "gap3": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap3}"
+    },
+    "gap4": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap4}"
+    },
+    "gap5": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap5}"
+    },
+    "gap6": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap6}"
+    },
+    "gap7": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap7}"
+    },
+    "gap8": {
+      "kind": "number",
+      "value": "{platform-density-spacing-gap8}"
+    },
+    "inset1": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset1}"
+    },
+    "inset2": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset2}"
+    },
+    "inset3": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset3}"
+    },
+    "inset4": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset4}"
+    },
+    "inset5": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset5}"
+    },
+    "inset6": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset6}"
+    },
+    "inset7": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset7}"
+    },
+    "inset8": {
+      "kind": "number",
+      "value": "{platform-density-insets-inset8}"
+    },
+    "small-lvl1-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl1-height}"
+    },
+    "small-lvl1-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl1-inset}"
+    },
+    "small-lvl1-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl1-inner-height}"
+    },
+    "small-lvl1-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl1-inner-inset}"
+    },
+    "small-lvl1-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl1-adornment-size}"
+    },
+    "small-lvl2-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl2-height}"
+    },
+    "small-lvl2-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl2-inset}"
+    },
+    "small-lvl2-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl2-inner-height}"
+    },
+    "small-lvl2-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl2-inner-inset}"
+    },
+    "small-lvl2-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl2-adornment-size}"
+    },
+    "small-lvl3-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl3-height}"
+    },
+    "small-lvl3-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl3-inset}"
+    },
+    "small-lvl3-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl3-inner-height}"
+    },
+    "small-lvl3-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl3-inner-inset}"
+    },
+    "small-lvl3-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl3-adornment-size}"
+    },
+    "small-lvl4-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl4-height}"
+    },
+    "small-lvl4-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl4-inset}"
+    },
+    "small-lvl4-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl4-inner-height}"
+    },
+    "small-lvl4-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl4-inner-inset}"
+    },
+    "small-lvl4-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl4-adornment-size}"
+    },
+    "small-lvl5-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl5-height}"
+    },
+    "small-lvl5-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl5-inset}"
+    },
+    "small-lvl5-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl5-inner-height}"
+    },
+    "small-lvl5-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl5-inner-inset}"
+    },
+    "small-lvl5-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl5-adornment-size}"
+    },
+    "small-lvl6-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl6-height}"
+    },
+    "small-lvl6-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl6-inset}"
+    },
+    "small-lvl6-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl6-inner-height}"
+    },
+    "small-lvl6-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl6-inner-inset}"
+    },
+    "small-lvl6-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl6-adornment-size}"
+    },
+    "small-lvl7-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl7-height}"
+    },
+    "small-lvl7-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl7-inset}"
+    },
+    "small-lvl7-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl7-inner-height}"
+    },
+    "small-lvl7-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl7-inner-inset}"
+    },
+    "small-lvl7-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-small-lvl7-adornment-size}"
+    },
+    "radius-small": {
+      "kind": "number",
+      "value": "{platform-density-size-small-borders-radius}"
+    },
+    "radius-small-inner": {
+      "kind": "number",
+      "value": "{platform-density-size-small-borders-radius-inner}"
+    },
+    "small-content": {
+      "kind": "number",
+      "value": "{platform-density-size-small-spacing-content}"
+    },
+    "small-items": {
+      "kind": "number",
+      "value": "{platform-density-size-small-spacing-items}"
+    },
+    "default-lvl1-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl1-height}"
+    },
+    "default-lvl1-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl1-inner-height}"
+    },
+    "default-lvl1-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl1-inner-inset}"
+    },
+    "default-lvl1-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl1-adornment-size}"
+    },
+    "default-lvl1-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl1-inset}"
+    },
+    "default-lvl2-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl2-height}"
+    },
+    "default-lvl2-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl2-inset}"
+    },
+    "default-lvl2-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl2-inner-height}"
+    },
+    "default-lvl2-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl2-inner-inset}"
+    },
+    "default-lvl2-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl2-adornment-size}"
+    },
+    "default-lvl3-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl3-height}"
+    },
+    "default-lvl3-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl3-inset}"
+    },
+    "default-lvl3-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl3-inner-height}"
+    },
+    "default-lvl3-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl3-inner-inset}"
+    },
+    "default-lvl3-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl3-adornment-size}"
+    },
+    "default-lvl4-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl4-height}"
+    },
+    "default-lvl4-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl4-inset}"
+    },
+    "default-lvl4-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl4-inner-height}"
+    },
+    "default-lvl4-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl4-inner-inset}"
+    },
+    "default-lvl4-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl4-adornment-size}"
+    },
+    "default-lvl5-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl5-height}"
+    },
+    "default-lvl5-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl5-inset}"
+    },
+    "default-lvl5-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl5-inner-height}"
+    },
+    "default-lvl5-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl5-inner-inset}"
+    },
+    "default-lvl5-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl5-adornment-size}"
+    },
+    "default-lvl6-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl6-height}"
+    },
+    "default-lvl6-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl6-inset}"
+    },
+    "default-lvl6-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl6-inner-height}"
+    },
+    "default-lvl6-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl6-inner-inset}"
+    },
+    "default-lvl6-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl6-adornment-size}"
+    },
+    "default-lvl7-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl7-height}"
+    },
+    "default-lvl7-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl7-inset}"
+    },
+    "default-lvl7-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl7-inner-height}"
+    },
+    "default-lvl7-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl7-inner-inset}"
+    },
+    "default-lvl7-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-default-lvl7-adornment-size}"
+    },
+    "radius-default": {
+      "kind": "number",
+      "value": "{platform-density-size-default-borders-radius}"
+    },
+    "radius-default-inner": {
+      "kind": "number",
+      "value": "{platform-density-size-default-borders-radius-inner}"
+    },
+    "default-content": {
+      "kind": "number",
+      "value": "{platform-density-size-default-spacing-content}"
+    },
+    "default-items": {
+      "kind": "number",
+      "value": "{platform-density-size-default-spacing-items}"
+    },
+    "large-lvl1-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl1-height}"
+    },
+    "large-lvl1-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl1-inner-height}"
+    },
+    "large-lvl1-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl1-inner-inset}"
+    },
+    "large-lvl1-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl1-adornment-size}"
+    },
+    "large-lvl1-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl1-inset}"
+    },
+    "large-lvl2-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl2-height}"
+    },
+    "large-lvl2-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl2-inner-height}"
+    },
+    "large-lvl2-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl2-inset}"
+    },
+    "large-lvl2-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl2-inner-inset}"
+    },
+    "large-lvl2-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl2-adornment-size}"
+    },
+    "large-lvl3-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl3-height}"
+    },
+    "large-lvl3-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl3-inner-height}"
+    },
+    "large-lvl3-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl3-inner-inset}"
+    },
+    "large-lvl3-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl3-inset}"
+    },
+    "large-lvl3-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl3-adornment-size}"
+    },
+    "large-lvl4-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl4-height}"
+    },
+    "large-lvl4-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl4-inset}"
+    },
+    "large-lvl4-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl4-adornment-size}"
+    },
+    "large-lvl4-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl4-inner-height}"
+    },
+    "large-lvl4-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl4-inner-inset}"
+    },
+    "large-lvl5-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl5-height}"
+    },
+    "large-lvl5-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl5-inner-height}"
+    },
+    "large-lvl5-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl5-inner-inset}"
+    },
+    "large-lvl5-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl5-inset}"
+    },
+    "large-lvl5-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl5-adornment-size}"
+    },
+    "large-lvl6-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl6-height}"
+    },
+    "large-lvl6-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl6-inset}"
+    },
+    "large-lvl6-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl6-adornment-size}"
+    },
+    "large-lvl6-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl6-inner-height}"
+    },
+    "large-lvl6-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl6-inner-inset}"
+    },
+    "large-lvl7-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl7-height}"
+    },
+    "large-lvl7-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl7-inset}"
+    },
+    "large-lvl7-adornment-size": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl7-adornment-size}"
+    },
+    "large-lvl7-inner-height": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl7-inner-height}"
+    },
+    "large-lvl7-inner-inset": {
+      "kind": "number",
+      "value": "{platform-density-size-large-lvl7-inner-inset}"
+    },
+    "radius-large": {
+      "kind": "number",
+      "value": "{platform-density-size-large-borders-radius}"
+    },
+    "radius-large-inner": {
+      "kind": "number",
+      "value": "{platform-density-size-large-borders-radius-inner}"
+    },
+    "large-content": {
+      "kind": "number",
+      "value": "{platform-density-size-large-spacing-content}"
+    },
+    "large-items": {
+      "kind": "number",
+      "value": "{platform-density-size-large-spacing-items}"
+    },
+    "border-width-separator": {
+      "kind": "number",
+      "value": "{platform-density-borders-separator-width}"
+    },
+    "border-width-outline": {
+      "kind": "number",
+      "value": "{platform-density-borders-outline-width}"
+    },
+    "border-width-underline": {
+      "kind": "number",
+      "value": "{platform-density-borders-underline-width}"
+    },
+    "border-width-focus-ring": {
+      "kind": "number",
+      "value": "{platform-density-borders-focus-ring-width}"
+    },
+    "radius-1": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius1}"
+    },
+    "radius-2": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius2}"
+    },
+    "radius-3": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius3}"
+    },
+    "radius-4": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius4}"
+    },
+    "radius-5": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius5}"
+    },
+    "radius-6": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius6}"
+    },
+    "radius-7": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius7}"
+    },
+    "radius-8": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius8}"
+    },
+    "radius-full": {
+      "kind": "number",
+      "value": "{platform-density-borders-radius-full}"
+    },
+    "font-primary": {
+      "kind": "font",
+      "value": "{platform-density-typography-font-family-primary}"
+    },
+    "font-mono": {
+      "kind": "font",
+      "value": "{platform-density-typography-font-family-mono}"
+    },
+    "min-target": {
+      "kind": "number",
+      "value": "{platform-density-interaction-min-target}"
+    },
+    "h1": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-h1}"
+    },
+    "h2": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-h2}"
+    },
+    "h3": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-h3}"
+    },
+    "h4": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-h4}"
+    },
+    "h5": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-h5}"
+    },
+    "body1": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-body1}"
+    },
+    "body2": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-body2}"
+    },
+    "display1": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-display1}"
+    },
+    "display2": {
+      "kind": "typography",
+      "value": "{theme-styles-text-typography-display2}"
+    },
+    "small-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-regular}"
+    },
+    "small-title1-bold": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-title1-bold}"
+    },
+    "small-title1-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-title1-regular}"
+    },
+    "small-title2-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-title2-regular}"
+    },
+    "small-title3-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-title3-regular}"
+    },
+    "small-subtitle1-bold": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-subtitle1-bold}"
+    },
+    "small-subtitle1-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-subtitle1-regular}"
+    },
+    "small-code": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-small-code}"
+    },
+    "default-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-regular}"
+    },
+    "default-title1-bold": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-title1-bold}"
+    },
+    "default-title1-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-title1-regular}"
+    },
+    "default-title2-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-title2-regular}"
+    },
+    "default-title3-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-title3-regular}"
+    },
+    "default-subtitle1-bold": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-subtitle1-bold}"
+    },
+    "default-subtitle1-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-subtitle1-regular}"
+    },
+    "default-code": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-default-code}"
+    },
+    "large-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-regular}"
+    },
+    "large-title1-bold": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-title1-bold}"
+    },
+    "large-title1-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-title1-regular}"
+    },
+    "large-title2-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-title2-regular}"
+    },
+    "large-title3-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-title3-regular}"
+    },
+    "large-subtitle1-bold": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-subtitle1-bold}"
+    },
+    "large-subtitle1-regular": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-subtitle1-regular}"
+    },
+    "large-code": {
+      "kind": "typography",
+      "value": "{theme-styles-text-size-large-code}"
+    },
+    "blur-bg-none": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-none}"
+    },
+    "blur-bg-default": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-default}"
+    },
+    "blur-bg-sm": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-sm}"
+    },
+    "blur-bg-md": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-md}"
+    },
+    "blur-bg-lg": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-lg}"
+    },
+    "blur-bg-xl": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-xl}"
+    },
+    "blur-bg-xxl": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-xxl}"
+    },
+    "blur-bg-xxxl": {
+      "kind": "blur",
+      "value": "{theme-styles-bg-blur-xxxl}"
+    },
+    "blur-none": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-none}"
+    },
+    "blur-sm": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-sm}"
+    },
+    "blur-default": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-default}"
+    },
+    "blur-md": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-md}"
+    },
+    "blur-lg": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-lg}"
+    },
+    "blur-xl": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-xl}"
+    },
+    "blur-xxl": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-xxl}"
+    },
+    "blur-xxxl": {
+      "kind": "blur",
+      "value": "{theme-styles-blur-xxxl}"
+    },
+    "shadow-none": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-none}"
+    },
+    "shadow-sm": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-sm}"
+    },
+    "shadow-default": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-default}"
+    },
+    "shadow-md": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-md}"
+    },
+    "shadow-lg": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-lg}"
+    },
+    "shadow-xl": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-xl}"
+    },
+    "shadow-xxl": {
+      "kind": "shadow",
+      "value": "{theme-styles-shadow-xxl}"
+    },
+    "shadow-focus-ring-primary": {
+      "kind": "shadow",
+      "value": "{theme-styles-focus-ring-primary}"
+    },
+    "shadow-focus-ring-danger": {
+      "kind": "shadow",
+      "value": "{theme-styles-focus-ring-danger}"
+    },
+    "shadow-focus-ring-success": {
+      "kind": "shadow",
+      "value": "{theme-styles-focus-ring-success}"
+    },
+    "font-sans": {
+      "kind": "font",
+      "value": "{platform-density-typography-font-family-primary}"
     }
   },
   "modifiers": {
@@ -10709,361 +12001,10 @@
       }
     }
   },
-  "resolutionOrder": ["colorMode", "accent", "density", "os"],
-  "roles": {
-    "surface-app": "theme-colors-surfaces-app",
-    "surface-panel1": "theme-colors-surfaces-panel1",
-    "surface-panel1-hover": "theme-colors-surfaces-panel1-hover",
-    "surface-panel1-selected": "theme-colors-surfaces-panel1-selected",
-    "surface-panel2": "theme-colors-surfaces-panel2",
-    "surface-panel2-hover": "theme-colors-surfaces-panel2-hover",
-    "surface-panel2-selected": "theme-colors-surfaces-panel2-selected",
-    "surface-overlay": "theme-colors-surfaces-overlay",
-    "surface-text": "theme-colors-surfaces-text",
-    "surface-text-muted": "theme-colors-surfaces-text-muted",
-    "surface-text-subtle": "theme-colors-surfaces-text-subtle",
-    "surface-alternate-row-bg": "theme-colors-surfaces-alternate-row-bg",
-    "surface-link": "theme-colors-surfaces-link",
-    "surface-link-hover": "theme-colors-surfaces-link-hover",
-    "surface-border": "theme-colors-surfaces-border",
-    "surface-border-muted": "theme-colors-surfaces-border-muted",
-    "surface-text-danger": "theme-colors-surfaces-text-danger",
-    "surface-text-success": "theme-colors-surfaces-text-success",
-    "surface-scrim": "theme-colors-surfaces-scrim",
-    "surface-text-info": "theme-colors-surfaces-text-info",
-    "surface-text-warning": "theme-colors-surfaces-text-warning",
-    "surface-on-media": "theme-colors-surfaces-on-media",
-    "intent-neutral-bg": "theme-colors-intents-neutral-bg",
-    "intent-neutral-bg-strong": "theme-colors-intents-neutral-bg-strong",
-    "intent-neutral-bg-translucent": "theme-colors-intents-neutral-bg-translucent",
-    "intent-neutral-bg-hover": "theme-colors-intents-neutral-bg-hover",
-    "intent-neutral-bg-selected": "theme-colors-intents-neutral-bg-selected",
-    "intent-neutral-bg-selected-hover": "theme-colors-intents-neutral-bg-selected-hover",
-    "intent-neutral-text": "theme-colors-intents-neutral-text",
-    "intent-neutral-text-muted": "theme-colors-intents-neutral-text-muted",
-    "intent-neutral-text-subtle": "theme-colors-intents-neutral-text-subtle",
-    "intent-neutral-accent": "theme-colors-intents-neutral-accent",
-    "intent-neutral-bg-active": "theme-colors-intents-neutral-bg-active",
-    "intent-primary-bg": "theme-colors-intents-primary-bg",
-    "intent-primary-bg-translucent": "theme-colors-intents-primary-bg-translucent",
-    "intent-primary-bg-hover": "theme-colors-intents-primary-bg-hover",
-    "intent-primary-bg-selected": "theme-colors-intents-primary-bg-selected",
-    "intent-primary-bg-selected-hover": "theme-colors-intents-primary-bg-selected-hover",
-    "intent-primary-text": "theme-colors-intents-primary-text",
-    "intent-primary-text-muted": "theme-colors-intents-primary-text-muted",
-    "intent-primary-text-subtle": "theme-colors-intents-primary-text-subtle",
-    "intent-primary-accent": "theme-colors-intents-primary-accent",
-    "intent-primary-bg-active": "theme-colors-intents-primary-bg-active",
-    "intent-danger-bg": "theme-colors-intents-danger-bg",
-    "intent-danger-bg-translucent": "theme-colors-intents-danger-bg-translucent",
-    "intent-danger-bg-hover": "theme-colors-intents-danger-bg-hover",
-    "intent-danger-bg-selected": "theme-colors-intents-danger-bg-selected",
-    "intent-danger-bg-selected-hover": "theme-colors-intents-danger-bg-selected-hover",
-    "intent-danger-text": "theme-colors-intents-danger-text",
-    "intent-danger-text-muted": "theme-colors-intents-danger-text-muted",
-    "intent-danger-text-subtle": "theme-colors-intents-danger-text-subtle",
-    "intent-danger-accent": "theme-colors-intents-danger-accent",
-    "intent-danger-bg-active": "theme-colors-intents-danger-bg-active",
-    "intent-success-bg": "theme-colors-intents-success-bg",
-    "intent-success-bg-translucent": "theme-colors-intents-success-bg-translucent",
-    "intent-success-bg-hover": "theme-colors-intents-success-bg-hover",
-    "intent-success-bg-selected": "theme-colors-intents-success-bg-selected",
-    "intent-success-bg-selected-hover": "theme-colors-intents-success-bg-selected-hover",
-    "intent-success-text": "theme-colors-intents-success-text",
-    "intent-success-text-muted": "theme-colors-intents-success-text-muted",
-    "intent-success-text-subtle": "theme-colors-intents-success-text-subtle",
-    "intent-success-accent": "theme-colors-intents-success-accent",
-    "intent-success-bg-active": "theme-colors-intents-success-bg-active",
-    "intent-alerts-info-bg": "theme-colors-intents-alerts-info-bg",
-    "intent-alerts-info-bg-hover": "theme-colors-intents-alerts-info-bg-hover",
-    "intent-alerts-info-bg-translucent": "theme-colors-intents-alerts-info-bg-translucent",
-    "intent-alerts-info-bg-selected": "theme-colors-intents-alerts-info-bg-selected",
-    "intent-alerts-info-bg-selected-hover": "theme-colors-intents-alerts-info-bg-selected-hover",
-    "intent-alerts-info-text": "theme-colors-intents-alerts-info-text",
-    "intent-alerts-info-text-muted": "theme-colors-intents-alerts-info-text-muted",
-    "intent-alerts-info-text-subtle": "theme-colors-intents-alerts-info-text-subtle",
-    "intent-alerts-info-accent": "theme-colors-intents-alerts-info-accent",
-    "intent-alerts-info-bg-active": "theme-colors-intents-alerts-info-bg-active",
-    "intent-alerts-warning-bg": "theme-colors-intents-alerts-warning-bg",
-    "intent-alerts-warning-bg-translucent": "theme-colors-intents-alerts-warning-bg-translucent",
-    "intent-alerts-warning-bg-hover": "theme-colors-intents-alerts-warning-bg-hover",
-    "intent-alerts-warning-bg-selected": "theme-colors-intents-alerts-warning-bg-selected",
-    "intent-alerts-warning-bg-selected-hover": "theme-colors-intents-alerts-warning-bg-selected-hover",
-    "intent-alerts-warning-text": "theme-colors-intents-alerts-warning-text",
-    "intent-alerts-warning-text-muted": "theme-colors-intents-alerts-warning-text-muted",
-    "intent-alerts-warning-text-subtle": "theme-colors-intents-alerts-warning-text-subtle",
-    "intent-alerts-warning-accent": "theme-colors-intents-alerts-warning-accent",
-    "intent-alerts-warning-bg-active": "theme-colors-intents-alerts-warning-bg-active",
-    "intent-alerts-error-bg": "theme-colors-intents-alerts-error-bg",
-    "intent-alerts-error-bg-hover": "theme-colors-intents-alerts-error-bg-hover",
-    "intent-alerts-error-bg-translucent": "theme-colors-intents-alerts-error-bg-translucent",
-    "intent-alerts-error-bg-selected": "theme-colors-intents-alerts-error-bg-selected",
-    "intent-alerts-error-bg-selected-hover": "theme-colors-intents-alerts-error-bg-selected-hover",
-    "intent-alerts-error-text": "theme-colors-intents-alerts-error-text",
-    "intent-alerts-error-text-muted": "theme-colors-intents-alerts-error-text-muted",
-    "intent-alerts-error-text-subtle": "theme-colors-intents-alerts-error-text-subtle",
-    "intent-alerts-error-accent": "theme-colors-intents-alerts-error-accent",
-    "intent-alerts-error-bg-active": "theme-colors-intents-alerts-error-bg-active",
-    "intent-alerts-success-bg": "theme-colors-intents-alerts-success-bg",
-    "intent-alerts-success-bg-translucent": "theme-colors-intents-alerts-success-bg-translucent",
-    "intent-alerts-success-bg-hover": "theme-colors-intents-alerts-success-bg-hover",
-    "intent-alerts-success-bg-selected": "theme-colors-intents-alerts-success-bg-selected",
-    "intent-alerts-success-bg-selected-hover": "theme-colors-intents-alerts-success-bg-selected-hover",
-    "intent-alerts-success-text": "theme-colors-intents-alerts-success-text",
-    "intent-alerts-success-text-muted": "theme-colors-intents-alerts-success-text-muted",
-    "intent-alerts-success-text-subtle": "theme-colors-intents-alerts-success-text-subtle",
-    "intent-alerts-success-accent": "theme-colors-intents-alerts-success-accent",
-    "intent-alerts-success-bg-active": "theme-colors-intents-alerts-success-bg-active",
-    "interaction-disabled-bg": "theme-colors-interaction-disabled-bg",
-    "interaction-disabled-fg": "theme-colors-interaction-disabled-fg",
-    "interaction-disabled-border": "theme-colors-interaction-disabled-border",
-    "interaction-focus-ring": "theme-colors-interaction-focus-ring",
-    "interaction-focus-ring-danger": "theme-colors-interaction-focus-ring-danger",
-    "interaction-focus-ring-success": "theme-colors-interaction-focus-ring-success",
-    "interaction-drag-border": "theme-colors-interaction-drag-border",
-    "interaction-drop-target": "theme-colors-interaction-drop-target",
-    "interaction-caret": "theme-colors-interaction-caret",
-    "interaction-text-selection-fg": "theme-colors-interaction-text-selection-fg",
-    "interaction-text-selection-bg": "theme-colors-interaction-text-selection-bg",
-    "spacing-gap1": "platform-density-spacing-gap1",
-    "spacing-gap2": "platform-density-spacing-gap2",
-    "spacing-gap3": "platform-density-spacing-gap3",
-    "spacing-gap4": "platform-density-spacing-gap4",
-    "spacing-gap5": "platform-density-spacing-gap5",
-    "spacing-gap6": "platform-density-spacing-gap6",
-    "spacing-gap7": "platform-density-spacing-gap7",
-    "spacing-gap8": "platform-density-spacing-gap8",
-    "spacing-inset1": "platform-density-insets-inset1",
-    "spacing-inset2": "platform-density-insets-inset2",
-    "spacing-inset3": "platform-density-insets-inset3",
-    "spacing-inset4": "platform-density-insets-inset4",
-    "spacing-inset5": "platform-density-insets-inset5",
-    "spacing-inset6": "platform-density-insets-inset6",
-    "spacing-inset7": "platform-density-insets-inset7",
-    "spacing-inset8": "platform-density-insets-inset8",
-    "spacing-small-lvl1-height": "platform-density-size-small-lvl1-height",
-    "spacing-small-lvl1-inset": "platform-density-size-small-lvl1-inset",
-    "spacing-small-lvl1-inner-height": "platform-density-size-small-lvl1-inner-height",
-    "spacing-small-lvl1-inner-inset": "platform-density-size-small-lvl1-inner-inset",
-    "spacing-small-lvl1-adornment-size": "platform-density-size-small-lvl1-adornment-size",
-    "spacing-small-lvl2-height": "platform-density-size-small-lvl2-height",
-    "spacing-small-lvl2-inset": "platform-density-size-small-lvl2-inset",
-    "spacing-small-lvl2-inner-height": "platform-density-size-small-lvl2-inner-height",
-    "spacing-small-lvl2-inner-inset": "platform-density-size-small-lvl2-inner-inset",
-    "spacing-small-lvl2-adornment-size": "platform-density-size-small-lvl2-adornment-size",
-    "spacing-small-lvl3-height": "platform-density-size-small-lvl3-height",
-    "spacing-small-lvl3-inset": "platform-density-size-small-lvl3-inset",
-    "spacing-small-lvl3-inner-height": "platform-density-size-small-lvl3-inner-height",
-    "spacing-small-lvl3-inner-inset": "platform-density-size-small-lvl3-inner-inset",
-    "spacing-small-lvl3-adornment-size": "platform-density-size-small-lvl3-adornment-size",
-    "spacing-small-lvl4-height": "platform-density-size-small-lvl4-height",
-    "spacing-small-lvl4-inset": "platform-density-size-small-lvl4-inset",
-    "spacing-small-lvl4-inner-height": "platform-density-size-small-lvl4-inner-height",
-    "spacing-small-lvl4-inner-inset": "platform-density-size-small-lvl4-inner-inset",
-    "spacing-small-lvl4-adornment-size": "platform-density-size-small-lvl4-adornment-size",
-    "spacing-small-lvl5-height": "platform-density-size-small-lvl5-height",
-    "spacing-small-lvl5-inset": "platform-density-size-small-lvl5-inset",
-    "spacing-small-lvl5-inner-height": "platform-density-size-small-lvl5-inner-height",
-    "spacing-small-lvl5-inner-inset": "platform-density-size-small-lvl5-inner-inset",
-    "spacing-small-lvl5-adornment-size": "platform-density-size-small-lvl5-adornment-size",
-    "spacing-small-lvl6-height": "platform-density-size-small-lvl6-height",
-    "spacing-small-lvl6-inset": "platform-density-size-small-lvl6-inset",
-    "spacing-small-lvl6-inner-height": "platform-density-size-small-lvl6-inner-height",
-    "spacing-small-lvl6-inner-inset": "platform-density-size-small-lvl6-inner-inset",
-    "spacing-small-lvl6-adornment-size": "platform-density-size-small-lvl6-adornment-size",
-    "spacing-small-lvl7-height": "platform-density-size-small-lvl7-height",
-    "spacing-small-lvl7-inset": "platform-density-size-small-lvl7-inset",
-    "spacing-small-lvl7-inner-height": "platform-density-size-small-lvl7-inner-height",
-    "spacing-small-lvl7-inner-inset": "platform-density-size-small-lvl7-inner-inset",
-    "spacing-small-lvl7-adornment-size": "platform-density-size-small-lvl7-adornment-size",
-    "radius-small": "platform-density-size-small-borders-radius",
-    "radius-small-inner": "platform-density-size-small-borders-radius-inner",
-    "spacing-small-content": "platform-density-size-small-spacing-content",
-    "spacing-small-items": "platform-density-size-small-spacing-items",
-    "spacing-default-lvl1-height": "platform-density-size-default-lvl1-height",
-    "spacing-default-lvl1-inner-height": "platform-density-size-default-lvl1-inner-height",
-    "spacing-default-lvl1-inner-inset": "platform-density-size-default-lvl1-inner-inset",
-    "spacing-default-lvl1-adornment-size": "platform-density-size-default-lvl1-adornment-size",
-    "spacing-default-lvl1-inset": "platform-density-size-default-lvl1-inset",
-    "spacing-default-lvl2-height": "platform-density-size-default-lvl2-height",
-    "spacing-default-lvl2-inset": "platform-density-size-default-lvl2-inset",
-    "spacing-default-lvl2-inner-height": "platform-density-size-default-lvl2-inner-height",
-    "spacing-default-lvl2-inner-inset": "platform-density-size-default-lvl2-inner-inset",
-    "spacing-default-lvl2-adornment-size": "platform-density-size-default-lvl2-adornment-size",
-    "spacing-default-lvl3-height": "platform-density-size-default-lvl3-height",
-    "spacing-default-lvl3-inset": "platform-density-size-default-lvl3-inset",
-    "spacing-default-lvl3-inner-height": "platform-density-size-default-lvl3-inner-height",
-    "spacing-default-lvl3-inner-inset": "platform-density-size-default-lvl3-inner-inset",
-    "spacing-default-lvl3-adornment-size": "platform-density-size-default-lvl3-adornment-size",
-    "spacing-default-lvl4-height": "platform-density-size-default-lvl4-height",
-    "spacing-default-lvl4-inset": "platform-density-size-default-lvl4-inset",
-    "spacing-default-lvl4-inner-height": "platform-density-size-default-lvl4-inner-height",
-    "spacing-default-lvl4-inner-inset": "platform-density-size-default-lvl4-inner-inset",
-    "spacing-default-lvl4-adornment-size": "platform-density-size-default-lvl4-adornment-size",
-    "spacing-default-lvl5-height": "platform-density-size-default-lvl5-height",
-    "spacing-default-lvl5-inset": "platform-density-size-default-lvl5-inset",
-    "spacing-default-lvl5-inner-height": "platform-density-size-default-lvl5-inner-height",
-    "spacing-default-lvl5-inner-inset": "platform-density-size-default-lvl5-inner-inset",
-    "spacing-default-lvl5-adornment-size": "platform-density-size-default-lvl5-adornment-size",
-    "spacing-default-lvl6-height": "platform-density-size-default-lvl6-height",
-    "spacing-default-lvl6-inset": "platform-density-size-default-lvl6-inset",
-    "spacing-default-lvl6-inner-height": "platform-density-size-default-lvl6-inner-height",
-    "spacing-default-lvl6-inner-inset": "platform-density-size-default-lvl6-inner-inset",
-    "spacing-default-lvl6-adornment-size": "platform-density-size-default-lvl6-adornment-size",
-    "spacing-default-lvl7-height": "platform-density-size-default-lvl7-height",
-    "spacing-default-lvl7-inset": "platform-density-size-default-lvl7-inset",
-    "spacing-default-lvl7-inner-height": "platform-density-size-default-lvl7-inner-height",
-    "spacing-default-lvl7-inner-inset": "platform-density-size-default-lvl7-inner-inset",
-    "spacing-default-lvl7-adornment-size": "platform-density-size-default-lvl7-adornment-size",
-    "radius-default": "platform-density-size-default-borders-radius",
-    "radius-default-inner": "platform-density-size-default-borders-radius-inner",
-    "spacing-default-content": "platform-density-size-default-spacing-content",
-    "spacing-default-items": "platform-density-size-default-spacing-items",
-    "spacing-large-lvl1-height": "platform-density-size-large-lvl1-height",
-    "spacing-large-lvl1-inner-height": "platform-density-size-large-lvl1-inner-height",
-    "spacing-large-lvl1-inner-inset": "platform-density-size-large-lvl1-inner-inset",
-    "spacing-large-lvl1-adornment-size": "platform-density-size-large-lvl1-adornment-size",
-    "spacing-large-lvl1-inset": "platform-density-size-large-lvl1-inset",
-    "spacing-large-lvl2-height": "platform-density-size-large-lvl2-height",
-    "spacing-large-lvl2-inner-height": "platform-density-size-large-lvl2-inner-height",
-    "spacing-large-lvl2-inset": "platform-density-size-large-lvl2-inset",
-    "spacing-large-lvl2-inner-inset": "platform-density-size-large-lvl2-inner-inset",
-    "spacing-large-lvl2-adornment-size": "platform-density-size-large-lvl2-adornment-size",
-    "spacing-large-lvl3-height": "platform-density-size-large-lvl3-height",
-    "spacing-large-lvl3-inner-height": "platform-density-size-large-lvl3-inner-height",
-    "spacing-large-lvl3-inner-inset": "platform-density-size-large-lvl3-inner-inset",
-    "spacing-large-lvl3-inset": "platform-density-size-large-lvl3-inset",
-    "spacing-large-lvl3-adornment-size": "platform-density-size-large-lvl3-adornment-size",
-    "spacing-large-lvl4-height": "platform-density-size-large-lvl4-height",
-    "spacing-large-lvl4-inset": "platform-density-size-large-lvl4-inset",
-    "spacing-large-lvl4-adornment-size": "platform-density-size-large-lvl4-adornment-size",
-    "spacing-large-lvl4-inner-height": "platform-density-size-large-lvl4-inner-height",
-    "spacing-large-lvl4-inner-inset": "platform-density-size-large-lvl4-inner-inset",
-    "spacing-large-lvl5-height": "platform-density-size-large-lvl5-height",
-    "spacing-large-lvl5-inner-height": "platform-density-size-large-lvl5-inner-height",
-    "spacing-large-lvl5-inner-inset": "platform-density-size-large-lvl5-inner-inset",
-    "spacing-large-lvl5-inset": "platform-density-size-large-lvl5-inset",
-    "spacing-large-lvl5-adornment-size": "platform-density-size-large-lvl5-adornment-size",
-    "spacing-large-lvl6-height": "platform-density-size-large-lvl6-height",
-    "spacing-large-lvl6-inset": "platform-density-size-large-lvl6-inset",
-    "spacing-large-lvl6-adornment-size": "platform-density-size-large-lvl6-adornment-size",
-    "spacing-large-lvl6-inner-height": "platform-density-size-large-lvl6-inner-height",
-    "spacing-large-lvl6-inner-inset": "platform-density-size-large-lvl6-inner-inset",
-    "spacing-large-lvl7-height": "platform-density-size-large-lvl7-height",
-    "spacing-large-lvl7-inset": "platform-density-size-large-lvl7-inset",
-    "spacing-large-lvl7-adornment-size": "platform-density-size-large-lvl7-adornment-size",
-    "spacing-large-lvl7-inner-height": "platform-density-size-large-lvl7-inner-height",
-    "spacing-large-lvl7-inner-inset": "platform-density-size-large-lvl7-inner-inset",
-    "radius-large": "platform-density-size-large-borders-radius",
-    "radius-large-inner": "platform-density-size-large-borders-radius-inner",
-    "spacing-large-content": "platform-density-size-large-spacing-content",
-    "spacing-large-items": "platform-density-size-large-spacing-items",
-    "border-width-separator": "platform-density-borders-separator-width",
-    "border-width-outline": "platform-density-borders-outline-width",
-    "border-width-underline": "platform-density-borders-underline-width",
-    "border-width-focus-ring": "platform-density-borders-focus-ring-width",
-    "radius-1": "platform-density-borders-radius1",
-    "radius-2": "platform-density-borders-radius2",
-    "radius-3": "platform-density-borders-radius3",
-    "radius-4": "platform-density-borders-radius4",
-    "radius-5": "platform-density-borders-radius5",
-    "radius-6": "platform-density-borders-radius6",
-    "radius-7": "platform-density-borders-radius7",
-    "radius-8": "platform-density-borders-radius8",
-    "radius-full": "platform-density-borders-radius-full",
-    "font-primary": "platform-density-typography-font-family-primary",
-    "font-mono": "platform-density-typography-font-family-mono",
-    "spacing-min-target": "platform-density-interaction-min-target",
-    "text-h1": "theme-styles-text-typography-h1",
-    "text-h2": "theme-styles-text-typography-h2",
-    "text-h3": "theme-styles-text-typography-h3",
-    "text-h4": "theme-styles-text-typography-h4",
-    "text-h5": "theme-styles-text-typography-h5",
-    "text-body1": "theme-styles-text-typography-body1",
-    "text-body2": "theme-styles-text-typography-body2",
-    "text-display1": "theme-styles-text-typography-display1",
-    "text-display2": "theme-styles-text-typography-display2",
-    "text-small-regular": "theme-styles-text-size-small-regular",
-    "text-small-title1-bold": "theme-styles-text-size-small-title1-bold",
-    "text-small-title1-regular": "theme-styles-text-size-small-title1-regular",
-    "text-small-title2-regular": "theme-styles-text-size-small-title2-regular",
-    "text-small-title3-regular": "theme-styles-text-size-small-title3-regular",
-    "text-small-subtitle1-bold": "theme-styles-text-size-small-subtitle1-bold",
-    "text-small-subtitle1-regular": "theme-styles-text-size-small-subtitle1-regular",
-    "text-small-code": "theme-styles-text-size-small-code",
-    "text-default-regular": "theme-styles-text-size-default-regular",
-    "text-default-title1-bold": "theme-styles-text-size-default-title1-bold",
-    "text-default-title1-regular": "theme-styles-text-size-default-title1-regular",
-    "text-default-title2-regular": "theme-styles-text-size-default-title2-regular",
-    "text-default-title3-regular": "theme-styles-text-size-default-title3-regular",
-    "text-default-subtitle1-bold": "theme-styles-text-size-default-subtitle1-bold",
-    "text-default-subtitle1-regular": "theme-styles-text-size-default-subtitle1-regular",
-    "text-default-code": "theme-styles-text-size-default-code",
-    "text-large-regular": "theme-styles-text-size-large-regular",
-    "text-large-title1-bold": "theme-styles-text-size-large-title1-bold",
-    "text-large-title1-regular": "theme-styles-text-size-large-title1-regular",
-    "text-large-title2-regular": "theme-styles-text-size-large-title2-regular",
-    "text-large-title3-regular": "theme-styles-text-size-large-title3-regular",
-    "text-large-subtitle1-bold": "theme-styles-text-size-large-subtitle1-bold",
-    "text-large-subtitle1-regular": "theme-styles-text-size-large-subtitle1-regular",
-    "text-large-code": "theme-styles-text-size-large-code",
-    "blur-bg-none": "theme-styles-bg-blur-none",
-    "blur-bg-default": "theme-styles-bg-blur-default",
-    "blur-bg-sm": "theme-styles-bg-blur-sm",
-    "blur-bg-md": "theme-styles-bg-blur-md",
-    "blur-bg-lg": "theme-styles-bg-blur-lg",
-    "blur-bg-xl": "theme-styles-bg-blur-xl",
-    "blur-bg-xxl": "theme-styles-bg-blur-xxl",
-    "blur-bg-xxxl": "theme-styles-bg-blur-xxxl",
-    "blur-none": "theme-styles-blur-none",
-    "blur-sm": "theme-styles-blur-sm",
-    "blur-default": "theme-styles-blur-default",
-    "blur-md": "theme-styles-blur-md",
-    "blur-lg": "theme-styles-blur-lg",
-    "blur-xl": "theme-styles-blur-xl",
-    "blur-xxl": "theme-styles-blur-xxl",
-    "blur-xxxl": "theme-styles-blur-xxxl",
-    "shadow-none": "theme-styles-shadow-none",
-    "shadow-sm": "theme-styles-shadow-sm",
-    "shadow-default": "theme-styles-shadow-default",
-    "shadow-md": "theme-styles-shadow-md",
-    "shadow-lg": "theme-styles-shadow-lg",
-    "shadow-xl": "theme-styles-shadow-xl",
-    "shadow-xxl": "theme-styles-shadow-xxl",
-    "shadow-focus-ring-primary": "theme-styles-focus-ring-primary",
-    "shadow-focus-ring-danger": "theme-styles-focus-ring-danger",
-    "shadow-focus-ring-success": "theme-styles-focus-ring-success",
-    "background": "theme-colors-surfaces-app",
-    "foreground": "theme-colors-surfaces-text",
-    "card-foreground": "theme-colors-surfaces-text",
-    "popover-foreground": "theme-colors-surfaces-text",
-    "accent-foreground": "theme-colors-surfaces-text",
-    "sidebar-foreground": "theme-colors-surfaces-text",
-    "sidebar-accent-foreground": "theme-colors-surfaces-text",
-    "card": "theme-colors-surfaces-panel1",
-    "sidebar": "theme-colors-surfaces-panel1",
-    "popover": "theme-colors-surfaces-overlay",
-    "muted-foreground": "theme-colors-surfaces-text-muted",
-    "border": "theme-colors-surfaces-border",
-    "input": "theme-colors-surfaces-border",
-    "sidebar-border": "theme-colors-surfaces-border",
-    "success": "theme-colors-surfaces-text-success",
-    "warning": "theme-colors-surfaces-text-warning",
-    "info": "theme-colors-surfaces-text-info",
-    "primary": "theme-colors-intents-primary-bg",
-    "sidebar-primary": "theme-colors-intents-primary-bg",
-    "primary-foreground": "theme-colors-intents-primary-text",
-    "sidebar-primary-foreground": "theme-colors-intents-primary-text",
-    "secondary": "theme-colors-intents-neutral-bg",
-    "secondary-foreground": "theme-colors-intents-neutral-text",
-    "muted": "theme-colors-intents-neutral-bg-strong",
-    "accent": "theme-colors-intents-neutral-bg-hover",
-    "sidebar-accent": "theme-colors-intents-neutral-bg-hover",
-    "destructive": "theme-colors-intents-danger-bg",
-    "ring": "theme-colors-interaction-focus-ring",
-    "sidebar-ring": "theme-colors-interaction-focus-ring",
-    "selection": "theme-colors-interaction-text-selection-bg",
-    "radius": "platform-density-size-default-borders-radius",
-    "font-sans": "platform-density-typography-font-family-primary"
-  }
+  "resolutionOrder": [
+    "colorMode",
+    "accent",
+    "density",
+    "os"
+  ]
 }

@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use futures::FutureExt as _;
 use futures::channel::mpsc::UnboundedSender;
+use futures::channel::oneshot;
 use futures::future::{BoxFuture, LocalBoxFuture};
 use rayx_app::ChangeSubscription;
 use rayx_app::StateCell;
@@ -16,35 +17,45 @@ use rayx_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupServiceError, StartupServiceType,
 };
+use rayx_app::services::assets::AssetService;
 use rayx_app::services::platform::{ColorScheme, PlatformInfoService};
 use rayx_app::services::theme::{
     ColorModeChoice, ThemeError, ThemeModifier, ThemeService, ThemeSnapshot,
 };
 
+use crate::look_json::{LookDocument, parse_look_json};
 use crate::options::ThemeOptions;
+use crate::provider::{CompiledLookProvider, LookTableCompiler};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// What the service asks of NSH.
-#[derive(Debug)]
 pub(crate) enum Action {
     /// `set_modifier(modifier, context)`.
     Pick { modifier: String, context: String },
     /// `set_color_scheme` with the appearance of the choice (`System`: the system's).
     Appearance(ColorModeChoice),
+    /// Hot-reload a parsed `*.look.json` document into the surface's [`CompiledLookProvider`].
+    ApplyLook {
+        doc: Arc<LookDocument>,
+        done: Option<oneshot::Sender<()>>,
+    },
     /// Answered once the actions sent before it were applied.
-    Flushed(futures::channel::oneshot::Sender<()>),
+    Flushed(oneshot::Sender<()>),
 }
 
 /// What the builder's provisional pick did, for the service to carry on from.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Provisional {
     /// The light/dark context it picked, until NSH shows it.
     pub(crate) color_pick: Option<String>,
     /// The appearance it set NSH to.
     pub(crate) appearance: Option<ColorModeChoice>,
+    /// The surface look provider installed provisionally before the first frame, if inside an
+    /// engine runtime.
+    pub(crate) look_provider: Option<Arc<CompiledLookProvider>>,
 }
 
 /// The bridge's end the service sends actions to.
@@ -66,6 +77,10 @@ struct State {
     color_picks: VecDeque<String>,
     /// The appearance the service last set NSH to (`None`: never).
     appearance: Option<ColorModeChoice>,
+    /// Current parsed `*.look.json` document.
+    look_doc: Arc<LookDocument>,
+    /// Provisional look provider installed before startup, if any.
+    provisional_look_provider: Option<Arc<CompiledLookProvider>>,
     bridge: Option<Bridge>,
 }
 
@@ -149,10 +164,22 @@ pub(crate) struct RayxTheme {
     me: Weak<Self>,
 }
 
+/// Look provider setup handed from [`RayxTheme`] to the NSH bridge on startup.
+pub(crate) type LookSetup = (
+    Option<Arc<CompiledLookProvider>>,
+    Arc<LookDocument>,
+    Vec<Arc<dyn LookTableCompiler>>,
+);
+
 impl RayxTheme {
     /// A service at `options` (`configure`'s) after the builder's provisional pick.
     pub(crate) fn new(options: ThemeOptions, provisional: Provisional) -> Arc<Self> {
         let color_mode = options.color_mode.choice;
+        let initial_doc = options
+            .look_json
+            .as_deref()
+            .and_then(|json| parse_look_json(json).ok())
+            .unwrap_or_default();
         Arc::new_cyclic(|me| Self {
             theme: StateCell::new(ThemeSnapshot {
                 color_mode,
@@ -166,6 +193,8 @@ impl RayxTheme {
                 observed: false,
                 color_picks: provisional.color_pick.into_iter().collect(),
                 appearance: provisional.appearance,
+                look_doc: Arc::new(initial_doc),
+                provisional_look_provider: provisional.look_provider,
                 bridge: None,
             }),
             publishing: Mutex::new(()),
@@ -179,6 +208,17 @@ impl RayxTheme {
     /// Connects the bridge: from now on actions go to it.
     pub(crate) fn connect(&self, bridge: Bridge) {
         lock(&self.state).bridge = Some(bridge);
+    }
+
+    /// Takes the provisional look provider, current look document, and configured custom
+    /// compilers for the NSH bridge.
+    pub(crate) fn take_look_setup(&self) -> LookSetup {
+        let mut state = lock(&self.state);
+        (
+            state.provisional_look_provider.take(),
+            Arc::clone(&state.look_doc),
+            state.options.look_compilers.0.clone(),
+        )
     }
 
     /// What the bridge saw NSH show: the active document's modifiers. The first time, the
@@ -254,12 +294,18 @@ impl RayxTheme {
         state.apply_color_mode();
     }
 
-    /// Starts the service with the bound `options`, following `platform`'s color scheme.
-    fn start(self: &Arc<Self>, options: ThemeOptions, platform: &Arc<dyn PlatformInfoService>) {
+    /// Starts the service with the bound `options`, resolved `look_doc`, and `platform`.
+    fn start(
+        self: &Arc<Self>,
+        options: ThemeOptions,
+        look_doc: Arc<LookDocument>,
+        platform: &Arc<dyn PlatformInfoService>,
+    ) {
         {
             let mut state = lock(&self.state);
             state.color_mode = options.color_mode.choice;
             state.options = options;
+            state.look_doc = look_doc;
             state.scheme = platform.platform().get().color_scheme;
         }
         let weak: Weak<Self> = Arc::downgrade(self);
@@ -371,10 +417,81 @@ impl ThemeService for RayxTheme {
     fn set_color_mode(&self, choice: ColorModeChoice) -> BoxFuture<'_, Result<bool, ThemeError>> {
         futures::future::ready(Ok(self.choose(choice))).boxed()
     }
+
+    fn set_look_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
+        let doc = match parse_look_json(&json) {
+            Ok(doc) => Arc::new(doc),
+            Err(reason) => {
+                return futures::future::ready(Err(ThemeError::InvalidLook { reason })).boxed();
+            }
+        };
+        let applied = {
+            let mut state = lock(&self.state);
+            state.look_doc = Arc::clone(&doc);
+            let (tx, rx) = oneshot::channel();
+            if state.send(Action::ApplyLook {
+                doc,
+                done: Some(tx),
+            }) {
+                Some(rx)
+            } else {
+                None
+            }
+        };
+        async move {
+            if let Some(rx) = applied {
+                let _ = rx.await;
+            }
+            Ok(())
+        }
+        .boxed()
+    }
 }
 
-/// The service starts with the app: it reads its bound options and the platform, then starts
-/// its bridge where an engine runs (on NSH, the engine thread, where startup runs).
+/// Resolves the initial [`LookDocument`] from `options` (`look_json`, else `look_asset` via
+/// `AssetService` or filesystem fallback, else empty).
+async fn load_initial_look(
+    options: &ThemeOptions,
+    services: &rayx_app::di::ServiceProvider,
+) -> Result<Arc<LookDocument>, StartupServiceError> {
+    if let Some(json) = &options.look_json {
+        let doc = parse_look_json(json).map_err(|error| {
+            StartupServiceError::new(format!("the theme's lookJson is invalid: {error}"))
+        })?;
+        return Ok(Arc::new(doc));
+    }
+    if let Some(asset_uri) = &options.look_asset {
+        let clean_path = asset_uri
+            .strip_prefix("asset:/")
+            .unwrap_or(asset_uri.as_str())
+            .to_owned();
+        let text = if let Some(assets) = services.service::<dyn AssetService>() {
+            match assets.load_text(clean_path.clone()).await {
+                Ok(text) => text,
+                Err(asset_err) => std::fs::read_to_string(&clean_path).map_err(|_| {
+                    StartupServiceError::new(format!(
+                        "failed to load look asset `{asset_uri}`: {asset_err}"
+                    ))
+                })?,
+            }
+        } else {
+            std::fs::read_to_string(&clean_path).map_err(|error| {
+                StartupServiceError::new(format!(
+                    "failed to load look asset `{asset_uri}`: {error}"
+                ))
+            })?
+        };
+        let doc = parse_look_json(&text).map_err(|error| {
+            StartupServiceError::new(format!("look asset `{asset_uri}` is invalid: {error}"))
+        })?;
+        return Ok(Arc::new(doc));
+    }
+    Ok(Arc::new(LookDocument::default()))
+}
+
+/// The service starts with the app: it reads its bound options and the platform, loads any
+/// configured `*.look.json` asset, then starts its bridge where an engine runs (on NSH, the
+/// engine thread, where startup runs).
 impl AsyncInitializable for RayxTheme {
     fn is_initialized(&self) -> bool {
         self.initialized.load(Ordering::SeqCst)
@@ -403,7 +520,8 @@ impl AsyncInitializable for RayxTheme {
                         "the theme service needs the platform: {error}"
                     ))
                 })?;
-            theme.start(options, &platform);
+            let look_doc = load_initial_look(&options, &services).await?;
+            theme.start(options, look_doc, &platform);
             crate::nsh::start_bridge(&theme).await;
             theme.initialized.store(true, Ordering::SeqCst);
             Ok(())
@@ -418,6 +536,10 @@ impl StartupInitializable for RayxTheme {
     }
 
     fn initialization_depends_on(&self) -> Vec<StartupServiceType> {
-        vec![StartupServiceType::of::<dyn PlatformInfoService>()]
+        let mut deps = vec![StartupServiceType::of::<dyn PlatformInfoService>()];
+        if lock(&self.state).options.look_asset.is_some() {
+            deps.push(StartupServiceType::of::<dyn AssetService>());
+        }
+        deps
     }
 }

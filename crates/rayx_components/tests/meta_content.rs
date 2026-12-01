@@ -229,7 +229,7 @@ fn slots_and_auto_layouts_sections_are_the_ones_asked_for_in_order() {
         vec![
             ("Direction", vec!["Vertical", "Horizontal", "Wrap"]),
             ("Alignment", vec!["Centered", "Space between"]),
-            ("Sizing", vec!["Fill"]),
+            ("Sizing", vec!["Fill", "Raw Points"]),
         ]
     );
 }

@@ -1,6 +1,6 @@
 [package]
 name = "rayx_components_nodeeditor"
-description = "Standalone opt-in visual node graph editor component for RayX apps (`rayx_components_nodeeditor`), styled with RayX design-system roles."
+description = "Standalone opt-in visual node graph editor component for RayX apps (`rayx_components_nodeeditor`), styled with typed look providers."
 keywords = ["nshm"]
 version.workspace = true
 edition.workspace = true

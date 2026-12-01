@@ -1,7 +1,7 @@
 //! Modular native Rust UI `#[component]` parts of [`BlockEditor`](crate::block_editor::BlockEditor).
 //!
 //! Every part reads shared reactive state via [`BlockEditorContext`] (`use_context`), styles itself
-//! strictly through [`BlockEditorLook`] (`rayx_components::theme::roles`), and renders icons via
+//! strictly through [`BlockEditorLook`] (via [`BlockEditorLookProvider`](crate::theme::BlockEditorLookProvider)), and renders icons via
 //! [`rayx_components::icon::icon`] with [`EditorIcon`] Phosphor glyphs.
 
 pub mod block_ghost;

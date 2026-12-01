@@ -4,6 +4,7 @@
 import { mount, signal } from "nsh";
 import { RayXAppBuilder, ThemeService } from "rayx-gallery/native";
 import { Gallery, type GalleryTheme, type RayXStart } from "./src/gallery";
+import rayxLook from "./themes/rayx.look.json";
 
 // RayX's start, with the four services the host requires (platform state, suspension, assets and
 // fonts) and the theme service (`addTheme`, which follows the system's light or dark): the
@@ -17,7 +18,7 @@ new RayXAppBuilder()
   .addSuspension()
   .addAssets()
   .addFonts()
-  .addTheme()
+  .addTheme((options) => options.lookJson(JSON.stringify(rayxLook)))
   .start()
   .then((services) => {
     // The toolbar's pickers follow the theme service's snapshot.

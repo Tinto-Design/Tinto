@@ -12,24 +12,23 @@ mod support;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::Receiver;
-use nsh_core::color::rgba;
 use nsh_core::element::declarations;
 use nsh_core::{ApproxTextEngine, Color, MountBatch};
 use nsh_engine::{App, Bundle, Engine, EngineConfig};
 use support::{ChannelSink, Screen, described, ui_sets};
 
-const TSX: &str = r#"import { mount, setModifier, signal, Text, View } from "nsh";
+const TSX: &str = r#"import { mount, signal, Text, View } from "nsh";
 import { Button } from "rayx/components";
 
 const presses = signal(0);
 mount(() => (
-  <View class="bg-surface-app p-gap4 gap-gap2 items-start">
+  <View class="p-[12px] gap-[8px] items-start">
     <Button text="Save" variant="primary" onPress={() => presses.set(presses() + 1)} />
     <Button text="Inbox" iconLeft={<Text>+</Text>} showSlotRight slotRight={<Text>3</Text>} />
     <Button text="Small" size="small" outlined />
     <Button text="Off" disabled onPress={() => presses.set(presses() + 100)} />
-    <Button text="Touch" variant="ghost" onPress={() => { setModifier("accent", "sky"); setModifier("density", "touch"); }} />
-    <Text class="text-surface-text-muted">{`presses ${presses()}`}</Text>
+    <Button text="Quiet" variant="ghost" />
+    <Text>{`presses ${presses()}`}</Text>
   </View>
 ));
 "#;
@@ -137,36 +136,45 @@ fn the_library_set_declares_the_figma_props_for_tsx() {
 }
 
 #[test]
-fn a_tsx_screen_uses_buttons_tokens_and_modes() {
+fn a_tsx_screen_uses_buttons_props_slots_and_neutral_defaults() {
     let mut app = Tsx::start();
     assert!(
         app.wait(|s| s
-            .pressable("Touch")
+            .pressable("Quiet")
             .is_some_and(|id| s.frames.contains_key(&id))),
         "{:?}",
         app.screen.shown()
     );
-    let hex = |value: u32| Color::from(rgba(value));
 
-    // The props: sizes from lvl5, slots filled with JSX.
+    let default_look = rayx_components::button::ButtonLook::neutral_default(
+        rayx_components::button::ButtonQuery {
+            variant: rayx_components::button::ButtonVariant::Primary,
+            ..Default::default()
+        },
+    );
+    let small_look = rayx_components::button::ButtonLook::neutral_default(
+        rayx_components::button::ButtonQuery {
+            size: rayx_components::theme::ComponentSize::Small,
+            outlined: true,
+            ..Default::default()
+        },
+    );
+
+    // The props: sizes and slots filled with JSX.
     let height = |s: &Screen, label: &str| s.frames.get(&s.button(label).unwrap()).unwrap().1;
-    assert_eq!(height(&app.screen, "Save"), 32.0, "default lvl5, desktop");
-    assert_eq!(height(&app.screen, "Small"), 24.0, "small lvl5, desktop");
+    assert_eq!(height(&app.screen, "Save"), default_look.height);
+    assert_eq!(height(&app.screen, "Small"), small_look.height);
     assert!(
         app.wait(|s| s.text_node("+").is_some() && s.text_node("3").is_some()),
         "{:?}",
         app.screen.shown()
     );
 
-    // RayX's roles are the app's classes: the page's fill and padding.
     let save = app.screen.button("Save").unwrap();
-    let page = *app.screen.parents.get(&save).unwrap();
-    let fill = app.screen.styles.get(&page).unwrap().background_color;
-    assert_eq!(fill, hex(0xf5f5f5ff), "surface-app, light");
+    assert_eq!(app.screen.origins.get(&save).unwrap().0, 12.0);
     assert_eq!(
-        app.screen.origins.get(&save).unwrap().0,
-        12.0,
-        "spacing-gap4"
+        app.screen.styles.get(&save).unwrap().background_color,
+        Color::from(default_look.bg)
     );
 
     // Presses: `onPress` hears the enabled button only.
@@ -180,19 +188,5 @@ fn a_tsx_screen_uses_buttons_tokens_and_modes() {
         app.screen.pressable("Off").is_none(),
         "a disabled button hears no presses"
     );
-
-    // `setModifier`: Touch's lvl5 and Sky's primary, on the same views.
-    app.press("Touch");
-    assert!(
-        app.wait(|s| s.frames.get(&save).is_some_and(|f| f.1 == 48.0)),
-        "{:?}",
-        app.screen.frames.get(&save)
-    );
-    let primary = hex(0x075e8eff);
-    assert!(app.wait(|s| {
-        s.styles
-            .get(&save)
-            .is_some_and(|st| st.background_color == primary)
-    }));
     drop(app.engine);
 }

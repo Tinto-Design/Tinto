@@ -808,6 +808,326 @@
       "kind": "font",
       "value": "{palette-font-sans}",
       "doc": "The interface's font family."
+    },
+    "surface-app": {
+      "kind": "color",
+      "value": "{ui-canvas}"
+    },
+    "surface-panel1": {
+      "kind": "color",
+      "value": "{ui-panel}"
+    },
+    "surface-text": {
+      "kind": "color",
+      "value": "{ui-ink}"
+    },
+    "surface-text-muted": {
+      "kind": "color",
+      "value": "{ui-ink-muted}"
+    },
+    "surface-text-subtle": {
+      "kind": "color",
+      "value": "{ui-ink-faint}"
+    },
+    "surface-text-danger": {
+      "kind": "color",
+      "value": "{ui-ink-danger}"
+    },
+    "surface-border": {
+      "kind": "color",
+      "value": "{ui-edge}"
+    },
+    "surface-border-muted": {
+      "kind": "color",
+      "value": "{ui-edge-soft}"
+    },
+    "surface-link": {
+      "kind": "color",
+      "value": "{ui-link}"
+    },
+    "surface-link-hover": {
+      "kind": "color",
+      "value": "{ui-link-hover}"
+    },
+    "intent-neutral-bg-selected": {
+      "kind": "color",
+      "value": "{ui-panel-selected}"
+    },
+    "intent-neutral-bg": {
+      "kind": "color",
+      "value": "{act-neutral-fill}"
+    },
+    "intent-neutral-bg-hover": {
+      "kind": "color",
+      "value": "{act-neutral-fill-hover}"
+    },
+    "intent-neutral-bg-active": {
+      "kind": "color",
+      "value": "{act-neutral-fill-press}"
+    },
+    "intent-neutral-text": {
+      "kind": "color",
+      "value": "{act-neutral-ink}"
+    },
+    "intent-primary-bg": {
+      "kind": "color",
+      "value": "{act-brand-fill}"
+    },
+    "intent-primary-bg-hover": {
+      "kind": "color",
+      "value": "{act-brand-fill-hover}"
+    },
+    "intent-primary-bg-active": {
+      "kind": "color",
+      "value": "{act-brand-fill-press}"
+    },
+    "intent-primary-text": {
+      "kind": "color",
+      "value": "{act-brand-ink}"
+    },
+    "intent-danger-bg": {
+      "kind": "color",
+      "value": "{act-danger-fill}"
+    },
+    "intent-danger-bg-hover": {
+      "kind": "color",
+      "value": "{act-danger-fill-hover}"
+    },
+    "intent-danger-bg-active": {
+      "kind": "color",
+      "value": "{act-danger-fill-press}"
+    },
+    "intent-danger-text": {
+      "kind": "color",
+      "value": "{act-danger-ink}"
+    },
+    "intent-success-bg": {
+      "kind": "color",
+      "value": "{act-success-fill}"
+    },
+    "intent-success-bg-hover": {
+      "kind": "color",
+      "value": "{act-success-fill-hover}"
+    },
+    "intent-success-bg-active": {
+      "kind": "color",
+      "value": "{act-success-fill-press}"
+    },
+    "intent-success-text": {
+      "kind": "color",
+      "value": "{act-success-ink}"
+    },
+    "interaction-disabled-bg": {
+      "kind": "color",
+      "value": "{inert-fill}"
+    },
+    "interaction-disabled-fg": {
+      "kind": "color",
+      "value": "{inert-ink}"
+    },
+    "interaction-disabled-border": {
+      "kind": "color",
+      "value": "{inert-edge}"
+    },
+    "interaction-focus-ring": {
+      "kind": "color",
+      "value": "{focus-ring}"
+    },
+    "interaction-focus-ring-danger": {
+      "kind": "color",
+      "value": "{focus-ring-danger}"
+    },
+    "interaction-focus-ring-success": {
+      "kind": "color",
+      "value": "{focus-ring-success}"
+    },
+    "gap1": {
+      "kind": "number",
+      "value": "{layout-gap-1}"
+    },
+    "gap2": {
+      "kind": "number",
+      "value": "{layout-gap-2}"
+    },
+    "gap3": {
+      "kind": "number",
+      "value": "{layout-gap-3}"
+    },
+    "gap4": {
+      "kind": "number",
+      "value": "{layout-gap-4}"
+    },
+    "gap5": {
+      "kind": "number",
+      "value": "{layout-gap-5}"
+    },
+    "gap6": {
+      "kind": "number",
+      "value": "{layout-gap-6}"
+    },
+    "inset3": {
+      "kind": "number",
+      "value": "{layout-inset-3}"
+    },
+    "inset4": {
+      "kind": "number",
+      "value": "{layout-inset-4}"
+    },
+    "inset5": {
+      "kind": "number",
+      "value": "{layout-inset-5}"
+    },
+    "inset6": {
+      "kind": "number",
+      "value": "{layout-inset-6}"
+    },
+    "inset7": {
+      "kind": "number",
+      "value": "{layout-inset-7}"
+    },
+    "small-lvl5-height": {
+      "kind": "number",
+      "value": "{control-small-height}"
+    },
+    "small-lvl5-inset": {
+      "kind": "number",
+      "value": "{control-small-inset}"
+    },
+    "small-lvl5-adornment-size": {
+      "kind": "number",
+      "value": "{control-small-icon}"
+    },
+    "small-content": {
+      "kind": "number",
+      "value": "{control-small-gap}"
+    },
+    "radius-small": {
+      "kind": "number",
+      "value": "{control-small-corner}"
+    },
+    "default-lvl5-height": {
+      "kind": "number",
+      "value": "{control-default-height}"
+    },
+    "default-lvl5-inset": {
+      "kind": "number",
+      "value": "{control-default-inset}"
+    },
+    "default-lvl5-adornment-size": {
+      "kind": "number",
+      "value": "{control-default-icon}"
+    },
+    "default-content": {
+      "kind": "number",
+      "value": "{control-default-gap}"
+    },
+    "radius-default": {
+      "kind": "number",
+      "value": "{control-default-corner}"
+    },
+    "large-lvl5-height": {
+      "kind": "number",
+      "value": "{control-large-height}"
+    },
+    "large-lvl5-inset": {
+      "kind": "number",
+      "value": "{control-large-inset}"
+    },
+    "large-lvl5-adornment-size": {
+      "kind": "number",
+      "value": "{control-large-icon}"
+    },
+    "large-content": {
+      "kind": "number",
+      "value": "{control-large-gap}"
+    },
+    "radius-large": {
+      "kind": "number",
+      "value": "{control-large-corner}"
+    },
+    "small-items": {
+      "kind": "number",
+      "value": "{bar-small-gap}"
+    },
+    "default-lvl6-height": {
+      "kind": "number",
+      "value": "{row-height}"
+    },
+    "default-lvl6-inset": {
+      "kind": "number",
+      "value": "{row-inset}"
+    },
+    "default-lvl2-height": {
+      "kind": "number",
+      "value": "{badge-height}"
+    },
+    "small-lvl2-inset": {
+      "kind": "number",
+      "value": "{badge-inset}"
+    },
+    "radius-4": {
+      "kind": "number",
+      "value": "{panel-corner}"
+    },
+    "radius-full": {
+      "kind": "number",
+      "value": "{pill-corner}"
+    },
+    "border-width-outline": {
+      "kind": "number",
+      "value": "{stroke-outline}"
+    },
+    "border-width-focus-ring": {
+      "kind": "number",
+      "value": "{stroke-focus}"
+    },
+    "h3": {
+      "kind": "typography",
+      "value": "{type-page-title}"
+    },
+    "h5": {
+      "kind": "typography",
+      "value": "{type-section-title}"
+    },
+    "body2": {
+      "kind": "typography",
+      "value": "{type-body}"
+    },
+    "default-regular": {
+      "kind": "typography",
+      "value": "{type-label}"
+    },
+    "small-regular": {
+      "kind": "typography",
+      "value": "{type-label-small}"
+    },
+    "default-code": {
+      "kind": "typography",
+      "value": "{type-code}"
+    },
+    "small-title1-bold": {
+      "kind": "typography",
+      "value": "{type-action-small}"
+    },
+    "default-title1-bold": {
+      "kind": "typography",
+      "value": "{type-action}"
+    },
+    "large-title1-bold": {
+      "kind": "typography",
+      "value": "{type-action-large}"
+    },
+    "background": {
+      "kind": "color",
+      "value": "{ui-canvas}"
+    },
+    "foreground": {
+      "kind": "color",
+      "value": "{ui-ink}"
+    },
+    "font-sans": {
+      "kind": "font",
+      "value": "{type-family}"
     }
   },
   "modifiers": {
@@ -855,87 +1175,5 @@
   "resolutionOrder": [
     "colorMode",
     "brand"
-  ],
-  "roles": {
-    "surface-app": "ui-canvas",
-    "surface-panel1": "ui-panel",
-    "surface-text": "ui-ink",
-    "surface-text-muted": "ui-ink-muted",
-    "surface-text-subtle": "ui-ink-faint",
-    "surface-text-danger": "ui-ink-danger",
-    "surface-border": "ui-edge",
-    "surface-border-muted": "ui-edge-soft",
-    "surface-link": "ui-link",
-    "surface-link-hover": "ui-link-hover",
-    "intent-neutral-bg-selected": "ui-panel-selected",
-    "intent-neutral-bg": "act-neutral-fill",
-    "intent-neutral-bg-hover": "act-neutral-fill-hover",
-    "intent-neutral-bg-active": "act-neutral-fill-press",
-    "intent-neutral-text": "act-neutral-ink",
-    "intent-primary-bg": "act-brand-fill",
-    "intent-primary-bg-hover": "act-brand-fill-hover",
-    "intent-primary-bg-active": "act-brand-fill-press",
-    "intent-primary-text": "act-brand-ink",
-    "intent-danger-bg": "act-danger-fill",
-    "intent-danger-bg-hover": "act-danger-fill-hover",
-    "intent-danger-bg-active": "act-danger-fill-press",
-    "intent-danger-text": "act-danger-ink",
-    "intent-success-bg": "act-success-fill",
-    "intent-success-bg-hover": "act-success-fill-hover",
-    "intent-success-bg-active": "act-success-fill-press",
-    "intent-success-text": "act-success-ink",
-    "interaction-disabled-bg": "inert-fill",
-    "interaction-disabled-fg": "inert-ink",
-    "interaction-disabled-border": "inert-edge",
-    "interaction-focus-ring": "focus-ring",
-    "interaction-focus-ring-danger": "focus-ring-danger",
-    "interaction-focus-ring-success": "focus-ring-success",
-    "spacing-gap1": "layout-gap-1",
-    "spacing-gap2": "layout-gap-2",
-    "spacing-gap3": "layout-gap-3",
-    "spacing-gap4": "layout-gap-4",
-    "spacing-gap5": "layout-gap-5",
-    "spacing-gap6": "layout-gap-6",
-    "spacing-inset3": "layout-inset-3",
-    "spacing-inset4": "layout-inset-4",
-    "spacing-inset5": "layout-inset-5",
-    "spacing-inset6": "layout-inset-6",
-    "spacing-inset7": "layout-inset-7",
-    "spacing-small-lvl5-height": "control-small-height",
-    "spacing-small-lvl5-inset": "control-small-inset",
-    "spacing-small-lvl5-adornment-size": "control-small-icon",
-    "spacing-small-content": "control-small-gap",
-    "radius-small": "control-small-corner",
-    "spacing-default-lvl5-height": "control-default-height",
-    "spacing-default-lvl5-inset": "control-default-inset",
-    "spacing-default-lvl5-adornment-size": "control-default-icon",
-    "spacing-default-content": "control-default-gap",
-    "radius-default": "control-default-corner",
-    "spacing-large-lvl5-height": "control-large-height",
-    "spacing-large-lvl5-inset": "control-large-inset",
-    "spacing-large-lvl5-adornment-size": "control-large-icon",
-    "spacing-large-content": "control-large-gap",
-    "radius-large": "control-large-corner",
-    "spacing-small-items": "bar-small-gap",
-    "spacing-default-lvl6-height": "row-height",
-    "spacing-default-lvl6-inset": "row-inset",
-    "spacing-default-lvl2-height": "badge-height",
-    "spacing-small-lvl2-inset": "badge-inset",
-    "radius-4": "panel-corner",
-    "radius-full": "pill-corner",
-    "border-width-outline": "stroke-outline",
-    "border-width-focus-ring": "stroke-focus",
-    "text-h3": "type-page-title",
-    "text-h5": "type-section-title",
-    "text-body2": "type-body",
-    "text-default-regular": "type-label",
-    "text-small-regular": "type-label-small",
-    "text-default-code": "type-code",
-    "text-small-title1-bold": "type-action-small",
-    "text-default-title1-bold": "type-action",
-    "text-large-title1-bold": "type-action-large",
-    "background": "ui-canvas",
-    "foreground": "ui-ink",
-    "font-sans": "type-family"
-  }
+  ]
 }

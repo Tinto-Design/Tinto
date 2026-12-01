@@ -4,28 +4,16 @@
 //! source filters (`All`, `User`, `Default`), per-row Edit/Reset/Unbind actions, `Reset All`,
 //! and a focused live keystroke capture overlay with inline conflict warnings.
 //!
-//! Every visual property comes from RayX's theme roles (`theme::roles`), so light/dark modes,
+//! Every visual property comes from [`KeymapEditorLook`] via [`RayXLookProvider`](crate::theme::RayXLookProvider), so light/dark modes,
 //! accents, density, and custom themes apply automatically. The component is pure and controlled
 //! via props and events so any RayX app can embed it in a window, modal, tab, or panel.
 
-use nsh_core::element::{Token, Typography, each, element_ref, input, scroll};
+use nsh_core::element::{Typography, each, element_ref, input, scroll};
 use nsh_core::keyboard::{KeyCapture, KeyEvent};
 use nsh_core::prelude::*;
 
 use crate::button::{ButtonVariant, button};
-use crate::theme::roles::{
-    BORDER_WIDTH_OUTLINE, INTENT_ALERTS_WARNING_ACCENT, INTENT_ALERTS_WARNING_BG_TRANSLUCENT,
-    INTENT_DANGER_BG, INTENT_DANGER_BG_TRANSLUCENT, INTENT_NEUTRAL_BG, INTENT_NEUTRAL_BG_HOVER,
-    INTENT_PRIMARY_ACCENT, INTENT_PRIMARY_BG_TRANSLUCENT, RADIUS_DEFAULT, RADIUS_SMALL,
-    RADIUS_SMALL_INNER, SPACING_GAP1, SPACING_GAP2, SPACING_GAP3, SPACING_INSET1, SPACING_INSET2,
-    SPACING_INSET3, SPACING_INSET4, SPACING_INSET6, SPACING_SMALL_LVL5_HEIGHT,
-    SPACING_SMALL_LVL6_HEIGHT, SURFACE_ALTERNATE_ROW_BG, SURFACE_APP, SURFACE_BORDER,
-    SURFACE_BORDER_MUTED, SURFACE_OVERLAY, SURFACE_PANEL1, SURFACE_PANEL2, SURFACE_SCRIM,
-    SURFACE_TEXT, SURFACE_TEXT_DANGER, SURFACE_TEXT_MUTED, SURFACE_TEXT_SUBTLE,
-    SURFACE_TEXT_WARNING, TEXT_DEFAULT_CODE, TEXT_DEFAULT_TITLE1_BOLD, TEXT_SMALL_CODE,
-    TEXT_SMALL_REGULAR, TEXT_SMALL_TITLE1_BOLD,
-};
-use crate::theme::{ComponentSize, value};
+use crate::theme::{ComponentSize, neutral, use_rayx_look};
 
 /// Where an effective keybinding originates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, PropEnum)]
@@ -180,10 +168,9 @@ pub struct KeymapEditorProps {
     /// Placeholder text displayed in the filter field.
     #[prop(default = SharedString::new_static("Filter commands, keystrokes, or context…"))]
     pub filter_placeholder: Prop<SharedString>,
-    /// Theme color role or token name used to highlight text on user-rebound (`User`) rows.
-    /// Accepts any theme role (for example `"intent-alerts-warning-accent"`,
-    /// `"surface-text-warning"`, `"surface-link"`) or color token name (for example
-    /// `"theme-colors-palettes-orange-600"`).
+    /// Theme color token name used to highlight text on user-rebound (`User`) rows.
+    /// Accepts any color token name declared in the active theme (for example
+    /// `"intent-alerts-warning-accent"` or `"surface-text-warning"`).
     #[prop(default = SharedString::new_static("intent-alerts-warning-accent"))]
     pub user_binding_color: Prop<SharedString>,
 }
@@ -1000,9 +987,7 @@ fn build_recorder(
     )
 }
 
-/// Resolves a theme color role name (e.g. `"intent-alerts-warning-accent"`,
-/// `"surface-text-warning"`) or direct theme color token name (e.g.
-/// `"theme-colors-palettes-orange-600"`) reactively against the active theme, falling back to
+/// Resolves a direct theme color token name reactively against the active theme, falling back to
 /// `fallback` if empty or unknown.
 fn resolve_color_token(name: &str, fallback: Hsla) -> Hsla {
     let trimmed = name.trim();
@@ -1010,104 +995,106 @@ fn resolve_color_token(name: &str, fallback: Hsla) -> Hsla {
         return fallback;
     }
     let tokens = nsh_core::element::tokens();
-    if let Some(Token::Color(color)) = tokens.role_by_name(trimmed) {
-        return color;
-    }
-    if let Some(color) = tokens.color(trimmed) {
-        return color;
-    }
-    fallback
+    tokens.color(trimmed).unwrap_or(fallback)
 }
 
-/// Resolved theme tokens for [`KeymapEditor`], updated reactively whenever the active theme or
-/// modifiers change.
+/// Concrete visual values for [`KeymapEditor`].
 #[derive(Debug, Clone, PartialEq)]
-struct Look {
-    surface_app: Hsla,
-    surface_panel1: Hsla,
-    surface_panel2: Hsla,
-    surface_overlay: Hsla,
-    alternate_row: Hsla,
-    scrim: Hsla,
-    border: Hsla,
-    border_muted: Hsla,
-    outline_width: f32,
-    text: Hsla,
-    text_muted: Hsla,
-    text_subtle: Hsla,
-    text_danger: Hsla,
-    text_warning: Hsla,
-    neutral_bg: Hsla,
-    neutral_hover: Hsla,
-    primary_accent: Hsla,
-    primary_translucent: Hsla,
-    danger_bg: Hsla,
-    danger_translucent: Hsla,
-    warning_accent: Hsla,
-    warning_translucent: Hsla,
-    gap1: f32,
-    gap2: f32,
-    gap3: f32,
-    inset1: f32,
-    inset2: f32,
-    inset3: f32,
-    inset4: f32,
-    inset6: f32,
-    control_height: f32,
-    row_height: f32,
-    radius_small: f32,
-    radius_small_inner: f32,
-    radius_default: f32,
-    text_small: Typography,
-    text_small_bold: Typography,
-    text_small_code: Typography,
-    text_default_bold: Typography,
-    text_default_code: Typography,
+pub struct KeymapEditorLook {
+    pub surface_app: Hsla,
+    pub surface_panel1: Hsla,
+    pub surface_panel2: Hsla,
+    pub surface_overlay: Hsla,
+    pub alternate_row: Hsla,
+    pub scrim: Hsla,
+    pub border: Hsla,
+    pub border_muted: Hsla,
+    pub outline_width: f32,
+    pub text: Hsla,
+    pub text_muted: Hsla,
+    pub text_subtle: Hsla,
+    pub text_danger: Hsla,
+    pub text_warning: Hsla,
+    pub neutral_bg: Hsla,
+    pub neutral_hover: Hsla,
+    pub primary_accent: Hsla,
+    pub primary_translucent: Hsla,
+    pub danger_bg: Hsla,
+    pub danger_translucent: Hsla,
+    pub warning_accent: Hsla,
+    pub warning_translucent: Hsla,
+    pub gap1: f32,
+    pub gap2: f32,
+    pub gap3: f32,
+    pub inset1: f32,
+    pub inset2: f32,
+    pub inset3: f32,
+    pub inset4: f32,
+    pub inset6: f32,
+    pub control_height: f32,
+    pub row_height: f32,
+    pub radius_small: f32,
+    pub radius_small_inner: f32,
+    pub radius_default: f32,
+    pub text_small: Typography,
+    pub text_small_bold: Typography,
+    pub text_small_code: Typography,
+    pub text_default_bold: Typography,
+    pub text_default_code: Typography,
 }
 
-impl Look {
-    fn of() -> Self {
+type Look = KeymapEditorLook;
+
+impl Default for KeymapEditorLook {
+    fn default() -> Self {
         Self {
-            surface_app: value(SURFACE_APP),
-            surface_panel1: value(SURFACE_PANEL1),
-            surface_panel2: value(SURFACE_PANEL2),
-            surface_overlay: value(SURFACE_OVERLAY),
-            alternate_row: value(SURFACE_ALTERNATE_ROW_BG),
-            scrim: value(SURFACE_SCRIM),
-            border: value(SURFACE_BORDER),
-            border_muted: value(SURFACE_BORDER_MUTED),
-            outline_width: value(BORDER_WIDTH_OUTLINE).max(1.0),
-            text: value(SURFACE_TEXT),
-            text_muted: value(SURFACE_TEXT_MUTED),
-            text_subtle: value(SURFACE_TEXT_SUBTLE),
-            text_danger: value(SURFACE_TEXT_DANGER),
-            text_warning: value(SURFACE_TEXT_WARNING),
-            neutral_bg: value(INTENT_NEUTRAL_BG),
-            neutral_hover: value(INTENT_NEUTRAL_BG_HOVER),
-            primary_accent: value(INTENT_PRIMARY_ACCENT),
-            primary_translucent: value(INTENT_PRIMARY_BG_TRANSLUCENT),
-            danger_bg: value(INTENT_DANGER_BG),
-            danger_translucent: value(INTENT_DANGER_BG_TRANSLUCENT),
-            warning_accent: value(INTENT_ALERTS_WARNING_ACCENT),
-            warning_translucent: value(INTENT_ALERTS_WARNING_BG_TRANSLUCENT),
-            gap1: value(SPACING_GAP1),
-            gap2: value(SPACING_GAP2),
-            gap3: value(SPACING_GAP3),
-            inset1: value(SPACING_INSET1),
-            inset2: value(SPACING_INSET2),
-            inset3: value(SPACING_INSET3),
-            inset4: value(SPACING_INSET4),
-            inset6: value(SPACING_INSET6),
-            control_height: value(SPACING_SMALL_LVL5_HEIGHT).max(24.0),
-            row_height: value(SPACING_SMALL_LVL6_HEIGHT).max(28.0),
-            radius_small: value(RADIUS_SMALL),
-            radius_small_inner: value(RADIUS_SMALL_INNER),
-            radius_default: value(RADIUS_DEFAULT),
-            text_small: value(TEXT_SMALL_REGULAR),
-            text_small_bold: value(TEXT_SMALL_TITLE1_BOLD),
-            text_small_code: value(TEXT_SMALL_CODE),
-            text_default_bold: value(TEXT_DEFAULT_TITLE1_BOLD),
-            text_default_code: value(TEXT_DEFAULT_CODE),
+            surface_app: neutral::surface_app(),
+            surface_panel1: neutral::surface_panel1(),
+            surface_panel2: neutral::surface_panel2(),
+            surface_overlay: neutral::surface_overlay(),
+            alternate_row: neutral::alternate_row(),
+            scrim: neutral::scrim(),
+            border: neutral::border(),
+            border_muted: neutral::border_muted(),
+            outline_width: 1.0,
+            text: neutral::text(),
+            text_muted: neutral::text_muted(),
+            text_subtle: neutral::text_subtle(),
+            text_danger: neutral::danger_text(),
+            text_warning: neutral::warning_text(),
+            neutral_bg: neutral::neutral_bg(),
+            neutral_hover: neutral::neutral_bg_hover(),
+            primary_accent: neutral::primary_accent(),
+            primary_translucent: neutral::primary_translucent(),
+            danger_bg: neutral::danger_bg(),
+            danger_translucent: neutral::danger_translucent(),
+            warning_accent: neutral::warning_accent(),
+            warning_translucent: neutral::warning_translucent(),
+            gap1: 4.0,
+            gap2: 8.0,
+            gap3: 12.0,
+            inset1: 4.0,
+            inset2: 8.0,
+            inset3: 12.0,
+            inset4: 16.0,
+            inset6: 24.0,
+            control_height: 28.0,
+            row_height: 30.0,
+            radius_small: 5.0,
+            radius_small_inner: 4.0,
+            radius_default: 6.0,
+            text_small: neutral::typo(12.0, 16.0, 400.0),
+            text_small_bold: neutral::typo(12.0, 16.0, 600.0),
+            text_small_code: neutral::typo(12.0, 16.0, 400.0),
+            text_default_bold: neutral::typo(14.0, 20.0, 600.0),
+            text_default_code: neutral::typo(13.0, 18.0, 400.0),
         }
+    }
+}
+
+impl KeymapEditorLook {
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider).
+    pub fn of() -> Self {
+        use_rayx_look().keymap_editor()
     }
 }

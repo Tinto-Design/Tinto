@@ -1,6 +1,6 @@
 [package]
 name = "rayx_components"
-description = "RayX's component library for NSH apps: the design system's roles, its default theme (an NSH theme document that maps them), and its components on nsh-base's behavior, for Rust and TSX."
+description = "RayX's component library for NSH apps: typed component looks, look providers, look schemas, and components on nsh-base's behavior, for Rust and TSX."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,10 +14,6 @@ workspace = true
 [dependencies]
 nsh-core.workspace = true
 nsh-base.workspace = true
-
-# `build.rs` reads `roles.json`, RayX's role list, into `theme::roles`.
-[build-dependencies]
-serde_json.workspace = true
 
 [dev-dependencies]
 # `inspect`: the design-mode tests read NSH's dev tree (`tests/button_slots_design.rs`), and the

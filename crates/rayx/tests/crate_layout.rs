@@ -151,6 +151,7 @@ fn the_packages_are_exactly_the_final_set() {
         "rayx_app_nsh",
         "rayx_components",
         "rayx_components_blockeditor",
+        "rayx_components_nodeeditor",
         "rayx_devtools_protocol",
         "rayx_sqlite_engine",
         "rayx-cli",

@@ -1,16 +1,18 @@
-//! RayX semantic role-based theme look, `RichEditorClasses`, and `RichEditorStyles`.
-//!
-//! Every color, border, radius, spacing step, shadow, and typography is read exclusively from
-//! [`rayx_components::theme::roles`] — zero hardcoded hex colors.
+//! BlockEditor typed look, [`BlockEditorLookProvider`], [`look_schemas`], `RichEditorClasses`,
+//! and `RichEditorStyles`.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use nsh_base::rich_editor::view::{PartStyles, RichEditorClasses, RichEditorStyles};
-use nsh_core::element::{Style, Typography};
+use nsh_core::color::{rgb, rgba};
+use nsh_core::element::{
+    ComponentLookSchema, LookFieldSchema, LookFieldType, Style, Typography, use_look_provider,
+};
 use nsh_core::prelude::*;
-use nsh_core::{BoxShadow, StyleDecl, StyleKey};
-use rayx_components::theme::{IntentRoles, roles, value};
+use nsh_core::{BoxShadow, Color, LineHeight, StyleDecl, StyleKey};
+
+use crate::SPECIFIER;
 
 /// RayX role classes applied to inline code padding widget decorations (`CodePadsPlugin`).
 pub const CODE_PAD_START_CLASS: &str = "w-1 h-4 bg-intent-neutral-bg-translucent rounded-l";
@@ -136,108 +138,238 @@ pub struct BlockEditorLook {
     pub text_code: Typography,
 }
 
-impl BlockEditorLook {
-    /// Reads all semantic roles from the currently active RayX theme (reactive inside a binding).
-    pub fn current() -> Self {
-        let neutral = IntentRoles::NEUTRAL;
-        let primary = IntentRoles::PRIMARY;
-        let danger = IntentRoles::DANGER;
-        let success = IntentRoles::SUCCESS;
-        let info = IntentRoles::ALERT_INFO;
-        let warning = IntentRoles::ALERT_WARNING;
+/// Provider trait supplying [`BlockEditorLook`] for [`BlockEditor`](crate::block_editor::BlockEditor).
+pub trait BlockEditorLookProvider: Send + Sync + 'static {
+    /// Returns the active [`BlockEditorLook`].
+    fn block_editor(&self) -> BlockEditorLook {
+        BlockEditorLook::default()
+    }
+}
 
+/// Default provider returning clean neutral [`BlockEditorLook`] values.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DefaultBlockEditorLookProvider;
+
+impl BlockEditorLookProvider for DefaultBlockEditorLookProvider {}
+
+static DEFAULT_PROVIDER: LazyLock<Arc<dyn BlockEditorLookProvider>> =
+    LazyLock::new(|| Arc::new(DefaultBlockEditorLookProvider));
+
+/// Reads the active [`BlockEditorLookProvider`] from NSH's look provider chain, falling back to
+/// [`DefaultBlockEditorLookProvider`].
+pub fn use_block_editor_look() -> Arc<dyn BlockEditorLookProvider> {
+    use_look_provider::<dyn BlockEditorLookProvider>()
+        .unwrap_or_else(|| Arc::clone(&DEFAULT_PROVIDER))
+}
+
+fn neutral_typo(size: f32, line_height: f32, weight: f32) -> Typography {
+    Typography::new(px(size))
+        .with_line_height(LineHeight::Points(px(line_height)))
+        .with_font_weight(weight)
+}
+
+impl Default for BlockEditorLook {
+    fn default() -> Self {
         Self {
-            surface_app: value(roles::SURFACE_APP),
-            surface_panel: value(roles::SURFACE_PANEL1),
-            surface_panel_alt: value(roles::SURFACE_PANEL2),
-            surface_overlay: value(roles::SURFACE_OVERLAY),
+            surface_app: rgb(0x14171d).into(),
+            surface_panel: rgb(0x1c2028).into(),
+            surface_panel_alt: rgb(0x242934).into(),
+            surface_overlay: rgb(0x222731).into(),
 
-            border: value(roles::SURFACE_BORDER),
-            border_muted: value(roles::SURFACE_BORDER_MUTED),
+            border: rgb(0x3a4150).into(),
+            border_muted: rgb(0x2d3340).into(),
 
-            text: value(roles::SURFACE_TEXT),
-            text_muted: value(roles::SURFACE_TEXT_MUTED),
-            text_subtle: value(roles::SURFACE_TEXT_SUBTLE),
-            link: value(roles::SURFACE_LINK),
-            link_hover: value(roles::SURFACE_LINK_HOVER),
-            text_danger: value(roles::SURFACE_TEXT_DANGER),
-            text_warning: value(roles::SURFACE_TEXT_WARNING),
-            text_success: value(roles::SURFACE_TEXT_SUCCESS),
-            text_info: value(roles::SURFACE_TEXT_INFO),
+            text: rgb(0xf3f4f6).into(),
+            text_muted: rgb(0xa3acb9).into(),
+            text_subtle: rgb(0x7c8594).into(),
+            link: rgb(0x60a5fa).into(),
+            link_hover: rgb(0x93c5fd).into(),
+            text_danger: rgb(0xf87171).into(),
+            text_warning: rgb(0xfbbf24).into(),
+            text_success: rgb(0x4ade80).into(),
+            text_info: rgb(0x38bdf8).into(),
 
-            neutral_bg: value(neutral.bg),
-            neutral_bg_hover: value(neutral.bg_hover),
-            neutral_bg_active: value(neutral.bg_active),
-            neutral_bg_selected: value(neutral.bg_selected),
-            neutral_bg_translucent: value(neutral.bg_translucent),
-            neutral_text: value(neutral.text),
+            neutral_bg: rgb(0x2b313d).into(),
+            neutral_bg_hover: rgb(0x363e4d).into(),
+            neutral_bg_active: rgb(0x222732).into(),
+            neutral_bg_selected: rgba(0x3b82f62e).into(),
+            neutral_bg_translucent: rgba(0xffffff12).into(),
+            neutral_text: rgb(0xf3f4f6).into(),
 
-            primary_bg: value(primary.bg),
-            primary_bg_hover: value(primary.bg_hover),
-            primary_bg_translucent: value(primary.bg_translucent),
-            primary_text: value(primary.text),
-            primary_accent: value(primary.accent),
+            primary_bg: rgb(0x2563eb).into(),
+            primary_bg_hover: rgb(0x1d4ed8).into(),
+            primary_bg_translucent: rgba(0x3b82f62e).into(),
+            primary_text: rgb(0xffffff).into(),
+            primary_accent: rgb(0x3b82f6).into(),
 
-            danger_bg: value(danger.bg),
-            danger_bg_hover: value(danger.bg_hover),
-            danger_bg_translucent: value(danger.bg_translucent),
-            danger_text: value(danger.text),
+            danger_bg: rgb(0xdc2626).into(),
+            danger_bg_hover: rgb(0xb91c1c).into(),
+            danger_bg_translucent: rgba(0xef444429).into(),
+            danger_text: rgb(0xffffff).into(),
 
-            success_bg_translucent: value(success.bg_translucent),
-            success_accent: value(success.accent),
+            success_bg_translucent: rgba(0x22c55e29).into(),
+            success_accent: rgb(0x22c55e).into(),
 
-            info_bg_translucent: value(info.bg_translucent),
-            info_accent: value(info.accent),
+            info_bg_translucent: rgba(0x38bdf829).into(),
+            info_accent: rgb(0x38bdf8).into(),
 
-            warning_bg_translucent: value(warning.bg_translucent),
-            warning_accent: value(warning.accent),
+            warning_bg_translucent: rgba(0xf59e0b29).into(),
+            warning_accent: rgb(0xf59e0b).into(),
 
-            focus_ring: value(roles::INTERACTION_FOCUS_RING),
-            drag_border: value(roles::INTERACTION_DRAG_BORDER),
-            drop_target: value(roles::INTERACTION_DROP_TARGET),
-            caret: value(roles::INTERACTION_CARET),
-            selection_bg: value(roles::INTERACTION_TEXT_SELECTION_BG),
+            focus_ring: rgb(0x3b82f6).into(),
+            drag_border: rgb(0x3b82f6).into(),
+            drop_target: rgb(0x3b82f6).into(),
+            caret: rgb(0x60a5fa).into(),
+            selection_bg: rgba(0x3b82f640).into(),
 
-            gap1: value(roles::SPACING_GAP1),
-            gap2: value(roles::SPACING_GAP2),
-            gap3: value(roles::SPACING_GAP3),
-            gap4: value(roles::SPACING_GAP4),
-            gap5: value(roles::SPACING_GAP5),
-            gap6: value(roles::SPACING_GAP6),
-            inset1: value(roles::SPACING_INSET1),
-            inset2: value(roles::SPACING_INSET2),
-            inset3: value(roles::SPACING_INSET3),
-            inset4: value(roles::SPACING_INSET4),
+            gap1: 2.0,
+            gap2: 4.0,
+            gap3: 8.0,
+            gap4: 12.0,
+            gap5: 16.0,
+            gap6: 24.0,
+            inset1: 4.0,
+            inset2: 8.0,
+            inset3: 12.0,
+            inset4: 16.0,
 
-            control_height_sm: value(roles::SPACING_SMALL_LVL5_HEIGHT),
-            control_height: value(roles::SPACING_DEFAULT_LVL5_HEIGHT),
-            row_height: value(roles::SPACING_DEFAULT_LVL6_HEIGHT),
-            adornment_sm: value(roles::SPACING_SMALL_LVL5_ADORNMENT_SIZE),
-            adornment: value(roles::SPACING_DEFAULT_LVL5_ADORNMENT_SIZE),
+            control_height_sm: 28.0,
+            control_height: 32.0,
+            row_height: 30.0,
+            adornment_sm: 14.0,
+            adornment: 16.0,
 
-            radius_small: value(roles::RADIUS_SMALL),
-            radius_default: value(roles::RADIUS_DEFAULT),
-            radius_large: value(roles::RADIUS_LARGE),
-            radius_inner: value(roles::RADIUS_SMALL_INNER),
-            radius_popup: value(roles::RADIUS_3),
-            radius_full: value(roles::RADIUS_FULL),
+            radius_small: 5.0,
+            radius_default: 6.0,
+            radius_large: 8.0,
+            radius_inner: 4.0,
+            radius_popup: 8.0,
+            radius_full: 9999.0,
 
-            border_width_outline: value(roles::BORDER_WIDTH_OUTLINE),
-            border_width_separator: value(roles::BORDER_WIDTH_SEPARATOR),
-            border_width_focus_ring: value(roles::BORDER_WIDTH_FOCUS_RING),
+            border_width_outline: 1.0,
+            border_width_separator: 1.0,
+            border_width_focus_ring: 2.0,
 
-            shadow_popup: value(roles::SHADOW_LG),
-            shadow_sm: value(roles::SHADOW_SM),
+            shadow_popup: Arc::from([BoxShadow {
+                offset_x: px(0.0),
+                offset_y: px(10.0),
+                blur: px(24.0),
+                spread: px(0.0),
+                color: Color::rgba(0, 0, 0, 96),
+                inset: false,
+            }]),
+            shadow_sm: Arc::from([BoxShadow {
+                offset_x: px(0.0),
+                offset_y: px(1.0),
+                blur: px(3.0),
+                spread: px(0.0),
+                color: Color::rgba(0, 0, 0, 56),
+                inset: false,
+            }]),
 
-            text_body: value(roles::TEXT_BODY1),
-            text_body_small: value(roles::TEXT_BODY2),
-            text_regular: value(roles::TEXT_DEFAULT_REGULAR),
-            text_small: value(roles::TEXT_SMALL_REGULAR),
-            text_label_bold: value(roles::TEXT_SMALL_TITLE1_BOLD),
-            text_title_bold: value(roles::TEXT_DEFAULT_TITLE1_BOLD),
-            text_code: value(roles::TEXT_DEFAULT_CODE),
+            text_body: neutral_typo(14.0, 22.0, 400.0),
+            text_body_small: neutral_typo(13.0, 20.0, 400.0),
+            text_regular: neutral_typo(13.0, 18.0, 400.0),
+            text_small: neutral_typo(12.0, 16.0, 400.0),
+            text_label_bold: neutral_typo(12.0, 16.0, 600.0),
+            text_title_bold: neutral_typo(14.0, 20.0, 600.0),
+            text_code: neutral_typo(13.0, 18.0, 400.0),
         }
     }
+}
+
+impl BlockEditorLook {
+    /// Reads the active [`BlockEditorLookProvider`] (reactive inside a binding).
+    pub fn current() -> Self {
+        use_block_editor_look().block_editor()
+    }
+}
+
+/// Machine-readable look schema for `rayx/components/blockeditor::BlockEditor`.
+pub fn look_schemas() -> Vec<ComponentLookSchema> {
+    use LookFieldType::*;
+    let f = |name: &str, ty: LookFieldType| LookFieldSchema::new(name, ty);
+    vec![ComponentLookSchema::new(
+        SPECIFIER,
+        "BlockEditor",
+        Vec::new(),
+        vec![
+            f("surfaceApp", Color),
+            f("surfacePanel", Color),
+            f("surfacePanelAlt", Color),
+            f("surfaceOverlay", Color),
+            f("border", Color),
+            f("borderMuted", Color),
+            f("text", Color),
+            f("textMuted", Color),
+            f("textSubtle", Color),
+            f("link", Color),
+            f("linkHover", Color),
+            f("textDanger", Color),
+            f("textWarning", Color),
+            f("textSuccess", Color),
+            f("textInfo", Color),
+            f("neutralBg", Color),
+            f("neutralBgHover", Color),
+            f("neutralBgActive", Color),
+            f("neutralBgSelected", Color),
+            f("neutralBgTranslucent", Color),
+            f("neutralText", Color),
+            f("primaryBg", Color),
+            f("primaryBgHover", Color),
+            f("primaryBgTranslucent", Color),
+            f("primaryText", Color),
+            f("primaryAccent", Color),
+            f("dangerBg", Color),
+            f("dangerBgHover", Color),
+            f("dangerBgTranslucent", Color),
+            f("dangerText", Color),
+            f("successBgTranslucent", Color),
+            f("successAccent", Color),
+            f("infoBgTranslucent", Color),
+            f("infoAccent", Color),
+            f("warningBgTranslucent", Color),
+            f("warningAccent", Color),
+            f("focusRing", Color),
+            f("dragBorder", Color),
+            f("dropTarget", Color),
+            f("caret", Color),
+            f("selectionBg", Color),
+            f("gap1", Number),
+            f("gap2", Number),
+            f("gap3", Number),
+            f("gap4", Number),
+            f("gap5", Number),
+            f("gap6", Number),
+            f("inset1", Number),
+            f("inset2", Number),
+            f("inset3", Number),
+            f("inset4", Number),
+            f("controlHeightSm", Number),
+            f("controlHeight", Number),
+            f("rowHeight", Number),
+            f("adornmentSm", Number),
+            f("adornment", Number),
+            f("radiusSmall", Number),
+            f("radiusDefault", Number),
+            f("radiusLarge", Number),
+            f("radiusInner", Number),
+            f("radiusPopup", Number),
+            f("radiusFull", Number),
+            f("borderWidthOutline", Number),
+            f("borderWidthSeparator", Number),
+            f("borderWidthFocusRing", Number),
+            f("shadowPopup", Shadow),
+            f("shadowSm", Shadow),
+            f("textBody", Typography),
+            f("textBodySmall", Typography),
+            f("textRegular", Typography),
+            f("textSmall", Typography),
+            f("textLabelBold", Typography),
+            f("textTitleBold", Typography),
+            f("textCode", Typography),
+        ],
+    )]
 }
 
 /// RayX role-named Tailwind classes for every `RichEditor` part, node, and mark.

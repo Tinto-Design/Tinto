@@ -18,7 +18,9 @@ use rayx::prelude::*;
 /// The gallery's UI set: RayX's, and the glyphs.
 #[rayx::native_module("rayx-gallery/native")]
 fn native(registry: &mut Registry) {
-    registry.register::<glyph::Glyph>();
+    registry
+        .theme_document(rayx::services::theme::STARTER_THEME_JSON)
+        .register::<glyph::Glyph>();
 }
 
 #[cfg(test)]
