@@ -62,7 +62,7 @@ class Catalog implements StartupInitializable {
   initializationDependsOn() { return [I18nService]; }
 }
 
-new RayXAppBuilder().addStartupSingleton(Catalog, () => new Catalog());
+new TintoAppBuilder().addStartupSingleton(Catalog, () => new Catalog());
 ```
 
 ## Implementing a trait
@@ -87,15 +87,15 @@ builder.add_startup_singleton_for::<dyn KeyValueStore, _>(Arc::new(KeychainStore
   builder has none) adds a startup service registered as the trait without registering anything to resolve
   (`add_suspension()` follows NSH's app state this way beside its service).
 - Every contract can be registered this way (`#[contract]` implements `ImplementedBy` for it); a plain trait of the
-  app's needs `rayx::app::implemented_by!(MyTrait);` beside it.
+  app's needs `tinto::app::implemented_by!(MyTrait);` beside it.
 - An async factory form is not offered: the trait resolves synchronously, before startup has run, so its value must
   exist by then; `add_startup_resolved_async` makes a startup service asynchronously, without a value to resolve.
 
 **The last registration of a key wins.** Registering a service under a key (`add_singleton_as`, `add_scoped_as`,
 `add_transient_as`, the factory and `replace_*` forms, a runtime key, a thread-bound service) removes the startup
 services registered as that key before; a registration that is a startup service (`add_startup_*`, the `_for` forms)
-replaces them with its own. So the app's own `dyn I18nService`, registered after `add_i18n(..)`, replaces RayX's
-completely: RayX's never loads its messages. Registered before it, `add_i18n(..)` replaces the app's. What
+replaces them with its own. So the app's own `dyn I18nService`, registered after `add_i18n(..)`, replaces Tinto's
+completely: Tinto's never loads its messages. Registered before it, `add_i18n(..)` replaces the app's. What
 `add_i18n(..)` declared its service needs (`services_mut().require_for`) goes with it: the app's own needs no asset or platform
 service. A startup
 service is removed by the registration of what it was registered as, not of the key it names: one registered
@@ -116,18 +116,18 @@ and initializes every startup service in dependency order, the services of one l
 and services resolve, only once all of them initialized.
 
 - **Required services:** on NSH the start requires the platform, suspension, asset and font services
-  (`dyn PlatformInfoService`, `dyn SuspensionService`, `dyn AssetService`, `dyn FontService`): RayX's
+  (`dyn PlatformInfoService`, `dyn SuspensionService`, `dyn AssetService`, `dyn FontService`): Tinto's
   (`add_platform()`, `add_suspension()`, `add_assets(..)`, `add_fonts(..)`, from the umbrella's default features) or
-  the app's own, in Rust or TS. Nothing is registered for the app: `RayXAppBuilder::new()` and `new RayXAppBuilder()`
+  the app's own, in Rust or TS. Nothing is registered for the app: `TintoAppBuilder::new()` and `new TintoAppBuilder()`
   are empty.
 - **Declared dependencies:** a service crate's builder method declares what its service resolves instead of
   registering it (`add_i18n` the asset and platform services, `add_fonts` the asset service, `add_history` an operation
   service, `add_persistent_history` and `add_input_map` a key-value store, `add_selection` a navigation service,
-  `add_application_configuration` the platform service). Each is satisfied by RayX's implementation or the app's own
+  `add_application_configuration` the platform service). Each is satisfied by Tinto's implementation or the app's own
   `dyn Trait`, registered before or after it.
 - **The checks:** before any source loads or any factory runs, the build checks every requirement and fails with one
   `ServiceValidationError` listing each service missing, who needs it and how to register it (`add_fonts(..) from
-  rayx_services_fonts, or register your own dyn FontService`; in TS, the TS method and contract), and each singleton
+  tinto_services_fonts, or register your own dyn FontService`; in TS, the TS method and contract), and each singleton
   that depends on a scoped service ([Dependency injection](dependency-injection.md#required-services-and-declared-dependencies)).
   A startup service waiting for a key nothing registered fails startup with `MissingDependency`, a cycle with
   `CircularDependency`.
@@ -145,7 +145,7 @@ with the same timeout and failure report. They are registered with `addStartupSi
 - `AsyncInitializable`: `isInitialized()`, `initialize(context)` (it may return a promise; `context.services` is the
   root provider) and, optionally, `initializationTimeout()` in milliseconds.
 - `StartupInitializable`: the same members and, optionally, `initializationDependsOn()`, the services (TS classes,
-  `ServiceToken`s, RayX's classes) that must initialize first, and `startupServiceType()`, the key others name to wait
+  `ServiceToken`s, Tinto's classes) that must initialize first, and `startupServiceType()`, the key others name to wait
   for it. Without it, the service is keyed by the token it was registered under.
 
 `StartupInitializationState` (`isInitialized()`, `markInitialized()`) holds the flag, as in Rust.
@@ -179,7 +179,7 @@ builder
 
 - Hooks run one after another, in the order they were added; `on_ready_when(predicate, hook)` runs its hook only when
   the predicate holds for the root provider, and `on_ready_when_platform` (`PlatformReadyAppBuilderExt`, in
-  `rayx::app::services::platform`) asks the platform service's snapshot, and does not run without one.
+  `tinto::app::services::platform`) asks the platform service's snapshot, and does not run without one.
 - A hook gets a `ReadyContext` (`services()`, `options::<T>()`) and returns a `ReadyResult` (`?` takes service resolution and options errors); the first that fails
   stops the rest and fails startup (`AppError::Ready`, `AppState::Failed`).
 - On NSH they run on the engine's thread, so they may call NSH's functions; `app_state()` turns `Ready` after them.
@@ -189,7 +189,7 @@ The same in TS: `onReady(hook)` and `onReadyWhen(predicate, hook)`, whose hook g
 in the order they were added; one that throws or rejects fails `start()` with its message.
 
 ```tsx
-new RayXAppBuilder().onReady(async (context) => {
+new TintoAppBuilder().onReady(async (context) => {
   const store = context.services.getRequiredService(KeyValueStore);
   const language = await store.getJson("settings", "language");
   if (typeof language === "string") await context.services.getRequiredService(I18nService).setLanguage(language);
@@ -199,7 +199,7 @@ new RayXAppBuilder().onReady(async (context) => {
 ## Starting from TSX
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform()
   .addSuspension()
   .addAssets()
@@ -213,11 +213,11 @@ new RayXAppBuilder()
   });
 ```
 
-The app's crate is `#[rayx::native_module("my-app")] fn native(registry: &mut Registry) {}`, whose set holds the
-builder, RayX's classes and the set of each service crate the umbrella's features enable (here `storage` and `i18n`
+The app's crate is `#[tinto::native_module("my-app")] fn native(registry: &mut Registry) {}`, whose set holds the
+builder, Tinto's classes and the set of each service crate the umbrella's features enable (here `storage` and `i18n`
 besides the defaults; [TSX](tsx.md#the-apps-crate)). `start()` is asynchronous because startup awaits the services;
 everything after it is synchronous. Chain `.then` on it, or await it inside an `async` function: `nsh run`'s
-development bundle is CommonJS, which has no top-level `await`. RayX's platform and suspension services keep themselves current from NSH from
+development bundle is CommonJS, which has no top-level `await`. Tinto's platform and suspension services keep themselves current from NSH from
 their startup on, in a TSX app as in a Rust one.
 
 ## Starting from a Rust root
@@ -225,7 +225,7 @@ their startup on, in a TSX app as in a Rust one.
 ```rust
 #[component]
 fn Root() -> impl IntoElement {
-    RayXAppBuilder::new()
+    TintoAppBuilder::new()
         .add_platform()
         .add_suspension()
         .add_assets(|_| {})
@@ -233,7 +233,7 @@ fn Root() -> impl IntoElement {
         .add_storage()
         .add_i18n(|_| {})
         .start();
-    dynamic(|| match rayx_app_nsh::app_state() {
+    dynamic(|| match tinto_app_nsh::app_state() {
         AppState::Ready => home().into_element(),
         AppState::Failed(message) => error_screen(message).into_element(),
         _ => splash().into_element(),

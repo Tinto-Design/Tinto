@@ -6,30 +6,30 @@ Values under keys in named buckets, behind the `KeyValueStore` contract, with JS
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::storage::KeyValueStore` (`rayx::app::services::storage`) |
-| Crate | `rayx_services_storage` (`rayx::services::storage`) |
+| Trait | `tinto_app::services::storage::KeyValueStore` (`tinto::app::services::storage`) |
+| Crate | `tinto_services_storage` (`tinto::services::storage`) |
 | Feature | `storage` |
 | Rust | `add_storage()`, `add_in_memory_storage()` (`StorageAppBuilderExt`) |
 | TS | `addStorage()`, `addInMemoryStorage()`, and the class `KeyValueStore` |
 | Requires | nothing |
 
 ```rust
-use rayx_services_storage::StorageAppBuilderExt as _;
+use tinto_services_storage::StorageAppBuilderExt as _;
 
-let builder = RayXAppBuilder::new().add_storage(); // NSH's storage: persistent
+let builder = TintoAppBuilder::new().add_storage(); // NSH's storage: persistent
 // or .add_in_memory_storage(): in memory, for the app's life
-// TS: new RayXAppBuilder().addStorage(), or .addInMemoryStorage()
+// TS: new TintoAppBuilder().addStorage(), or .addInMemoryStorage()
 ```
 
-Each registers RayX's implementation as the app's `dyn KeyValueStore`, replacing any earlier registration of it:
+Each registers Tinto's implementation as the app's `dyn KeyValueStore`, replacing any earlier registration of it:
 
 - `add_storage()` registers a store on NSH's storage, a startup service that loads what the device holds when the
   app starts (see [On NSH](#on-nsh)); its values persist.
 - `add_in_memory_storage()` registers an `InMemoryKeyValueStore` (not a startup service); its values live as long as
   the app; TS's `addInMemoryStorage()` registers the same.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `storage` feature on, or
-`rayx_services_storage::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `storage` feature on, or
+`tinto_services_storage::register(registry)` by hand.
 
 Nothing registers a store for the app: the services kept in one, the [input map](input-map.md) and
 [persistent history](history.md), require it, and building without one fails naming `add_storage()`.
@@ -61,7 +61,7 @@ Rust helpers:
 ## Use
 
 ```rust
-use rayx::app::services::storage::KeyValueStore;
+use tinto::app::services::storage::KeyValueStore;
 
 let store = services.required_service::<dyn KeyValueStore>()?;
 let drafts = store.bucket("drafts");
@@ -75,14 +75,14 @@ let lang = store.get("prefs".into(), "lang".into()).await?; // Option<Vec<u8>>
 The in-memory store answers at once, and so does the NSH store on its surface's engine thread where NSH's storage is
 reachable (a component, an effect, a task), so a caller there may poll a call once (`now_or_never()`). Elsewhere the
 NSH store answers once the engine ran the call, and another store may answer later (a TS store answers in JS's next
-turn): what RayX keeps in the store awaits its calls (history's `KeyValueHistoryStore`, the input map), so it works
+turn): what Tinto keeps in the store awaits its calls (history's `KeyValueHistoryStore`, the input map), so it works
 over any.
 
 ## On NSH
 
 `add_storage()` keeps values in NSH's storage (`nsh/storage`: a file in the app's data directory, the browser's
-`localStorage`; strings only, 5 MB in all, shared with the app's TSX) under `rayx/<bucket>/<key>`
-(`rayx_services_storage::STORAGE_PREFIX`), UTF-8 as it is and other bytes in base64.
+`localStorage`; strings only, 5 MB in all, shared with the app's TSX) under `tinto/<bucket>/<key>`
+(`tinto_services_storage::STORAGE_PREFIX`), UTF-8 as it is and other bytes in base64.
 
 NSH's storage is reachable only where the surface's engine runs Rust code, on its engine thread, so every call of the
 store reads or writes it there: at once where it is reachable, else through the surface's engine runner from any
@@ -131,7 +131,7 @@ async function rememberTheme(services: ServiceProvider) {
 ## Replace it
 
 An app may keep its values elsewhere (a keychain, a database) by registering its own `dyn KeyValueStore` in place of
-`add_storage()`. RayX's [input map](input-map.md) and [persistent history](history.md) then keep their documents in
+`add_storage()`. Tinto's [input map](input-map.md) and [persistent history](history.md) then keep their documents in
 it, and the class `KeyValueStore` wraps it.
 
 ```rust
@@ -142,7 +142,7 @@ One that must load at the start registers itself with `add_startup_singleton_for
 as `add_storage()` does: the trait and a startup service registered as it, which the services that use the store wait for
 (`builder.add_startup_singleton_for::<dyn KeyValueStore, _>(Arc::new(KeychainStore::new()))`, `KeychainStore` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_storage()`, the app's own replaces it completely: RayX's never starts.
+after `add_storage()`, the app's own replaces it completely: Tinto's never starts.
 
 In TS, a class implementing `KeyValueStoreContract`, registered under `KeyValueStore`: `capabilities` a field, the
 commands `async` methods. Values cross as byte arrays: `get` answers a `number[]` or `Uint8Array` (or `null`), `set`
@@ -162,15 +162,15 @@ class MyStore implements KeyValueStoreContract {
   async clear(bucket: string) { for (const key of await this.keys(bucket)) this.values.delete(`${bucket}/${key}`); }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addSingletonAs(KeyValueStore, () => new MyStore())
   .start()
-  .then((services) => { /* RayX's KeyValueStore class wraps MyStore */ });
+  .then((services) => { /* Tinto's KeyValueStore class wraps MyStore */ });
 ```
 
 A store that must load first is registered with `addStartupSingletonAs`, with `isInitialized()` and
-`async initialize()`. For tests, `rayx_app::testing::FakeKeyValueStore` keeps values in memory, with the capabilities
+`async initialize()`. For tests, `tinto_app::testing::FakeKeyValueStore` keeps values in memory, with the capabilities
 it is given (`with_capabilities`).
 
 ## Not available yet

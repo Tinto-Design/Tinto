@@ -1,6 +1,6 @@
 //! The gallery's TSX screens on the gallery's crate, headless: `App.tsx` bundles against the
-//! crate's UI set (RayX's TS classes and the glyphs) and the set it serves, RayX's library
-//! (`rayx/components`), starts RayX with the four services the host
+//! crate's UI set (Tinto's TS classes and the glyphs) and the set it serves, Tinto's library
+//! (`tinto/components`), starts Tinto with the four services the host
 //! requires and the theme service, shows the Button page, its playground sets the Figma
 //! properties, and its toolbar switches the theme's modes. (`gallery_theme` checks the theme's
 //! switches in detail.) (`nsh test` runs `App.test.tsx` the same way, with the nsh the
@@ -77,8 +77,8 @@ struct Gallery {
 impl Gallery {
     fn start() -> Gallery {
         let entry = Path::new(env!("CARGO_MANIFEST_DIR")).join("../App.tsx");
-        let sets = vec![nsh_base::registry(), rayx_gallery::registry()];
-        // The sets and the ones they serve (RayX's library, `rayx/components`), as a host serves
+        let sets = vec![nsh_base::registry(), tinto_gallery::registry()];
+        // The sets and the ones they serve (Tinto's library, `tinto/components`), as a host serves
         // them.
         let described: Vec<SetDescription> = Registry::served_sets(&sets)
             .into_iter()
@@ -143,19 +143,19 @@ impl Gallery {
 }
 
 #[test]
-fn the_gallery_starts_rayx_with_the_services_the_host_requires_and_the_theme_service() {
+fn the_gallery_starts_tinto_with_the_services_the_host_requires_and_the_theme_service() {
     let mut gallery = Gallery::start();
     let settled =
-        gallery.wait(|s| s.ids.contains_key("rayx-started") || s.ids.contains_key("rayx-failed"));
+        gallery.wait(|s| s.ids.contains_key("tinto-started") || s.ids.contains_key("tinto-failed"));
     let failure: Vec<_> = gallery
         .screen
         .texts
         .values()
-        .filter(|t| t.starts_with("RayX did not start"))
+        .filter(|t| t.starts_with("Tinto did not start"))
         .collect();
-    assert!(settled, "RayX's start did not settle");
+    assert!(settled, "Tinto's start did not settle");
     assert!(
-        gallery.screen.ids.contains_key("rayx-started"),
+        gallery.screen.ids.contains_key("tinto-started"),
         "{failure:?}"
     );
     assert!(failure.is_empty(), "{failure:?}");
@@ -208,12 +208,12 @@ fn the_playground_sets_the_figma_properties() {
 #[test]
 fn the_toolbar_switches_the_themes_modes() {
     let mut gallery = Gallery::start();
-    // The pickers come from the theme service's snapshot, once RayX started.
+    // The pickers come from the theme service's snapshot, once Tinto started.
     assert!(gallery.wait(|s| s.ids.contains_key("accent-sky")));
     gallery.press("accent-sky");
     gallery.press("density-touch");
     gallery.press("colormode-Dark");
-    assert!(gallery.wait(|s| s.shows("rayx · dark · sky · touch · windows")));
+    assert!(gallery.wait(|s| s.shows("tinto · dark · sky · touch · windows")));
     // Touch's default lvl5 is 48.
     let playground = gallery.screen.ids["playground"];
     assert!(gallery.wait(|s| s.heights.get(&playground) == Some(&48.0)));

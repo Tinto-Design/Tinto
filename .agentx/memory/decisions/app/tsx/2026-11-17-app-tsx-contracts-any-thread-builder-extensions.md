@@ -28,7 +28,7 @@ and closed on 2026-11-18. It supersedes the [builder parity decision](2026-11-15
 The [TS builder parity decision](2026-11-15-app-tsx-builder-parity.md) gave TS and Rust one
 builder and one container, but Rust could reach a TS service only from the engine thread
 (`ContractError::WrongThread` elsewhere), contracts had only async and posted members, and every
-TS builder method lived on the host's `#[class] RayXAppBuilder`, since the host cannot depend on
+TS builder method lived on the host's `#[class] TintoAppBuilder`, since the host cannot depend on
 the crates that build on it. Splitting the services into crates (the crate structure decision)
 needs each crate to add its own builder method, and every service to be a contract an app can
 implement in Rust or TS.
@@ -36,11 +36,11 @@ implement in Rust or TS.
 ## Decision
 
 Everything the parity decision settled stays, except where this says otherwise: the same builder
-on both sides (`RayXAppBuilder`, camelCase twins, `await builder.start()`), Rust's `.start()`
+on both sides (`TintoAppBuilder`, camelCase twins, `await builder.start()`), Rust's `.start()`
 without `set_app`, resolution under Rust's names (`getService`, `getRequiredService`,
 `createScope`, `dispose`, a service's class as its own token, typed `ServiceKey<T>`), one container
 with one startup graph (TS `AsyncInitializable`/`StartupInitializable` mirroring Rust's), and a
-TSX app's minimal Rust crate with `#[rayx::native_module("spec")]`.
+TSX app's minimal Rust crate with `#[tinto::native_module("spec")]`.
 
 - **Contracts are callable from any thread** (`d-any-thread`). A TS implementation's adapter
   starts a command as an engine task on the engine thread, else queues it on the surface's
@@ -54,18 +54,18 @@ TSX app's minimal Rust crate with `#[rayx::native_module("spec")]`.
   the core's types) and constants (`#[constant]`). A TS implementation publishes through
   `ContractState`/`ContractEvents`; the adapter links them, and reads constants, once when it is
   made, and never calls JS for a read afterwards, so render paths read synchronously.
-- **A service is implementable in TS.** A contract may take a RayX TS class as its token
+- **A service is implementable in TS.** A contract may take a Tinto TS class as its token
   (`d-contract-tokens`): every TS registration under that class (`addSingletonAs(KeyValueStore,
   () => new MyStore())`) implements the contract, typed by its interface
   (`#[contract(ts = "KeyValueStoreContract")]`), and `getRequiredService(KeyValueStore)` wraps
   whichever `dyn Trait` is registered, so TS holds one class per service. A contract without a
   class keeps its generated `<trait>Token()` function.
 - **Builder methods come from crates** (`d-service-crates`, `d-umbrella`). Each service crate adds
-  its TS method as an NSH class extension of the host's `RayXAppBuilder`
-  (`#[class_extension(RayXAppBuilder)]`, `nshx-0.5.0-6`), keeping the method's name, parameters
+  its TS method as an NSH class extension of the host's `TintoAppBuilder`
+  (`#[class_extension(TintoAppBuilder)]`, `nshx-0.5.0-6`), keeping the method's name, parameters
   and types; the host's class keeps only the core's methods. `#[app_extension]` makes an app
   crate's Rust extension a builder method the same way (`builder.addWeather()`). A method exists,
-  in JS and in `.nsh/types`, only when its crate's set is registered: `#[rayx::native_module]`
+  in JS and in `.nsh/types`, only when its crate's set is registered: `#[tinto::native_module]`
   registers the sets of the umbrella's enabled features.
 
 ## Alternatives considered
@@ -82,7 +82,7 @@ TSX app's minimal Rust crate with `#[rayx::native_module("spec")]`.
 
 - A call into a TS implementation from another thread costs an estimated 10 to 50 µs more when
   the engine is idle, or waits for its current turn; all TS work shares the UI thread, so the
-  docs and the `rayx` skill say to batch such calls or keep heavy work in Rust.
+  docs and the `tinto` skill say to batch such calls or keep heavy work in Rust.
 - Off the engine thread, the first read of a scoped or transient TS contract made there waits for
   the engine to link it; a factory running off the engine thread therefore never reads a TS
   contract's state, events or constants.

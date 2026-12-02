@@ -1,11 +1,11 @@
 // Previews for `GreetingCard` (`ComponentMeta`, docs/component-meta.md).
-import type { ComponentMeta } from "rayx/components";
+import type { ComponentMeta } from "tinto/components";
 import { GreetingCard } from "./GreetingCard";
 
 export default {
   id: "greeting-card",
   title: "Greeting Card",
-  description: "A pure-TSX card composed from RayX's component library (`rayx/components`).",
+  description: "A pure-TSX card composed from Tinto's component library (`tinto/components`).",
   group: "Components",
   component: GreetingCard,
   sections: [
@@ -15,7 +15,7 @@ export default {
       states: {
         Default: {
           props: {
-            title: "Welcome to RayX",
+            title: "Welcome to Tinto",
             body: "No app-owned Rust crate required.",
             actionLabel: "Get started",
             variant: "primary",
@@ -24,7 +24,7 @@ export default {
         Ghost: {
           props: {
             title: "Ghost action",
-            body: "Uses the ghost button variant from rayx/components.",
+            body: "Uses the ghost button variant from tinto/components.",
             actionLabel: "Learn more",
             variant: "ghost",
           },

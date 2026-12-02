@@ -4,22 +4,22 @@ Which context each modifier of the active theme document shows (`accent`, `densi
 and whether light/dark follows the color scheme shown or the app's choice, behind the `ThemeService` contract.
 
 When the service is registered, light/dark changes through it. Density, OS and contrast are not followed from the
-platform: an app picks them with `set_context`. Without the service, nothing picks: RayX's theme shows each
+platform: an app picks them with `set_context`. Without the service, nothing picks: Tinto's theme shows each
 modifier's default, `light` for its `colorMode`.
 
 ## Register
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::theme::ThemeService` (`rayx::app::services::theme`) |
-| Crate | `rayx_services_theme` (`rayx::services::theme`) |
+| Trait | `tinto_app::services::theme::ThemeService` (`tinto::app::services::theme`) |
+| Crate | `tinto_services_theme` (`tinto::services::theme`) |
 | Feature | `theme` |
 | Rust | `add_theme(configure)` (`ThemeAppBuilderExt`) |
 | TS | `addTheme(configure?)`, and the classes `ThemeService` and `ThemeOptions` |
 | Requires | `dyn PlatformInfoService` (`add_platform()`) |
 
 ```rust
-use rayx::prelude::*; // `ThemeAppBuilderExt`, with the `theme` feature
+use tinto::prelude::*; // `ThemeAppBuilderExt`, with the `theme` feature
 
 builder
     .add_platform()
@@ -29,27 +29,27 @@ builder
 ```
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform()
   .addTheme((options) => options.context("accent", "cyan"));
 ```
 
-`add_theme` registers RayX's implementation as the app's `dyn ThemeService`, replacing any earlier registration of
+`add_theme` registers Tinto's implementation as the app's `dyn ThemeService`, replacing any earlier registration of
 it, as a startup service: before the app is ready it applies the start contexts and the color mode to the surface's
 theme. It follows the color scheme of the app's [platform service](platform.md), which it requires and does not
 register: building without one fails, naming it. In TS, `addTheme` is there once the crate's set is registered
-(`#[rayx::native_module]` with the feature on, or `rayx_services_theme::register(registry)`). `rayx new`'s apps
+(`#[tinto::native_module]` with the feature on, or `tinto_services_theme::register(registry)`). `tinto new`'s apps
 register it.
 
 ## Configure
 
-`ThemeOptions` binds from the `RayX:Services:Theme` section (`THEME_CONFIG_PATH`), then the closure changes it (in TS,
+`ThemeOptions` binds from the `Tinto:Services:Theme` section (`THEME_CONFIG_PATH`), then the closure changes it (in TS,
 the callback's `colorMode(choice)`, `colorModeModifier(modifier, light, dark)` and `context(modifier, context)`, after
 configuration's):
 
 ```json
 {
-  "RayX": {
+  "Tinto": {
     "Services": {
       "Theme": {
         "colorMode": { "modifier": "colorMode", "light": "light", "dark": "dark", "choice": "System" },
@@ -65,12 +65,12 @@ configuration's):
 - `contexts` are the picks to apply at start, by modifier. A pick the active document lacks is logged once at startup
   and skipped.
 - `lookJson` / `lookAsset` binds a workspace `*.look.json` file mapping workspace tokens onto component `*Look`
-  structs (`nsh/core::Core`, `nsh/base::Base`, `rayx/components::Button`, etc.). In Rust, call
-  `options.look_json(...)` or `options.look_asset("themes/rayx.look.json")` (and `options.look_compiler(...)` for
+  structs (`nsh/core::Core`, `nsh/base::Base`, `tinto/components::Button`, etc.). In Rust, call
+  `options.look_json(...)` or `options.look_asset("themes/tinto.look.json")` (and `options.look_compiler(...)` for
   external component libraries); in TS, call `options.lookJson(...)` or
-  `options.lookAsset("themes/rayx.look.json")`. At theme load and on every modifier or token update, the theme
+  `options.lookAsset("themes/tinto.look.json")`. At theme load and on every modifier or token update, the theme
   service compiles `when`/`set` rules once into pre-baked `O(1)` lookup tables and registers `CoreLookProvider`,
-  `BaseLookProvider`, `RayXLookProvider`, `BlockEditorLookProvider`, and `NodeEditorLookProvider` on the surface.
+  `BaseLookProvider`, `TintoLookProvider`, `BlockEditorLookProvider`, and `NodeEditorLookProvider` on the surface.
 - Startup refuses, naming the entry: an empty name, the same context for light and dark, a `contexts` entry for the
   light/dark modifier (`colorMode.choice` sets it), an empty `lookAsset`, or invalid `lookJson`.
 - Keys match ignoring ASCII case, `_` and `-`; the modifier and context names in `contexts` are the document's, as
@@ -112,7 +112,7 @@ theme.set_context("density".into(), "touch".into()).await?;
 theme.set_color_mode(ColorModeChoice::Dark).await?;
 ```
 
-Components need none of this: they read their typed `*Look` from `RayXLookProvider` (and fall back to sensible neutral
+Components need none of this: they read their typed `*Look` from `TintoLookProvider` (and fall back to sensible neutral
 defaults when no look mapping is installed), updating reactively in `O(1)` when tokens, modifiers, or `*.look.json`
 change.
 
@@ -183,11 +183,11 @@ class MyTheme implements ThemeServiceContract {
   async setLookJson(json: string) { /* … */ }
 }
 
-new RayXAppBuilder().addSingletonAs(ThemeService, () => new MyTheme());
+new TintoAppBuilder().addSingletonAs(ThemeService, () => new MyTheme());
 ```
 
 Rust's helpers and the class then read its published state (a field left out is its default); what it throws reaches
 Rust as `ThemeError::Failed`.
 
-`rayx_app::testing::FakeTheme` is a fake of the contract, publishing the snapshot a test gives it, recording the
+`tinto_app::testing::FakeTheme` is a fake of the contract, publishing the snapshot a test gives it, recording the
 commands (`ThemeCall`) and refusing a modifier or context its snapshot lacks.

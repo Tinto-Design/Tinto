@@ -1,11 +1,11 @@
-// Runs in NSH's headless runner built from the `rayx` Rust nshm alone (no app-owned Rust crate).
+// Runs in NSH's headless runner built from the `tinto` Rust nshm alone (no app-owned Rust crate).
 import { expect, open, test } from "nsh/test";
 
-test("starts RayX from the rayx nshm and renders rayx/components", async () => {
+test("starts Tinto from the tinto nshm and renders tinto/components", async () => {
   const app = await open("./App.tsx");
   await app.waitFor("text:Ready");
-  expect(app.texts()).toContain("RayX TSX nshm Example");
-  expect(app.texts()).toContain("Pure TSX with RayX nshm");
+  expect(app.texts()).toContain("Tinto TSX nshm Example");
+  expect(app.texts()).toContain("Pure TSX with Tinto nshm");
   expect(
     app.texts().some((line) => line === "theme light" || line === "theme dark"),
   ).toBe(true);

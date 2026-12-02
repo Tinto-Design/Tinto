@@ -1,0 +1,5 @@
+{
+  "name": "ForkApp",
+  "id": "dev.tinto.fork-app",
+  "rust": ["."]
+}

@@ -6,24 +6,24 @@ Which action a key sequence or pointer gesture runs in a context, behind the `In
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::input_map::InputMapService` (`rayx::app::services::input_map`) |
-| Crate | `rayx_services_input_map` (`rayx::services::input_map`) |
+| Trait | `tinto_app::services::input_map::InputMapService` (`tinto::app::services::input_map`) |
+| Crate | `tinto_services_input_map` (`tinto::services::input_map`) |
 | Feature | `input_map` |
 | Rust | `add_input_map(configure)` (`InputMapAppBuilderExt`) |
 | TS | `addInputMap((options) => ..)`, and the class `InputMapService` |
 | Requires | `dyn KeyValueStore` (`add_storage()`) |
 
 ```rust
-use rayx_services_input_map::InputMapAppBuilderExt as _;
-use rayx_services_storage::StorageAppBuilderExt as _;
+use tinto_services_input_map::InputMapAppBuilderExt as _;
+use tinto_services_storage::StorageAppBuilderExt as _;
 
-let builder = RayXAppBuilder::new().add_storage().add_input_map(|options| {
+let builder = TintoAppBuilder::new().add_storage().add_input_map(|options| {
     options.bind_key("editor", "cmd-s", "file::save");
 });
 ```
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addStorage()
   .addInputMap((options) => options.bindKey("editor", "cmd-s", "file::save"))
@@ -31,18 +31,18 @@ new RayXAppBuilder()
   .then((services) => { /* resolve InputMapService here */ });
 ```
 
-`add_input_map(..)` registers RayX's implementation as the app's `dyn InputMapService`, replacing any earlier
+`add_input_map(..)` registers Tinto's implementation as the app's `dyn InputMapService`, replacing any earlier
 registration of it. It is a startup service that reads the user's bindings from the app's `dyn KeyValueStore` when
 the app starts, after the store initializes. It requires a [key-value store](storage.md) (`add_storage()`, or the
 app's own `dyn KeyValueStore`) and registers none: building without one fails naming `add_storage()`. TS's
 `bindKey(context, sequence, action)` returns the options, so calls chain.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `input_map` feature on, or
-`rayx_services_input_map::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `input_map` feature on, or
+`tinto_services_input_map::register(registry)` by hand.
 
 ## Configure
 
-`InputMapOptions` bind from `RayX:Services:InputMap` (`INPUT_MAP_OPTIONS_SECTION`), then the closure changes them;
+`InputMapOptions` bind from `Tinto:Services:InputMap` (`INPUT_MAP_OPTIONS_SECTION`), then the closure changes them;
 an invalid or duplicate binding fails startup. They hold the framework's bindings (`framework`), the
 application's (`application`, which `bind_key(context, sequence, action)` and
 `bind_key_with(context, sequence, action, |entry| ..)` add to), and an optional `application_asset` path
@@ -51,7 +51,7 @@ JSON is read from the app's `dyn AssetService` at startup (after `AssetService` 
 default bindings (accepting either a full `InputMapDocument` or `{ "entries": [...] }`):
 
 ```json
-{ "RayX": { "Services": { "InputMap": { "framework": [
+{ "Tinto": { "Services": { "InputMap": { "framework": [
   { "context": "", "binding": { "kind": "keyboard", "value": "mod-q" }, "action": "app::quit" }
 ] } } } }
 ```
@@ -110,7 +110,7 @@ Rust helpers on `dyn InputMapService`:
 ## Use
 
 ```rust
-use rayx::app::services::input_map::{InputBinding, InputMapDocument, InputMapEntry, InputMapService, InputMapSource};
+use tinto::app::services::input_map::{InputBinding, InputMapDocument, InputMapEntry, InputMapService, InputMapSource};
 
 let input = services.required_service::<dyn InputMapService>()?;
 let binding = InputBinding::Keyboard("cmd-s".into());
@@ -131,8 +131,8 @@ itself (`valid_key_sequence`). The service resolves bindings itself, so any UI l
 
 ## On NSH
 
-RayX's implementation keeps the user's document as JSON in the app's `dyn KeyValueStore`, in the bucket
-`rayx.input-map` under the key `user-document` (`INPUT_MAP_STORAGE_BUCKET`, `INPUT_MAP_USER_DOCUMENT_KEY`): with
+Tinto's implementation keeps the user's document as JSON in the app's `dyn KeyValueStore`, in the bucket
+`tinto.input-map` under the key `user-document` (`INPUT_MAP_STORAGE_BUCKET`, `INPUT_MAP_USER_DOCUMENT_KEY`): with
 `add_storage()`, in NSH's storage. It reads it when the app starts and writes it on every `apply_user_document`
 before it becomes current; one load or apply follows another. It holds no NSH state of its own: the components that
 see keystrokes and gestures ask it what they run.
@@ -186,7 +186,7 @@ So `shift-mod-P` and `platform-shift-p` both normalize to `mod-shift-p`, `cmd-sh
 a user's `unbind` of `super-shift-p` removes `cmd-shift-p`, and one document that binds two spellings of the same
 normalized sequence in one context has a duplicate binding.
 
-Helper functions in `rayx_app::services::input_map`:
+Helper functions in `tinto_app::services::input_map`:
 
 - `resolve_key_sequence_for_platform(sequence, apple)`: expands `mod` to `cmd` when `apple` is `true` or `ctrl` when
   `false`, then re-normalizes (deduplicating e.g. `mod-ctrl-a` on non-Apple -> `ctrl-a`).
@@ -197,7 +197,7 @@ Helper functions in `rayx_app::services::input_map`:
 ## Replace it
 
 An app may register its own `dyn InputMapService` in place of `add_input_map(..)` (it then needs no key-value store);
-the class `InputMapService` wraps it. To keep RayX's input map but the user's document elsewhere, register the app's
+the class `InputMapService` wraps it. To keep Tinto's input map but the user's document elsewhere, register the app's
 own `dyn KeyValueStore` instead ([storage](storage.md#replace-it)).
 
 ```rust
@@ -208,7 +208,7 @@ One that must load at the start registers itself with `add_startup_singleton_for
 as `add_input_map(..)` does: the trait and a startup service registered as it
 (`builder.add_startup_singleton_for::<dyn InputMapService, _>(Arc::new(MyInputMap::new()))`, `MyInputMap` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_input_map(..)`, the app's own replaces it completely: RayX's never starts.
+after `add_input_map(..)`, the app's own replaces it completely: Tinto's never starts.
 
 In TS, a class implementing `InputMapServiceContract`, registered under `InputMapService`: its state a
 `ContractState`, the commands `async` methods. Values cross as the JSON of the Rust types (snake_case fields).
@@ -236,12 +236,12 @@ class MyInputMap implements InputMapServiceContract {
   }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addStartupSingletonAs(InputMapService, () => new MyInputMap())
   .start()
-  .then((services) => { /* RayX's InputMapService class wraps MyInputMap */ });
+  .then((services) => { /* Tinto's InputMapService class wraps MyInputMap */ });
 ```
 
-For tests, `rayx_app::testing::FakeInputMap` publishes the state a test gives it (`publish`) and records the loads
+For tests, `tinto_app::testing::FakeInputMap` publishes the state a test gives it (`publish`) and records the loads
 (`loads()`) and the documents applied (`applied()`).

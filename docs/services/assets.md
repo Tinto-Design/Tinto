@@ -1,34 +1,34 @@
 # Assets
 
 The files the app's packages ship in their `assets/` directories, as the platform lists them or a manifest does, served
-as `asset:/` URLs: the app's own, and those of every UI set the app serves (a library's, such as RayX's components),
+as `asset:/` URLs: the app's own, and those of every UI set the app serves (a library's, such as Tinto's components),
 without the app naming their packages.
 
 ## Register
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::assets::AssetService` (`rayx::app::services::assets`) |
-| Crate | `rayx_services_assets` (`rayx::services::assets`) |
+| Trait | `tinto_app::services::assets::AssetService` (`tinto::app::services::assets`) |
+| Crate | `tinto_services_assets` (`tinto::services::assets`) |
 | Feature | `assets` (default) |
 | Rust | `add_assets(..)`, `add_asset_files(files)`, `add_bundled_assets(uris)` (`AssetAppBuilderExt`) |
 | TS | `addAssets(..)`, and the class `AssetService` |
 | Requires | nothing |
 
 ```rust
-use rayx::prelude::*; // AssetAppBuilderExt, with the `assets` feature
+use tinto::prelude::*; // AssetAppBuilderExt, with the `assets` feature
 
-let builder = RayXAppBuilder::new()
+let builder = TintoAppBuilder::new()
     .add_assets(|options| {
         options.package("my-app").package("shared"); // packages whose manifests are read
     })
     .add_asset_files(assets!()); // the files this crate ships, as NSH lists them for its UI set
-// TS: new RayXAppBuilder().addAssets((options) => { options.package("my-app"); })
+// TS: new TintoAppBuilder().addAssets((options) => { options.package("my-app"); })
 ```
 
-`add_assets(configure)` registers RayX's implementation as the app's `dyn AssetService`, replacing any earlier
+`add_assets(configure)` registers Tinto's implementation as the app's `dyn AssetService`, replacing any earlier
 registration of it: a startup service (keyed `dyn AssetService`) that reads the packages' manifests and the files the
-app's UI sets ship into the catalog when the app starts. The app's start requires a `dyn AssetService`, RayX's or the
+app's UI sets ship into the catalog when the app starts. The app's start requires a `dyn AssetService`, Tinto's or the
 app's own; [fonts](fonts.md) and [i18n](i18n.md) require one too.
 
 `add_asset_files(files)` (NSH's `assets!()`) and `add_bundled_assets(uris)` (any list of `asset:/@<package>/<path>`
@@ -38,7 +38,7 @@ asset options' packages, in the order their files are added. TS has no counterpa
 ## The sets' files
 
 Every file a UI set the app serves ships (`registry.assets(assets!())` in the set: the app's crate's, and a library's
-set its set serves, such as RayX's `rayx/components`) is in the catalog with nothing named: on NSH the catalog reads
+set its set serves, such as Tinto's `tinto/components`) is in the catalog with nothing named: on NSH the catalog reads
 NSH's `served_asset_files()` on the engine thread (through the surface's engine runner) when it loads. Their packages
 come after the asset options' packages and the ones `add_asset_files` and `add_bundled_assets` add, so the app's own
 files win a path without a package; a served package's manifest (`assets.toml`) is read only when the package ships
@@ -54,12 +54,12 @@ Two ways to reach such a file:
 - **Looked up at run time**, through this service: the catalog, its metadata and queries, `uri(path)`, `load_bytes`.
   Use it when the file is chosen while the app runs (by a tag, a locale, a name from data).
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `assets` feature on, or
-`rayx_services_assets::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `assets` feature on, or
+`tinto_services_assets::register(registry)` by hand.
 
 ## Configure
 
-`AssetOptions` bind from `RayX:Services:Assets` (`ASSET_OPTIONS_SECTION`), then the closure changes them and they are
+`AssetOptions` bind from `Tinto:Services:Assets` (`ASSET_OPTIONS_SECTION`), then the closure changes them and they are
 validated at the start:
 
 - `packages`: the packages whose manifests are read, the app's own first; `package(name)` adds one;
@@ -69,7 +69,7 @@ validated at the start:
 - `byte_cache_budget`: how many bytes of read files stay in memory, 16 MiB (`DEFAULT_ASSET_BYTE_CACHE_BUDGET`).
 
 ```json
-{ "RayX": { "Services": { "Assets": { "packages": ["my-app"], "byteCacheBudget": 1048576 } } } }
+{ "Tinto": { "Services": { "Assets": { "packages": ["my-app"], "byteCacheBudget": 1048576 } } } }
 ```
 
 TS's options object has `package(name)` only.
@@ -119,7 +119,7 @@ alias = "brand/logo.svg"
 - **Build-context predicates (`when`) & `alias`**: `when = { platform = ["ios", "macos"], brand = "acme" }` declares
   build-time inclusion criteria (single string or list of strings, normalized to `Vec<String>`). `alias = "brand/logo.svg"`
   gives mutually exclusive `when` entries a shared logical path override. Forward context flags via
-  `rayx app run|build|package --context <key=val> --profile <name>`.
+  `tinto app run|build|package --context <key=val> --profile <name>`.
 - **Density variants**: `@1.5x`, `@2x`, `@3x`, and `@4x` file names (as NSH's images load them), declared with `scales`
   or listed and folded into their base. Supported for `image` and raster (`png`/`webp`) `icon` and `illustration`
   assets (`AssetKind::has_density_variants_for_path`); SVG icons and illustrations ignore `scales`.
@@ -161,7 +161,7 @@ Rust helpers, on `dyn AssetService`, synchronous except `load_json`:
 ## Use
 
 ```rust
-use rayx::app::services::assets::AssetService;
+use tinto::app::services::assets::AssetService;
 
 let assets = services.required_service::<dyn AssetService>()?;
 let url = assets.uri("images/logo.png")?;                // asset:/@my-app/images/logo.png
@@ -170,15 +170,15 @@ let text = assets.load_text("notes/welcome.md".into()).await?;
 let settings: Settings = assets.load_json("data/settings.json").await?;
 ```
 
-Kinds and MIME types come from file names. RayX's implementation keeps what it reads within the byte budget.
+Kinds and MIME types come from file names. Tinto's implementation keeps what it reads within the byte budget.
 
 ## On NSH
 
 NSH packages each crate's `assets/` and serves `asset:/` URLs itself (from the app's package on a device, the dev
-server during `nsh run`, the page's assets on the web), and RayX's implementation reads them with NSH's `fetch`
+server during `nsh run`, the page's assets on the web), and Tinto's implementation reads them with NSH's `fetch`
 through the surface's engine runner, so the same code reads them on every platform and from any thread. The list of
 the files the served sets ship is the engine's (`served_asset_files()`, in its context on its thread), read the same
-way (a test over `rayx_services_assets::testing::MemoryAssetReader` lists its own with `serve`). Assets are
+way (a test over `tinto_services_assets::testing::MemoryAssetReader` lists its own with `serve`). Assets are
 read-only, and a session restart reads them again (no hot reload).
 
 ## TSX
@@ -199,7 +199,7 @@ function logoUrl(services: ServiceProvider) {
 ## Replace it
 
 An app may keep its files elsewhere (embedded, downloaded) by registering its own `dyn AssetService` in place of
-`add_assets(..)`. RayX's [fonts](fonts.md) and [i18n](i18n.md) then read the app's own assets, the host starts with
+`add_assets(..)`. Tinto's [fonts](fonts.md) and [i18n](i18n.md) then read the app's own assets, the host starts with
 it, and the class `AssetService` wraps it.
 
 ```rust
@@ -207,10 +207,10 @@ builder.add_singleton_as::<dyn AssetService>(Arc::new(MyAssets::new()) as Arc<dy
 ```
 
 One that loads its catalog at the start registers itself with `add_startup_singleton_for` in place of `add_singleton_as`,
-as `add_assets(..)` does: the trait and a startup service registered as it, which RayX's fonts wait for
+as `add_assets(..)` does: the trait and a startup service registered as it, which Tinto's fonts wait for
 (`builder.add_startup_singleton_for::<dyn AssetService, _>(Arc::new(MyAssets::new()))`, `MyAssets` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_assets(..)`, the app's own replaces it completely: RayX's never starts.
+after `add_assets(..)`, the app's own replaces it completely: Tinto's never starts.
 
 In TS, a class implementing `AssetServiceContract`, registered under `AssetService`: `catalog` a `ContractState`
 (`null` until loaded, then the JSON of an `AssetCatalog`: `{ packages, entries, diagnostics }`, `entries` keyed by
@@ -231,14 +231,14 @@ class MyAssets implements AssetServiceContract {
   clearCache() {}
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform()
   .addSuspension()
   .addStartupSingletonAs(AssetService, () => new MyAssets())
   .addFonts()
   .start()
-  .then((services) => { /* RayX's AssetService class wraps MyAssets */ });
+  .then((services) => { /* Tinto's AssetService class wraps MyAssets */ });
 ```
 
-For tests, `rayx_app::testing::FakeAssets` serves a catalog and files from memory (`file`) and records what it is
+For tests, `tinto_app::testing::FakeAssets` serves a catalog and files from memory (`file`) and records what it is
 asked to load.

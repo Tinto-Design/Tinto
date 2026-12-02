@@ -1,6 +1,6 @@
 # release-plz: keeps a release pull request with the version bump and the CHANGELOG.md section
 # open on `main`; merging it pushes the tag `vX.Y.Z`, which starts dist's Release workflow
-# (`.github/workflows/release.yml`): dist, not release-plz, builds the `rayx` binaries and creates
+# (`.github/workflows/release.yml`): dist, not release-plz, builds the `tinto` binaries and creates
 # the GitHub Release whose notes are that section. See docs/releasing.md.
 #
 # 0.x policy: `fix`, `perf` and `feat` bump the patch (0.4.0 -> 0.4.1); a breaking change (`!`
@@ -23,187 +23,194 @@ semver_check = false
 # along in the next one.
 release_commits = "^(feat|fix|perf)"
 
-# One release unit: the crates inherit `[workspace.package] version`, `rayx_app_nsh` builds on
-# `rayx_app`, the service crates (`rayx_services_*`) build on both, the layers re-export `rayx_app_macros`' derive, the `rayx`
-# umbrella re-exports them all and `rayx-cli` scaffolds apps on the same tag, so they share one
+# One release unit: the crates inherit `[workspace.package] version`, `tinto_app_nsh` builds on
+# `tinto_app`, the service crates (`tinto_services_*`) build on both, the layers re-export `tinto_app_macros`' derive, the `tinto`
+# umbrella re-exports them all and `tinto-cli` scaffolds apps on the same tag, so they share one
 # version (the version group), one tag `vX.Y.Z`, one GitHub Release and one root CHANGELOG.md,
-# all owned by `rayx_app`, the core.
+# all owned by `tinto_app`, the core.
 [[package]]
-name = "rayx_app"
+name = "tinto_app"
 changelog_path = "./CHANGELOG.md"
 changelog_include = [
-    "rayx",
-    "rayx_app_nsh",
-    "rayx_app_macros",
-    "rayx-cli",
-    "rayx_components",
-    "rayx_devtools_protocol",
-    "rayx_services_application_configuration",
-    "rayx_services_assets",
-    "rayx_services_fonts",
-    "rayx_services_history",
-    "rayx_services_i18n",
-    "rayx_services_input_map",
-    "rayx_services_navigation",
-    "rayx_services_operations",
-    "rayx_services_platform",
-    "rayx_services_selection",
-    "rayx_services_storage",
-    "rayx_services_suspension",
-    "rayx_services_theme",
+    "tinto",
+    "tinto_app_nsh",
+    "tinto_app_macros",
+    "tinto-cli",
+    "tinto_components",
+    "tinto_components_blockeditor",
+    "tinto_components_nodeeditor",
+    "tinto_devtools_protocol",
+    "tinto_services_application_configuration",
+    "tinto_services_assets",
+    "tinto_services_commands",
+    "tinto_services_fonts",
+    "tinto_services_history",
+    "tinto_services_i18n",
+    "tinto_services_input_map",
+    "tinto_services_logging",
+    "tinto_services_navigation",
+    "tinto_services_operations",
+    "tinto_services_platform",
+    "tinto_services_selection",
+    "tinto_services_sqlite",
+    "tinto_services_storage",
+    "tinto_services_storage_sqlite",
+    "tinto_services_suspension",
+    "tinto_services_theme",
+    "tinto_sqlite_engine",
 ]
-version_group = "rayx"
+version_group = "tinto"
 
 [[package]]
-name = "rayx_app_macros"
-version_group = "rayx"
-# Released under `rayx_app`'s tag and changelog. It keeps the inherited `git_tag_name`: in
+name = "tinto_app_macros"
+version_group = "tinto"
+# Released under `tinto_app`'s tag and changelog. It keeps the inherited `git_tag_name`: in
 # git-only mode that template is how it finds its previous version (`v*` tags).
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_app_nsh"
-version_group = "rayx"
-# The NSH host, like `rayx_app_macros`.
+name = "tinto_app_nsh"
+version_group = "tinto"
+# The NSH host, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx"
-version_group = "rayx"
-# The umbrella crate, like `rayx_app_macros`.
+name = "tinto"
+version_group = "tinto"
+# The umbrella crate, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_components"
-version_group = "rayx"
-# RayX's component library and theme, like `rayx_app_macros`.
+name = "tinto_components"
+version_group = "tinto"
+# Tinto's component library and theme, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_application_configuration"
-version_group = "rayx"
-# RayX's application configuration, like `rayx_app_macros`.
+name = "tinto_services_application_configuration"
+version_group = "tinto"
+# Tinto's application configuration, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_assets"
-version_group = "rayx"
-# RayX's asset service, like `rayx_app_macros`.
+name = "tinto_services_assets"
+version_group = "tinto"
+# Tinto's asset service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_fonts"
-version_group = "rayx"
-# RayX's font service, like `rayx_app_macros`.
+name = "tinto_services_fonts"
+version_group = "tinto"
+# Tinto's font service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_history"
-version_group = "rayx"
-# RayX's history, like `rayx_app_macros`.
+name = "tinto_services_history"
+version_group = "tinto"
+# Tinto's history, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_i18n"
-version_group = "rayx"
-# RayX's i18n service, like `rayx_app_macros`.
+name = "tinto_services_i18n"
+version_group = "tinto"
+# Tinto's i18n service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_input_map"
-version_group = "rayx"
-# RayX's input map, like `rayx_app_macros`.
+name = "tinto_services_input_map"
+version_group = "tinto"
+# Tinto's input map, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_navigation"
-version_group = "rayx"
-# RayX's navigation service, like `rayx_app_macros`.
+name = "tinto_services_navigation"
+version_group = "tinto"
+# Tinto's navigation service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_operations"
-version_group = "rayx"
-# RayX's operation service, like `rayx_app_macros`.
+name = "tinto_services_operations"
+version_group = "tinto"
+# Tinto's operation service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_platform"
-version_group = "rayx"
-# RayX's platform service, like `rayx_app_macros`.
+name = "tinto_services_platform"
+version_group = "tinto"
+# Tinto's platform service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_selection"
-version_group = "rayx"
-# RayX's selection service, like `rayx_app_macros`.
+name = "tinto_services_selection"
+version_group = "tinto"
+# Tinto's selection service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_storage"
-version_group = "rayx"
-# RayX's storage service, like `rayx_app_macros`.
+name = "tinto_services_storage"
+version_group = "tinto"
+# Tinto's storage service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_suspension"
-version_group = "rayx"
-# RayX's suspension service, like `rayx_app_macros`.
+name = "tinto_services_suspension"
+version_group = "tinto"
+# Tinto's suspension service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx_services_theme"
-version_group = "rayx"
-# RayX's theme service, like `rayx_app_macros`.
+name = "tinto_services_theme"
+version_group = "tinto"
+# Tinto's theme service, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false
 
 [[package]]
-name = "rayx-gallery"
-version_group = "rayx"
+name = "tinto-gallery"
+version_group = "tinto"
 # The gallery app's crate (`examples/gallery/native`): it takes the workspace's version, and is
 # never released. No `v*` tag has it and none will, so this name, which matches no tag, keeps
 # release-plz from looking for it in the previous release's tag (docs/releasing.md). Keep it.
-git_tag_name = "rayx-gallery-v{{ version }}"
+git_tag_name = "tinto-gallery-v{{ version }}"
 release = false
 
 [[package]]
-name = "rayx-cli"
-version_group = "rayx"
-# The `rayx` command-line tool, like `rayx_app_macros`; dist builds and publishes its binaries for the
+name = "tinto-cli"
+version_group = "tinto"
+# The `tinto` command-line tool, like `tinto_app_macros`; dist builds and publishes its binaries for the
 # tag.
 git_tag_enable = false
 git_release_enable = false
@@ -212,8 +219,8 @@ changelog_update = false
 [changelog]
 header = """# Changelog
 
-All notable changes to `rayx`, `rayx_app`, `rayx_core`, `rayx_runtime`, `rayx_app_macros` and
-`rayx-cli` (the `rayx` command-line tool) are documented in this file. They share one version and
+All notable changes to `tinto`, `tinto_app`, `tinto_core`, `tinto_runtime`, `tinto_app_macros` and
+`tinto-cli` (the `tinto` command-line tool) are documented in this file. They share one version and
 one release tag `vX.Y.Z`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the crates follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). It is generated from
@@ -261,9 +268,65 @@ commit_parsers = [
 ]
 
 [[package]]
-name = "rayx_devtools_protocol"
-version_group = "rayx"
-# The agent protocol of the dev tools, like `rayx_app_macros`.
+name = "tinto_devtools_protocol"
+version_group = "tinto"
+# The agent protocol of the dev tools, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_components_blockeditor"
+version_group = "tinto"
+# Tinto's block editor components, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_components_nodeeditor"
+version_group = "tinto"
+# Tinto's node editor components, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_services_commands"
+version_group = "tinto"
+# Tinto's commands service, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_services_logging"
+version_group = "tinto"
+# Tinto's logging service, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_services_sqlite"
+version_group = "tinto"
+# Tinto's SQLite service, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_services_storage_sqlite"
+version_group = "tinto"
+# Tinto's SQLite storage backend, like `tinto_app_macros`.
+git_tag_enable = false
+git_release_enable = false
+changelog_update = false
+
+[[package]]
+name = "tinto_sqlite_engine"
+version_group = "tinto"
+# Tinto's SQLite engine, like `tinto_app_macros`.
 git_tag_enable = false
 git_release_enable = false
 changelog_update = false

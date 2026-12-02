@@ -6,27 +6,27 @@ The device and the user's settings, as a snapshot that changes while the app run
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::platform::PlatformInfoService` (`rayx::app::services::platform`) |
-| Crate | `rayx_services_platform` (`rayx::services::platform`) |
+| Trait | `tinto_app::services::platform::PlatformInfoService` (`tinto::app::services::platform`) |
+| Crate | `tinto_services_platform` (`tinto::services::platform`) |
 | Feature | `platform` (default) |
 | Rust | `add_platform()` (`PlatformAppBuilderExt`) |
 | TS | `addPlatform()`, and the class `PlatformInfoService` |
 | Requires | nothing |
 
 ```rust
-use rayx::prelude::*; // PlatformAppBuilderExt, with the `platform` feature
+use tinto::prelude::*; // PlatformAppBuilderExt, with the `platform` feature
 
-let builder = RayXAppBuilder::new().add_platform();
-// TS: new RayXAppBuilder().addPlatform()
+let builder = TintoAppBuilder::new().add_platform();
+// TS: new TintoAppBuilder().addPlatform()
 ```
 
-`add_platform()` registers RayX's implementation as the app's `dyn PlatformInfoService`, replacing any earlier
+`add_platform()` registers Tinto's implementation as the app's `dyn PlatformInfoService`, replacing any earlier
 registration of it: a startup service (keyed `dyn PlatformInfoService`) that publishes NSH's environment when it
-initializes and keeps it current from then on. The app's start requires a `dyn PlatformInfoService`, RayX's or the
+initializes and keeps it current from then on. The app's start requires a `dyn PlatformInfoService`, Tinto's or the
 app's own; [application configuration](application-configuration.md) and [i18n](i18n.md) require one too.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `platform` feature on, or
-`rayx_services_platform::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `platform` feature on, or
+`tinto_services_platform::register(registry)` by hand.
 
 ## The contract
 
@@ -38,7 +38,7 @@ Published state:
 
 Rust helpers:
 
-- `on_ready_when_platform(predicate, hook)` (`rayx_app::services::platform::PlatformReadyAppBuilderExt`, on the app
+- `on_ready_when_platform(predicate, hook)` (`tinto_app::services::platform::PlatformReadyAppBuilderExt`, on the app
   builder): runs `hook` once the app is ready when `predicate` holds for the snapshot then; without a platform service
   it does not run ([Startup](../startup.md)).
 - On the snapshot: `primary_display()`, `display(id)`, `window_display()`, `orientation()`, and
@@ -67,7 +67,7 @@ A TV (an Android TV, a TV's browser, Tizen) has the `Tv` form factor: no pointer
 ## Use
 
 ```rust
-use rayx::app::services::platform::PlatformInfoService;
+use tinto::app::services::platform::PlatformInfoService;
 
 let platform = services.required_service::<dyn PlatformInfoService>()?;
 let snapshot = platform.platform().get(); // Arc<PlatformSnapshot>
@@ -79,7 +79,7 @@ A listener hears each snapshot published after it subscribed, not the one now. I
 
 ## On NSH
 
-Every surface (window) has its own root provider, so a surface's service describes that surface. RayX's
+Every surface (window) has its own root provider, so a surface's service describes that surface. Tinto's
 implementation publishes NSH's environment as it initializes, so a startup service that depends on
 `dyn PlatformInfoService` sees the device and the user's settings, and follows it from then on, in Rust and TSX apps
 alike.
@@ -92,7 +92,7 @@ from `shaders_available()` and `can_pick_screen_color()`, and web views from wha
 service initialized (`web_view_available()`, `web_evaluate_available()`, `web_input_available()`). NSH reports no high-contrast setting and gives Rust code no user-writable directory: apps write
 through [storage](storage.md).
 
-`rayx_services_platform::platform_snapshot()` reads NSH's environment as a snapshot now, on the engine thread.
+`tinto_services_platform::platform_snapshot()` reads NSH's environment as a snapshot now, on the engine thread.
 
 ## TSX
 
@@ -117,7 +117,7 @@ function followPlatform(services: ServiceProvider) {
 ## Replace it
 
 An app may describe the platform itself (a host outside NSH, a test) by registering its own `dyn PlatformInfoService`
-in place of `add_platform()`. RayX's [application configuration](application-configuration.md) and [i18n](i18n.md)
+in place of `add_platform()`. Tinto's [application configuration](application-configuration.md) and [i18n](i18n.md)
 then follow it, the host starts with it, and the class `PlatformInfoService` wraps it.
 
 ```rust
@@ -130,7 +130,7 @@ One that must initialize at the start registers itself with `add_startup_singlet
 as `add_platform()` does: the trait and a startup service registered as it, so the services that depend on that key wait for it
 (`builder.add_startup_singleton_for::<dyn PlatformInfoService, _>(Arc::new(MyPlatform::new()))`, `MyPlatform` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_platform()`, the app's own replaces it completely: RayX's never starts.
+after `add_platform()`, the app's own replaces it completely: Tinto's never starts.
 
 In TS, a class implementing `PlatformInfoServiceContract`, registered under `PlatformInfoService`: `platform` a
 `ContractState` holding a whole snapshot (the JSON of `PlatformSnapshot`).
@@ -146,14 +146,14 @@ class MyPlatform implements PlatformInfoServiceContract {
   }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addStartupSingletonAs(PlatformInfoService, () => new MyPlatform())
   .addSuspension()
   .addAssets()
   .addFonts()
   .start()
-  .then((services) => { /* RayX's PlatformInfoService class wraps MyPlatform */ });
+  .then((services) => { /* Tinto's PlatformInfoService class wraps MyPlatform */ });
 ```
 
-`addSingletonAs` registers one that needs no initialization. For tests, `rayx_app::testing::FakePlatform` publishes
+`addSingletonAs` registers one that needs no initialization. For tests, `tinto_app::testing::FakePlatform` publishes
 the snapshot the test gives it (`publish`, `modify`).

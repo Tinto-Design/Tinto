@@ -2,10 +2,10 @@
   "version": 2,
   "packages": [
     {
-      "name": "rayx",
+      "name": "tinto",
       "version": "0.13.1",
-      "path": "../../crates/rayx",
-      "module": "rayx"
+      "path": "../../crates/tinto",
+      "module": "tinto"
     }
   ]
 }

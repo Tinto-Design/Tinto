@@ -1,12 +1,12 @@
 # Component meta files
 
 A component's previews are the states a design tool or a gallery shows it in. They are declared in a
-`*.meta.tsx` file beside the component, as plain data typed with `ComponentMeta<C>`, which RayX's component library
-exports from its set, `rayx/components` (`rayx::components::meta::COMPONENT_META`), served by every app's set:
+`*.meta.tsx` file beside the component, as plain data typed with `ComponentMeta<C>`, which Tinto's component library
+exports from its set, `tinto/components` (`tinto::components::meta::COMPONENT_META`), served by every app's set:
 
 ```tsx
 // src/components/Card.meta.tsx
-import type { ComponentMeta } from "rayx/components";
+import type { ComponentMeta } from "tinto/components";
 import { Card } from "./Card";
 
 export default {
@@ -27,7 +27,7 @@ export default {
 - `description`: what the component is for, in Markdown, which a tool shows above its states; left out, it has none.
 - `tags`: words in lower case to find it by, any number of them, `tags: ["form", "auth"]`; left out, it has none.
 - `component`: the component, imported by name from its module (a TSX file of the app, the app's native module for a
-  Rust component of its own, or a library's set: `import { Button } from "rayx/components"`).
+  Rust component of its own, or a library's set: `import { Button } from "tinto/components"`).
 - `states`: each named state's `props` (`MetaState<P>`, `Partial` of the component's props); props left out keep
   the component's defaults. A state may add `services`, the services it shows its data with
   ([below](#design-services)).
@@ -104,14 +104,14 @@ registers the design implementations of the app's view models and services, for 
 
 ```ts
 // App.ts
-export function configure(builder: RayXAppBuilder): RayXAppBuilder {
+export function configure(builder: TintoAppBuilder): TintoAppBuilder {
   return builder
     .addPlatform().addSuspension().addAssets().addFonts()
     .addSingletonAs(TripService, () => new DefaultTripService())
     .addScopedAs(TripViewModel, (services) => new DefaultTripViewModel(services.getRequiredService(TripService)));
 }
 
-export function configurePreviews(builder: RayXAppBuilder): RayXAppBuilder {
+export function configurePreviews(builder: TintoAppBuilder): TintoAppBuilder {
   return builder
     .addSingletonAs(TripService, () => new DesignTripService())        // fake data, or a development service's
     .addSingletonAs(TripStore, () => new InMemoryTripStore());         // never the app's persistent store
@@ -131,7 +131,7 @@ belong to the root.
 
 ```tsx
 // src/screens/Trip.meta.tsx
-import type { ComponentMeta } from "rayx/components";
+import type { ComponentMeta } from "tinto/components";
 import { Trip } from "./Trip";
 import { DesignTripViewModel, TripViewModel } from "./TripViewModel";
 
@@ -152,8 +152,8 @@ export default {
 The order of composition, for each instance: `configure`, `configurePreviews`, the state's `services`, then the
 state's `props`.
 
-An app composed in Rust (its root is `RayXAppBuilder::new()….start()`) puts `configure` and `configurePreviews` in an
-`App.ts` beside its `App.tsx` all the same, composing through the TS builder and its extensions: RayX's builder
+An app composed in Rust (its root is `TintoAppBuilder::new()….start()`) puts `configure` and `configurePreviews` in an
+`App.ts` beside its `App.tsx` all the same, composing through the TS builder and its extensions: Tinto's builder
 methods are its camelCase twins, and the app's own Rust extensions are exported to TS with `#[app_extension]`
 (`addWeather()`), so `configure` registers what the Rust root does and `configurePreviews` replaces it.
 
@@ -188,7 +188,7 @@ readonly ComponentMeta<any>[]`):
 
 ```tsx
 // src/screens/TripPlanner.meta.tsx
-import type { ComponentMeta, ComponentMetaExport } from "rayx/components";
+import type { ComponentMeta, ComponentMetaExport } from "tinto/components";
 import { Hero, Stat, TripPlanner } from "./TripPlanner";
 
 export default [
@@ -237,12 +237,12 @@ export default {
 ## A library's meta files
 
 A library of components ships its meta files beside each component in its own crate, importing the component and
-`ComponentMeta` from the library's set (its specifier, not an app's), with ids unique within the library's package. RayX's
-own components ship theirs with RayX: `crates/rayx_components/src/button.meta.tsx` beside `button.rs`.
+`ComponentMeta` from the library's set (its specifier, not an app's), with ids unique within the library's package. Tinto's
+own components ship theirs with Tinto: `crates/tinto_components/src/button.meta.tsx` beside `button.rs`.
 
 ```tsx
-// crates/rayx_components/src/button.meta.tsx (an excerpt)
-import { Button, type ComponentMeta } from "rayx/components";
+// crates/tinto_components/src/button.meta.tsx (an excerpt)
+import { Button, type ComponentMeta } from "tinto/components";
 
 export default {
   id: "button",
@@ -273,11 +273,11 @@ export default {
 
 The files ship in the crate's source (its package keeps them), and every app serves the library's set, so a tool can
 show the library's components in their states beside the app's own, reading the files from the crate as Cargo has it;
-an app writes no meta files for RayX's components. A new component of RayX lands with its
-meta file: `crates/rayx_components/tests/meta_files.rs` checks that every component the set registers has a
+an app writes no meta files for Tinto's components. A new component of Tinto lands with its
+meta file: `crates/tinto_components/tests/meta_files.rs` checks that every component the set registers has a
 `<snake_name>.meta.tsx` beside its source, written as literals (including `size`, `description`, `sections`, `editable`,
 `scope`, and `status`, where declared; an entry with both `states` and `sections`, or naming a state twice, is refused),
-with a unique `id`, importing its component from `rayx/components`, and that every state renders in an app serving the
+with a unique `id`, importing its component from `tinto/components`, and that every state renders in an app serving the
 set. What TypeScript accepts and refuses of `size`, `tags`, `sections`, and Component Meta v2 (`editable`, `scope`,
 `status`, multi-entry `ComponentMetaExport`, minimal meta defaults) is checked by the crate's `meta_size`, `meta_tags`,
-`meta_v2`, and `meta_sections` groups, with the compiler `rayx app check` uses (`-- --include-ignored`).
+`meta_v2`, and `meta_sections` groups, with the compiler `tinto app check` uses (`-- --include-ignored`).

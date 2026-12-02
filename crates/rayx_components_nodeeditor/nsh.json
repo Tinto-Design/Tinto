@@ -1,8 +1,0 @@
-{
-  "name": "rayx_components_nodeeditor",
-  "version": "0.13.1",
-  "nsh": "^0.7",
-  "exports": {
-    "rayx_components_nodeeditor": "src/index.tsx"
-  }
-}

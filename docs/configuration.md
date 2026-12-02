@@ -12,7 +12,7 @@ Later sources' values go over earlier ones'. The built `Configuration` is a sing
 (`"Api:Retry:Limit"`) and by section; `set` and `reload` change it and notify its listeners.
 
 ```rust
-RayXAppBuilder::new()
+TintoAppBuilder::new()
     .add_app_settings("my-app")
     .configure_app_configuration(|configuration| {
         configuration.add_json(OVERRIDES);
@@ -22,7 +22,7 @@ RayXAppBuilder::new()
 ```tsx
 declare const OVERRIDES: string; // the app's own JSON text
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addAppSettings("my-app")
   .configureAppConfiguration((configuration) => {
     configuration.addJson(OVERRIDES);           // or addInMemory(values), addValue({ Api: { … } })
@@ -41,7 +41,7 @@ struct ApiOptions {
     retry_limit: u32,
 }
 
-let mut app = RayXAppBuilder::new();
+let mut app = TintoAppBuilder::new();
 app.configuration.add_json(SETTINGS); // { "Api": { "baseUrl": "https://api.example.com", "retryLimit": 3 } }
 app.services
     .add_options::<ApiOptions>()
@@ -92,7 +92,7 @@ same steps, and the provider makes them when asked:
 ```tsx
 const Api = new OptionsToken("Api", { baseUrl: "", retryLimit: 1 });
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()             // the four the host requires
   .configureAppConfiguration((c) => c.addValue({ Api: { baseUrl: "https://api.example.com", retryLimit: 3 } }))
   .addOptions(Api, (options) => options
@@ -115,5 +115,5 @@ new RayXAppBuilder()
 
 ## The services' options
 
-Every RayX service reads its options from the section `RayX:Services:<Name>` (the app's own settings from
-`RayX:Application`), so `appsettings.json` can configure them; see [App services](services.md).
+Every Tinto service reads its options from the section `Tinto:Services:<Name>` (the app's own settings from
+`Tinto:Application`), so `appsettings.json` can configure them; see [App services](services.md).

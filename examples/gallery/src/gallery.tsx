@@ -1,23 +1,23 @@
 // The gallery's shell: the components in a sidebar, the theme in a toolbar, and the selected
-// component's page. The toolbar picks the theme document (RayX's, or the sample theme of
+// component's page. The toolbar picks the theme document (Tinto's, or the sample theme of
 // `themes/`, through NSH's `setTheme`), the color mode, and a context for each other modifier of
-// the active document (RayX's `accent`, `density` and `os`; the sample's `brand`), through RayX's
+// the active document (Tinto's `accent`, `density` and `os`; the sample's `brand`), through Tinto's
 // theme service. Its pickers come from the service's snapshot, so they always list the active
 // document's modifiers and contexts.
 import { Scroll, setTheme, signal, Text, type Theme, View, windowSize } from "nsh";
-import type { ColorModeChoice, ThemeService, ThemeSnapshot } from "rayx-gallery/native";
+import type { ColorModeChoice, ThemeService, ThemeSnapshot } from "tinto-gallery/native";
 import sample from "../themes/sample.json";
 import { ButtonPage } from "./pages/button";
 import { Choice, type } from "./ui";
 
-/** Where RayX's start is (`App.tsx`): starting, started, or why it failed. */
-export type RayXStart = "starting" | "started" | `RayX did not start: ${string}`;
+/** Where Tinto's start is (`App.tsx`): starting, started, or why it failed. */
+export type TintoStart = "starting" | "started" | `Tinto did not start: ${string}`;
 
-/** RayX's theme service once RayX started, and its snapshot now (`App.tsx` keeps it current). */
+/** Tinto's theme service once Tinto started, and its snapshot now (`App.tsx` keeps it current). */
 export type GalleryTheme = { service: ThemeService; snapshot: ThemeSnapshot };
 
-/** The theme documents the toolbar picks: RayX's default theme, or the sample theme. */
-const documents = ["rayx", "sample"] as const;
+/** The theme documents the toolbar picks: Tinto's default theme, or the sample theme. */
+const documents = ["tinto", "sample"] as const;
 type DocumentName = (typeof documents)[number];
 
 /** The modifier the color mode drives (the theme service's default, `colorMode`). */
@@ -25,11 +25,11 @@ const COLOR_MODE = "colorMode";
 const colorModes = ["System", "Light", "Dark"] as const satisfies readonly ColorModeChoice[];
 
 /** The theme document the gallery shows: the toolbar owns it. */
-const shownDocument = signal<DocumentName>("rayx");
+const shownDocument = signal<DocumentName>("tinto");
 /** What `setTheme` said of the last document picked, when it refused or warned. */
 const themeSaid = signal("");
 
-/** Makes `name` the active theme document: the sample's text, or `null` for RayX's own. */
+/** Makes `name` the active theme document: the sample's text, or `null` for Tinto's own. */
 function showDocument(name: DocumentName) {
   const said = setTheme(name === "sample" ? (sample as unknown as Theme) : null);
   shownDocument.set(name);
@@ -60,7 +60,7 @@ function Sidebar() {
   return (
     <View class="w-[220px] gap-gap3 px-inset4 py-inset5 bg-surface-panel1 border-r border-surface-border-muted">
       <View class="gap-gap1 px-default-lvl6-inset">
-        <Text class={`text-surface-text ${type.h5}`}>RayX</Text>
+        <Text class={`text-surface-text ${type.h5}`}>Tinto</Text>
         <Text class={`text-surface-text-muted ${type.regular}`}>The design system in code</Text>
       </View>
       <View class="gap-gap1">
@@ -111,8 +111,8 @@ function ThemePickers(props: { theme: GalleryTheme }) {
   );
 }
 
-function Toolbar(props: { rayx: RayXStart; theme: GalleryTheme | null }) {
-  const failed = () => props.rayx !== "starting" && props.rayx !== "started";
+function Toolbar(props: { tinto: TintoStart; theme: GalleryTheme | null }) {
+  const failed = () => props.tinto !== "starting" && props.tinto !== "started";
   return (
     <View class="flex-row flex-wrap items-center gap-gap5 px-inset7 py-inset3 bg-surface-panel1 border-b border-surface-border-muted">
       <If when={props.theme}>{(theme) => <ThemePickers theme={theme()} />}</If>
@@ -120,7 +120,7 @@ function Toolbar(props: { rayx: RayXStart; theme: GalleryTheme | null }) {
         <Text class={`text-surface-text-danger ${type.regular}`}>{themeSaid()}</Text>
       </If>
       <If when={failed()}>
-        <Text class={`text-surface-text-danger ${type.regular}`}>{props.rayx}</Text>
+        <Text class={`text-surface-text-danger ${type.regular}`}>{props.tinto}</Text>
       </If>
     </View>
   );
@@ -128,18 +128,18 @@ function Toolbar(props: { rayx: RayXStart; theme: GalleryTheme | null }) {
 
 /**
  * The gallery: the sidebar on wide windows, the toolbar and the page. Its root's test id follows
- * RayX's start: `rayx-starting`, then `rayx-started` or `rayx-failed`.
+ * Tinto's start: `tinto-starting`, then `tinto-started` or `tinto-failed`.
  */
-export function Gallery(props: { rayx: RayXStart; theme: GalleryTheme | null }) {
+export function Gallery(props: { tinto: TintoStart; theme: GalleryTheme | null }) {
   const wide = () => windowSize().width >= 760;
-  const settled = () => (props.rayx === "starting" ? "rayx-starting" : props.rayx === "started" ? "rayx-started" : "rayx-failed");
+  const settled = () => (props.tinto === "starting" ? "tinto-starting" : props.tinto === "started" ? "tinto-started" : "tinto-failed");
   return (
     <View testID={settled()} class="flex-1 flex-row bg-surface-app">
       <If when={wide()}>
         <Sidebar />
       </If>
       <View class="flex-1">
-        <Toolbar rayx={props.rayx} theme={props.theme} />
+        <Toolbar tinto={props.tinto} theme={props.theme} />
         <Scroll class="flex-1">
           <ButtonPage />
         </Scroll>

@@ -21,13 +21,13 @@ Context for release, CI and version work.
 ## Current Technical Shape
 
 One version and one tag `vX.Y.Z` for all crates; release-plz (git-only) opens the
-release pull request and pushes the tag on merge; cargo-dist builds `rayx` for six targets and
+release pull request and pushes the tag on merge; cargo-dist builds `tinto` for six targets and
 creates the GitHub Release. CI (`.github/workflows/ci.yml`) runs formatting, Clippy, tests and the
-wasm check, and `rayx-cli` on Linux, macOS and Windows.
+wasm check, and `tinto-cli` on Linux, macOS and Windows.
 
 ## Backlinks
 
 Code and docs: [docs/releasing.md](../../../../docs/releasing.md), `release-plz.toml`,
-`dist-workspace.toml`, `.github/workflows/`, `crates/rayx_cli/tests/ci_workflow.rs`.
+`dist-workspace.toml`, `.github/workflows/`, `crates/tinto_cli/tests/ci_workflow.rs`.
 
 Memory: [cli](../cli/state.md).

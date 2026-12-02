@@ -1,33 +1,33 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/rayx",
-    "crates/rayx_app_nsh",
-    "crates/rayx_app",
-    "crates/rayx_services_application_configuration",
-    "crates/rayx_services_assets",
-    "crates/rayx_services_commands",
-    "crates/rayx_services_fonts",
-    "crates/rayx_services_history",
-    "crates/rayx_services_i18n",
-    "crates/rayx_services_input_map",
-    "crates/rayx_services_logging",
-    "crates/rayx_services_navigation",
-    "crates/rayx_services_operations",
-    "crates/rayx_services_platform",
-    "crates/rayx_services_selection",
-    "crates/rayx_services_sqlite",
-    "crates/rayx_services_storage",
-    "crates/rayx_services_storage_sqlite",
-    "crates/rayx_services_suspension",
-    "crates/rayx_services_theme",
-    "crates/rayx_sqlite_engine",
-    "crates/rayx_app_macros",
-    "crates/rayx_cli",
-    "crates/rayx_components",
-    "crates/rayx_components_blockeditor",
-    "crates/rayx_components_nodeeditor",
-    "crates/rayx_devtools_protocol",
+    "crates/tinto",
+    "crates/tinto_app_nsh",
+    "crates/tinto_app",
+    "crates/tinto_services_application_configuration",
+    "crates/tinto_services_assets",
+    "crates/tinto_services_commands",
+    "crates/tinto_services_fonts",
+    "crates/tinto_services_history",
+    "crates/tinto_services_i18n",
+    "crates/tinto_services_input_map",
+    "crates/tinto_services_logging",
+    "crates/tinto_services_navigation",
+    "crates/tinto_services_operations",
+    "crates/tinto_services_platform",
+    "crates/tinto_services_selection",
+    "crates/tinto_services_sqlite",
+    "crates/tinto_services_storage",
+    "crates/tinto_services_storage_sqlite",
+    "crates/tinto_services_suspension",
+    "crates/tinto_services_theme",
+    "crates/tinto_sqlite_engine",
+    "crates/tinto_app_macros",
+    "crates/tinto_cli",
+    "crates/tinto_components",
+    "crates/tinto_components_blockeditor",
+    "crates/tinto_components_nodeeditor",
+    "crates/tinto_devtools_protocol",
     "examples/gallery/native",
 ]
 
@@ -37,35 +37,35 @@ edition = "2024"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
 publish = false
-repository = "https://github.com/rayx-ui/RayX"
+repository = "https://github.com/Tinto-Design/Tinto"
 
 [workspace.dependencies]
-rayx = { path = "crates/rayx" }
-rayx_app = { path = "crates/rayx_app" }
-rayx_app_nsh = { path = "crates/rayx_app_nsh" }
-rayx_app_macros = { path = "crates/rayx_app_macros" }
-rayx_components = { path = "crates/rayx_components" }
-rayx_components_blockeditor = { path = "crates/rayx_components_blockeditor" }
-rayx_components_nodeeditor = { path = "crates/rayx_components_nodeeditor" }
-rayx_devtools_protocol = { path = "crates/rayx_devtools_protocol" }
-rayx_services_application_configuration = { path = "crates/rayx_services_application_configuration" }
-rayx_services_assets = { path = "crates/rayx_services_assets" }
-rayx_services_commands = { path = "crates/rayx_services_commands" }
-rayx_services_fonts = { path = "crates/rayx_services_fonts" }
-rayx_services_history = { path = "crates/rayx_services_history" }
-rayx_services_i18n = { path = "crates/rayx_services_i18n" }
-rayx_services_input_map = { path = "crates/rayx_services_input_map" }
-rayx_services_logging = { path = "crates/rayx_services_logging" }
-rayx_services_navigation = { path = "crates/rayx_services_navigation" }
-rayx_services_operations = { path = "crates/rayx_services_operations" }
-rayx_services_platform = { path = "crates/rayx_services_platform" }
-rayx_services_selection = { path = "crates/rayx_services_selection" }
-rayx_services_sqlite = { path = "crates/rayx_services_sqlite" }
-rayx_services_storage = { path = "crates/rayx_services_storage" }
-rayx_services_storage_sqlite = { path = "crates/rayx_services_storage_sqlite" }
-rayx_services_suspension = { path = "crates/rayx_services_suspension" }
-rayx_services_theme = { path = "crates/rayx_services_theme" }
-rayx_sqlite_engine = { path = "crates/rayx_sqlite_engine" }
+tinto = { path = "crates/tinto" }
+tinto_app = { path = "crates/tinto_app" }
+tinto_app_nsh = { path = "crates/tinto_app_nsh" }
+tinto_app_macros = { path = "crates/tinto_app_macros" }
+tinto_components = { path = "crates/tinto_components" }
+tinto_components_blockeditor = { path = "crates/tinto_components_blockeditor" }
+tinto_components_nodeeditor = { path = "crates/tinto_components_nodeeditor" }
+tinto_devtools_protocol = { path = "crates/tinto_devtools_protocol" }
+tinto_services_application_configuration = { path = "crates/tinto_services_application_configuration" }
+tinto_services_assets = { path = "crates/tinto_services_assets" }
+tinto_services_commands = { path = "crates/tinto_services_commands" }
+tinto_services_fonts = { path = "crates/tinto_services_fonts" }
+tinto_services_history = { path = "crates/tinto_services_history" }
+tinto_services_i18n = { path = "crates/tinto_services_i18n" }
+tinto_services_input_map = { path = "crates/tinto_services_input_map" }
+tinto_services_logging = { path = "crates/tinto_services_logging" }
+tinto_services_navigation = { path = "crates/tinto_services_navigation" }
+tinto_services_operations = { path = "crates/tinto_services_operations" }
+tinto_services_platform = { path = "crates/tinto_services_platform" }
+tinto_services_selection = { path = "crates/tinto_services_selection" }
+tinto_services_sqlite = { path = "crates/tinto_services_sqlite" }
+tinto_services_storage = { path = "crates/tinto_services_storage" }
+tinto_services_storage_sqlite = { path = "crates/tinto_services_storage_sqlite" }
+tinto_services_suspension = { path = "crates/tinto_services_suspension" }
+tinto_services_theme = { path = "crates/tinto_services_theme" }
+tinto_sqlite_engine = { path = "crates/tinto_sqlite_engine" }
 nsh-core = "0.7.2"
 nsh-base = "0.7.2"
 nsh-engine = { version = "0.7.2", default-features = false }
@@ -74,7 +74,7 @@ nsh-js = "0.7.2"
 nsh-theme = "0.7.2"
 nsh-icon = "0.2"
 nsh-icon-phosphor = "0.2"
-# Parses TSX in tests (`rayx_components`' meta files), at the oxc NSH's bundler builds with.
+# Parses TSX in tests (`tinto_components`' meta files), at the oxc NSH's bundler builds with.
 oxc = { version = "0.153", default-features = false }
 base64 = "0.22"
 aes-gcm = "0.11"
@@ -108,7 +108,7 @@ wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 web-sys = "0.3"
 
-# Dev and test builds keep file and line numbers for RayX's own crates (panics and backtraces)
+# Dev and test builds keep file and line numbers for Tinto's own crates (panics and backtraces)
 # and no debug info for dependencies. Full debug info gave every test binary that links NSH,
 # oxc and QuickJS a debug-symbol file of up to 1.2 GB, doubled link times and ran parallel
 # builds out of memory. For a debugger session, build with `--config profile.dev.debug=true`.
@@ -118,7 +118,7 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
-# The profile dist builds the `rayx` binaries with (dist-workspace.toml).
+# The profile dist builds the `tinto` binaries with (dist-workspace.toml).
 [profile.dist]
 inherits = "release"
 lto = "thin"
@@ -136,11 +136,11 @@ expect_used = "deny"
 # NSH comes from an integration tag of the fork (github.com/dXnSix/nsh,
 # `nshx-*`); a consumer's own patch decides there.
 [patch.crates-io]
-nsh-macros = { path = "../../dXn/nsh/nsh/crates/nsh-macros" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-core = { path = "../../dXn/nsh/nsh/crates/nsh-core" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-base = { path = "../../dXn/nsh/nsh/crates/nsh-base" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-package = { path = "../../dXn/nsh/nsh/crates/nsh-package" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-js = { path = "../../dXn/nsh/nsh/crates/nsh-js" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-engine = { path = "../../dXn/nsh/nsh/crates/nsh-engine" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-bundler = { path = "../../dXn/nsh/nsh/crates/nsh-bundler" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-theme = { path = "../../dXn/nsh/nsh/crates/nsh-theme" } # rayx nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-macros = { path = "../../dXn/nsh/nsh/crates/nsh-macros" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-core = { path = "../../dXn/nsh/nsh/crates/nsh-core" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-base = { path = "../../dXn/nsh/nsh/crates/nsh-base" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-package = { path = "../../dXn/nsh/nsh/crates/nsh-package" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-js = { path = "../../dXn/nsh/nsh/crates/nsh-js" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-engine = { path = "../../dXn/nsh/nsh/crates/nsh-engine" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-bundler = { path = "../../dXn/nsh/nsh/crates/nsh-bundler" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-theme = { path = "../../dXn/nsh/nsh/crates/nsh-theme" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }

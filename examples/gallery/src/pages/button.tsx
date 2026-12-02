@@ -1,8 +1,8 @@
 // Button (Figma `buttons/Button`, page "Button"): a playground of every Figma property, the
 // variants and sizes as the component set lays them out, and the page's usage examples.
 import { signal, Text, View } from "nsh";
-import { Button, type ButtonVariant, type ComponentSize } from "rayx/components";
-import { Glyph } from "rayx-gallery/native";
+import { Button, type ButtonVariant, type ComponentSize } from "tinto/components";
+import { Glyph } from "tinto-gallery/native";
 import { Choice, CountBadge, Example, Note, Page, Section, Stage, type } from "../ui";
 
 const variants = ["neutral", "primary", "danger", "success", "ghost", "link"] as const satisfies readonly ButtonVariant[];
@@ -177,7 +177,7 @@ export function ButtonPage() {
     <Page
       title="Button"
       subtitle="A labelled control that starts an action, such as saving, submitting or opening a dialog."
-      source="Figma buttons/Button · rayx_components::button::Button"
+      source="Figma buttons/Button · tinto_components::button::Button"
     >
       <Playground />
       <Variants />

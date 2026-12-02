@@ -7,28 +7,28 @@ selected content.
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::selection::SelectionService` (`rayx::app::services::selection`) |
-| Crate | `rayx_services_selection` (`rayx::services::selection`) |
+| Trait | `tinto_app::services::selection::SelectionService` (`tinto::app::services::selection`) |
+| Crate | `tinto_services_selection` (`tinto::services::selection`) |
 | Feature | `selection` |
 | Rust | `add_selection()` (`SelectionAppBuilderExt`) |
 | TS | `addSelection()`, and the class `SelectionService` |
 | Requires | `dyn NavigationService` (`add_navigation(..)`) |
 
 ```rust
-use rayx_services_navigation::NavigationAppBuilderExt as _;
-use rayx_services_selection::SelectionAppBuilderExt as _;
+use tinto_services_navigation::NavigationAppBuilderExt as _;
+use tinto_services_selection::SelectionAppBuilderExt as _;
 
-let builder = RayXAppBuilder::new().add_navigation(|_| {}).add_selection();
-// TS: new RayXAppBuilder().addNavigation().addSelection()
+let builder = TintoAppBuilder::new().add_navigation(|_| {}).add_selection();
+// TS: new TintoAppBuilder().addNavigation().addSelection()
 ```
 
-`add_selection()` registers RayX's implementation as the app's `dyn SelectionService`, replacing any earlier
+`add_selection()` registers Tinto's implementation as the app's `dyn SelectionService`, replacing any earlier
 registration of it; it is not a startup service. It follows the app's `dyn NavigationService`
 ([navigation](navigation.md): `add_navigation(..)`, or the app's own), registered before or after it, and clears on
 every route change. Without one the app does not build, and the error names `add_navigation(..)`.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `selection` feature on, or
-`rayx_services_selection::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `selection` feature on, or
+`tinto_services_selection::register(registry)` by hand.
 
 ## The contract
 
@@ -59,7 +59,7 @@ Rust helpers on `dyn SelectionService`:
 ## Use
 
 ```rust
-use rayx::app::services::selection::{SelectionAreaId, SelectionService, SelectionStatus};
+use tinto::app::services::selection::{SelectionAreaId, SelectionService, SelectionStatus};
 
 let selection = services.required_service::<dyn SelectionService>()?;
 let area = SelectionAreaId::from_raw(3);
@@ -69,11 +69,11 @@ selection.publish_status(area, status).await?; // its status changed
 selection.deactivate(area).await?;
 ```
 
-RayX's commands take effect before they return; await them as any implementation's.
+Tinto's commands take effect before they return; await them as any implementation's.
 
 ## On NSH
 
-RayX's implementation holds no NSH state: it subscribes to the app's `dyn NavigationService` route changes and
+Tinto's implementation holds no NSH state: it subscribes to the app's `dyn NavigationService` route changes and
 clears the selection on each, counting them in `navigation_revision`. The components that own a selection publish
 its summary through the service.
 
@@ -135,12 +135,12 @@ class MySelection implements SelectionServiceContract {
   async clear() { this.selection.publish(state(null, empty)); }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addSingletonAs(SelectionService, () => new MySelection())
   .start()
-  .then((services) => { /* RayX's SelectionService class wraps MySelection */ });
+  .then((services) => { /* Tinto's SelectionService class wraps MySelection */ });
 ```
 
-For tests, `rayx_app::testing::FakeSelection` publishes the state a test gives it (`publish`) and records the
+For tests, `tinto_app::testing::FakeSelection` publishes the state a test gives it (`publish`) and records the
 commands (`calls()`).

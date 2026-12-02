@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-04T19:30:18+01:00
   topics:
-    - rayx-root
+    - tinto-root
     - agents-md
   supersedes: []
   superseded_by: []
@@ -15,4 +15,4 @@ agentx:
 
 
 - Work inside one project at a time; read `../AGENTS.md` for work that spans projects.
-- Never depend on the root or a sibling by path; RayX takes git-tag dependencies only.
+- Never depend on the root or a sibling by path; Tinto takes git-tag dependencies only.

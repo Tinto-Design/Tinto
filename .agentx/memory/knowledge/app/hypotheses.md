@@ -6,10 +6,10 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-18T03:10:00+01:00
   topics:
-    - rayx_app_nsh
+    - tinto_app_nsh
     - nsh
     - tsx
-    - rayx
+    - tinto
   supersedes: []
   superseded_by: []
 ---

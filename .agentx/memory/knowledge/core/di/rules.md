@@ -14,4 +14,4 @@ agentx:
 ---
 # core/di: rules
 
-- Select one group while iterating: `cargo test -p rayx_app --test di_provider` (or `di_startup`, …).
+- Select one group while iterating: `cargo test -p tinto_app --test di_provider` (or `di_startup`, …).

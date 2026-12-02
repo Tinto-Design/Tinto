@@ -1,6 +1,6 @@
 [package]
-name = "rayx-gallery"
-description = "The RayX gallery's crate: RayX's UI set (its TS classes and component library) for the gallery's TSX screens (rayx-gallery/native), and the glyphs its examples draw."
+name = "tinto-gallery"
+description = "The Tinto gallery's crate: Tinto's UI set (its TS classes and component library) for the gallery's TSX screens (tinto-gallery/native), and the glyphs its examples draw."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,9 +13,9 @@ workspace = true
 
 [dependencies]
 nsh-core.workspace = true
-# The services the gallery starts RayX with (`App.tsx`): the four the host requires, and the theme
+# The services the gallery starts Tinto with (`App.tsx`): the four the host requires, and the theme
 # service its toolbar picks the color mode and the modifiers' contexts through.
-rayx = { workspace = true, features = ["platform", "suspension", "assets", "fonts", "theme"] }
+tinto = { workspace = true, features = ["platform", "suspension", "assets", "fonts", "theme"] }
 
 [dev-dependencies]
 nsh-core = { workspace = true, features = ["declarations"] }

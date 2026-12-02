@@ -1,16 +1,16 @@
 {
-  "name": "RayX TSX nshm Example",
-  "id": "dev.rayx.tsx-nshm-example",
+  "name": "Tinto TSX nshm Example",
+  "id": "dev.tinto.tsx-nshm-example",
   "version": "0.1.0",
   "build": 1,
   "appearance": "system",
   "dependencies": {
-    "rayx": {
-      "path": "../../crates/rayx",
+    "tinto": {
+      "path": "../../crates/tinto",
       "features": ["theme"]
     }
   },
   "window": {
-    "title": "RayX TSX nshm Example"
+    "title": "Tinto TSX nshm Example"
   }
 }

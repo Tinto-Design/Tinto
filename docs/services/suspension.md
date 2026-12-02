@@ -6,26 +6,26 @@ The app's lifecycle, focus and visibility, a desktop's window and the system's w
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::suspension::SuspensionService` (`rayx::app::services::suspension`) |
-| Crate | `rayx_services_suspension` (`rayx::services::suspension`) |
+| Trait | `tinto_app::services::suspension::SuspensionService` (`tinto::app::services::suspension`) |
+| Crate | `tinto_services_suspension` (`tinto::services::suspension`) |
 | Feature | `suspension` (default) |
 | Rust | `add_suspension()` (`SuspensionAppBuilderExt`) |
 | TS | `addSuspension()`, and the class `SuspensionService` |
 | Requires | nothing |
 
 ```rust
-use rayx::prelude::*; // SuspensionAppBuilderExt, with the `suspension` feature
+use tinto::prelude::*; // SuspensionAppBuilderExt, with the `suspension` feature
 
-let builder = RayXAppBuilder::new().add_suspension();
-// TS: new RayXAppBuilder().addSuspension()
+let builder = TintoAppBuilder::new().add_suspension();
+// TS: new TintoAppBuilder().addSuspension()
 ```
 
-`add_suspension()` registers RayX's implementation as the app's `dyn SuspensionService`, replacing any earlier
+`add_suspension()` registers Tinto's implementation as the app's `dyn SuspensionService`, replacing any earlier
 registration of it: a startup service (keyed `dyn SuspensionService`) that follows NSH's app state from its
-initialization on and quits through NSH. The app's start requires a `dyn SuspensionService`, RayX's or the app's own.
+initialization on and quits through NSH. The app's start requires a `dyn SuspensionService`, Tinto's or the app's own.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `suspension` feature on, or
-`rayx_services_suspension::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `suspension` feature on, or
+`tinto_services_suspension::register(registry)` by hand.
 
 ## The contract
 
@@ -60,7 +60,7 @@ Rust helpers:
 ## Use
 
 ```rust
-use rayx::app::services::suspension::{SuspensionEventKind, SuspensionService};
+use tinto::app::services::suspension::{SuspensionEventKind, SuspensionService};
 
 let suspension = services.required_service::<dyn SuspensionService>()?;
 let state = suspension.suspension().get();
@@ -82,7 +82,7 @@ let events = suspension.events().subscribe(|event| match event.kind {
 - `Destroying`, then `Destroyed`: the app quits. Save what must not be lost on `Destroying`, quickly: the platform
   waits for the app only briefly. On NSH a save on the engine thread, where the event is heard, is done at once; one
   another thread makes (a thread the listener handed it to) completes when its calls reach the engine thread through
-  the surface's engine runner (RayX's storage, a TS contract) before the engine stops: the host runs them after the
+  the surface's engine runner (Tinto's storage, a TS contract) before the engine stops: the host runs them after the
   quit listeners, until none is queued or still running and none arrived, ran or ended for 50 ms, 150 ms at
   most. A call that reaches the engine later fails with `EngineGone`.
 - Timestamps are optional and come from the system clock where the target has one.
@@ -105,7 +105,7 @@ Linux); elsewhere the system decides when an app ends, and they do nothing.
 
 ## On NSH
 
-RayX's implementation publishes, from its initialization on, in Rust and TSX apps alike:
+Tinto's implementation publishes, from its initialization on, in Rust and TSX apps alike:
 
 - NSH's `lifecycle()`: NSH folds the platforms' own callbacks into one app state, so an event's reason is
   `AppStateChanged` (or the host's start, `HostStarted`);
@@ -156,7 +156,7 @@ function followLifecycle(services: ServiceProvider) {
 ## Replace it
 
 An app may follow its lifecycle itself by registering its own `dyn SuspensionService` in place of `add_suspension()`.
-The host starts with it, what an app saves in RayX's [storage](storage.md) as it hears `Destroying` reaches the
+The host starts with it, what an app saves in Tinto's [storage](storage.md) as it hears `Destroying` reaches the
 device (NSH writes every change itself; when it publishes `Destroying` from NSH's quit listeners, the host runs the
 calls other threads queue for the engine after them, as above), and the class `SuspensionService` wraps it.
 
@@ -170,7 +170,7 @@ One that must initialize at the start registers itself with `add_startup_singlet
 as `add_suspension()` does: the trait and a startup service registered as it
 (`builder.add_startup_singleton_for::<dyn SuspensionService, _>(Arc::new(MySuspension::new()))`, `MySuspension` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_suspension()`, the app's own replaces it completely: RayX's never starts.
+after `add_suspension()`, the app's own replaces it completely: Tinto's never starts.
 
 In TS, a class implementing `SuspensionServiceContract`, registered under `SuspensionService`: `suspension` a
 `ContractState` holding a whole snapshot, `events` a `ContractEvents`, `quit()` and `askBeforeQuit(ask)` `async`
@@ -192,14 +192,14 @@ class MySuspension implements SuspensionServiceContract {
   async askBeforeQuit(ask: boolean) { this.suspension.publish({ ...this.suspension.value, asks_before_quit: ask }); }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform()
   .addStartupSingletonAs(SuspensionService, () => new MySuspension())
   .addAssets()
   .addFonts()
   .start()
-  .then((services) => { /* RayX's SuspensionService class wraps MySuspension */ });
+  .then((services) => { /* Tinto's SuspensionService class wraps MySuspension */ });
 ```
 
-For tests, `rayx_app::testing::FakeSuspension` publishes the events the test gives it (`emit`, `start`) and counts the
+For tests, `tinto_app::testing::FakeSuspension` publishes the events the test gives it (`emit`, `start`) and counts the
 quits (`quits`).

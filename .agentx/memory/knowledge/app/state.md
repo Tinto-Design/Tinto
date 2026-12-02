@@ -6,11 +6,11 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-22T12:00:00+01:00
   topics:
-    - rayx_app_nsh
+    - tinto_app_nsh
     - nsh
     - tsx
     - contracts
-    - rayx
+    - tinto
   supersedes: []
   superseded_by: []
 ---
@@ -18,15 +18,15 @@ agentx:
 
 ## Purpose And Usage
 
-Route work on the NSH host (`rayx_app_nsh`) and the umbrella (`rayx`).
+Route work on the NSH host (`tinto_app_nsh`) and the umbrella (`tinto`).
 
 ## Current Technical Shape
 
-`rayx_app_nsh` runs the core on NSH, by topic folder:
+`tinto_app_nsh` runs the core on NSH, by topic folder:
 
 - `app/`: `surface.rs` (a root provider per engine surface; a Rust root builds
-  `RayXAppBuilder::new()` and calls `.start()`, watched through `app_state()`, or awaits
-  `.start_async()`), `builder_ts.rs` (TS's `RayXAppBuilder`: only the core's methods, settings,
+  `TintoAppBuilder::new()` and calls `.start()`, watched through `app_state()`, or awaits
+  `.start_async()`), `builder_ts.rs` (TS's `TintoAppBuilder`: only the core's methods, settings,
   configuration, options, DI registrations, ready hooks, `apply`, `start`, `restart` (a design tool starts the surface's app afresh: the old root and
   every scope it made disposed; Rust `restart_async()` in `surface.rs`), plus `extend_with`,
   which service crates' and `#[app_extension]`'s class-extension methods act through),
@@ -58,29 +58,29 @@ Contracts are callable from any thread: a TS implementation's adapter starts the
 engine task on the engine thread, else queues it on the surface's dispatch queue drained by the
 engine; once the engine is gone calls end in `ContractError::EngineGone`. A Rust implementation is
 called directly. State, events and constants are linked once when the adapter is made and then
-read without calling JS. A contract may take a RayX TS class as its token, so TS holds one class
+read without calling JS. A contract may take a Tinto TS class as its token, so TS holds one class
 per service whichever implementation is registered.
 
-The umbrella `rayx` re-exports `rayx::app` (core), `rayx::app_nsh` (host), `rayx::services::<name>`
+The umbrella `tinto` re-exports `tinto::app` (core), `tinto::app_nsh` (host), `tinto::services::<name>`
 per enabled feature (one per service crate; defaults `platform`, `suspension`, `assets`, `fonts`;
-no feature implies another), `rayx::components`, `rayx::devtools_protocol`, `i18n`/`intl` and
+no feature implies another), `tinto::components`, `tinto::devtools_protocol`, `i18n`/`intl` and
 `checked` (with `i18n`), a prelude with each enabled crate's builder extension, and
-`#[rayx::native_module("spec")]`, whose expansion calls `rayx::__private::register` (the host's
-classes, each enabled crate's set, then `registry.serve(rayx_components::set())`: RayX's
-components, roles, theme document and `ComponentMeta<C>` are the served set `rayx/components`, not the
+`#[tinto::native_module("spec")]`, whose expansion calls `tinto::__private::register` (the host's
+classes, each enabled crate's set, then `registry.serve(tinto_components::set())`: Tinto's
+components, roles, theme document and `ComponentMeta<C>` are the served set `tinto/components`, not the
 app's) before the function's body. Its line in the source is what NSH's CLI reads the set's
 specifier from, so it stays an attribute. The headless harness (`src/testing.rs`) bundles with
-`Registry::served_sets(..)`, so test TSX imports from `rayx/components`.
+`Registry::served_sets(..)`, so test TSX imports from `tinto/components`.
 
 ## Backlinks
 
-Code and docs: `crates/rayx_app_nsh/src/lib.rs`, `crates/rayx_app_nsh/src/ts.rs`,
-`crates/rayx/src/lib.rs`, `crates/rayx/Cargo.toml`, [docs/architecture.md](../../../../docs/architecture.md),
+Code and docs: `crates/tinto_app_nsh/src/lib.rs`, `crates/tinto_app_nsh/src/ts.rs`,
+`crates/tinto/src/lib.rs`, `crates/tinto/Cargo.toml`, [docs/architecture.md](../../../../docs/architecture.md),
 [docs/tsx.md](../../../../docs/tsx.md), [docs/startup.md](../../../../docs/startup.md),
-[docs/view-models.md](../../../../docs/view-models.md); tests `crates/rayx_app_nsh/tests/nsh_*.rs`
+[docs/view-models.md](../../../../docs/view-models.md); tests `crates/tinto_app_nsh/tests/nsh_*.rs`
 (`nsh_tsx_*` for the TS side, `nsh_tsx_contracts_any_thread`, `nsh_engine_runner`,
 `nsh_required_services`, `nsh_service_crate_hooks`, `nsh_app_extension_methods`, `source_layout`),
-`crates/rayx/tests/` (`umbrella`, `features`, `native_module`, `native_module_attribute`,
+`crates/tinto/tests/` (`umbrella`, `features`, `native_module`, `native_module_attribute`,
 `crate_layout`).
 
 Memory: [core](../core/state.md), [runtime](../runtime/state.md),

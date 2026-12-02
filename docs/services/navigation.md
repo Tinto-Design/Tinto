@@ -7,17 +7,17 @@ show as NSH navigation stacks is in [Navigation regions](../navigation.md).
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::navigation::NavigationService` (`rayx::app::services::navigation`) |
-| Crate | `rayx_services_navigation` (`rayx::services::navigation`) |
+| Trait | `tinto_app::services::navigation::NavigationService` (`tinto::app::services::navigation`) |
+| Crate | `tinto_services_navigation` (`tinto::services::navigation`) |
 | Feature | `navigation` |
 | Rust | `add_navigation(configure)` (`NavigationAppBuilderExt`) |
 | TS | `addNavigation((options) => ..)`, and the classes `NavigationService` and `NavigationRegion` |
 | Requires | nothing |
 
 ```rust
-use rayx_services_navigation::{NavigationAppBuilderExt as _, RouteDefinition};
+use tinto_services_navigation::{NavigationAppBuilderExt as _, RouteDefinition};
 
-let builder = RayXAppBuilder::new().add_navigation(|options| {
+let builder = TintoAppBuilder::new().add_navigation(|options| {
     options.add_route(RouteDefinition::new("/"));
     options.add_route(RouteDefinition::new("/projects/{id}"));
     options.add_route(RouteDefinition::new("/settings"));
@@ -25,28 +25,28 @@ let builder = RayXAppBuilder::new().add_navigation(|options| {
 ```
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addNavigation((options) => options.addRoute("/").addRoute("/projects/{id}", { component: "Project" }))
   .start()
   .then((services) => { /* the app's services, navigation among them */ });
 ```
 
-`add_navigation(..)` registers RayX's implementation as the app's `dyn NavigationService`, replacing any earlier
+`add_navigation(..)` registers Tinto's implementation as the app's `dyn NavigationService`, replacing any earlier
 registration of it. It is a startup service: when the app starts it goes to the address the app started at (a deep
 link), else to the default route. Call it once; more steps go through `configure_options::<NavigationOptions>(..)`.
 TS's `addRoute(pattern, { component, prewarm })` returns the options, so calls chain.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `navigation` feature on,
-or `rayx_services_navigation::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `navigation` feature on,
+or `tinto_services_navigation::register(registry)` by hand.
 
 ## Configure
 
-`NavigationOptions` bind from `RayX:Services:Navigation` (`NAVIGATION_OPTIONS_SECTION`), then the closure changes
+`NavigationOptions` bind from `Tinto:Services:Navigation` (`NAVIGATION_OPTIONS_SECTION`), then the closure changes
 them; routes that do not build fail startup.
 
 ```json
-{ "RayX": { "Services": { "Navigation": {
+{ "Tinto": { "Services": { "Navigation": {
   "defaultRoute": "/projects", "basePath": "/app", "queryRegions": ["panel"]
 } } } }
 ```
@@ -60,7 +60,7 @@ them; routes that do not build fail startup.
 
 ## Routes
 
-`RouteMap` (in `rayx_services_navigation`) matches URIs against patterns (`/projects/{id}`; literal segments win over
+`RouteMap` (in `tinto_services_navigation`) matches URIs against patterns (`/projects/{id}`; literal segments win over
 parameters) and gives a `Route` with its path, segments, parameters, query and fragment. External URIs and unknown
 routes have their own statuses (`SkippedExternalRoute`, `FailedNotFound`).
 
@@ -109,7 +109,7 @@ Rust helpers on `dyn NavigationService`:
 ## Use
 
 ```rust
-use rayx::app::services::navigation::NavigationService;
+use tinto::app::services::navigation::NavigationService;
 
 let navigation = services.required_service::<dyn NavigationService>()?;
 navigation.navigate_to("/projects/12").await?;
@@ -119,11 +119,11 @@ let current = navigation.current(); // the root region's route, from the state
 let _subscription = navigation.on_route_changed(|changed| println!("{}", changed.to.path));
 ```
 
-A TS implementation answers on a later turn; RayX's answers at once, from any thread.
+A TS implementation answers on a later turn; Tinto's answers at once, from any thread.
 
 ## On NSH
 
-RayX's implementation routes the app's URIs, shows the location as NSH's app address and renders regions as NSH
+Tinto's implementation routes the app's URIs, shows the location as NSH's app address and renders regions as NSH
 navigation stacks: `navigation_region(name, render)` (a stack of the region's journal up to its current entry) and
 `navigation_view(name, render)` (its current route alone), both over whichever `dyn NavigationService` is
 registered ([Navigation regions](../navigation.md)).
@@ -131,7 +131,7 @@ registered ([Navigation regions](../navigation.md)).
 The location is the URL region's route (the root region by default) behind `base_path`, with every other region's
 route in its query: `/app/projects/12?panel=%2Fsettings`.
 
-- After every navigation in any region, RayX's service shows the location as NSH's app address
+- After every navigation in any region, Tinto's service shows the location as NSH's app address
   (`set_app_url_with`): a new navigation as a new history entry; back, forward and refresh in place. It takes the
   navigation to the address at start once the app is ready, and follows the platform's moves of it and the deep links
   that open the app while it runs ([the location on NSH](../navigation.md#the-location-on-nsh)). How it shows and
@@ -164,7 +164,7 @@ promise; `close` of whether the region was open), `pages()` (its journal up to t
 `NavigationRoute[]`) and `onChange((pages) => ..)`; see
 [Navigation regions](../navigation.md#from-tsx).
 
-The classes' commands are promises, over RayX's implementation and a TS one alike; their reads (`current()`,
+The classes' commands are promises, over Tinto's implementation and a TS one alike; their reads (`current()`,
 `pages()`) are synchronous. Over a TS implementation, which makes a region later, `region(name)` starts making it and
 every command of the region waits for that one call, those issued at once included (and rejects with why it could
 not); a command after a failed call tries again.
@@ -184,7 +184,7 @@ async function openProject(services: ServiceProvider) {
 
 ## Replace it
 
-An app may register its own `dyn NavigationService` in place of `add_navigation(..)`. RayX's
+An app may register its own `dyn NavigationService` in place of `add_navigation(..)`. Tinto's
 [selection](selection.md) then clears on its route changes, and the classes and `navigation_region` follow it.
 
 ```rust
@@ -195,7 +195,7 @@ One that must initialize at the start registers itself with `add_startup_singlet
 as `add_navigation(..)` does: the trait and a startup service registered as it
 (`builder.add_startup_singleton_for::<dyn NavigationService, _>(Arc::new(MyNavigation::new()))`, `MyNavigation` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_navigation(..)`, the app's own replaces it completely: RayX's never starts.
+after `add_navigation(..)`, the app's own replaces it completely: Tinto's never starts.
 
 In TS, a class implementing `NavigationServiceContract`, registered under `NavigationService`: its state a
 `ContractState`, its events a `ContractEvents`, the constants fields, the commands `async` methods. Values cross as
@@ -226,11 +226,11 @@ class MyNavigation implements NavigationServiceContract {
   async applyLocation(location: string) { return []; }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addSingletonAs(NavigationService, () => new MyNavigation())
   .start()
   .then((services) => { /* Rust resolves `dyn NavigationService` as MyNavigation */ });
 ```
 
-For tests, `rayx_app::testing::FakeNavigation` navigates any URI and records the requests (`requests()`).
+For tests, `tinto_app::testing::FakeNavigation` navigates any URI and records the requests (`requests()`).

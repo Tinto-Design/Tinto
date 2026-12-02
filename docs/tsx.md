@@ -1,78 +1,78 @@
 # TSX
 
-A TSX app is written the way a Rust app is: it builds its services with `RayXAppBuilder`, starts the app, and resolves
+A TSX app is written the way a Rust app is: it builds its services with `TintoAppBuilder`, starts the app, and resolves
 services from the `ServiceProvider` the start gives it, with the same lifetimes, scopes and startup. Every TS member is
-the camelCase twin of the Rust one (`add_i18n` is `addI18n`, `required_service` is `getRequiredService`), and each RayX
+the camelCase twin of the Rust one (`add_i18n` is `addI18n`, `required_service` is `getRequiredService`), and each Tinto
 service's TS class has the Rust service's name.
 
-## Using `rayx` as an `nshm` (pure TSX)
+## Using `tinto` as an `nshm` (pure TSX)
 
-`rayx` is a Rust `nshm` (`#[nsh_core::element::native_module("rayx")]`): a pure-TSX app installs it in `nsh.json`
+`tinto` is a Rust `nshm` (`#[nsh_core::element::native_module("tinto")]`): a pure-TSX app installs it in `nsh.json`
 `"dependencies"` with no `"rust"` field and no app-owned Rust crate at all:
 
 ```json
 {
   "dependencies": {
-    "rayx": { "path": "../../crates/rayx", "features": ["theme"] }
+    "tinto": { "path": "../../crates/tinto", "features": ["theme"] }
   }
 }
 ```
 
-NSH links `rayx`'s UI set under `"rayx"` (exporting `RayXAppBuilder`, `ServiceProvider`, `ServiceToken`, options and
-startup classes, and every enabled service feature's classes and builder methods) and exposes RayX's component library
-as its submodule `"rayx/components"`:
+NSH links `tinto`'s UI set under `"tinto"` (exporting `TintoAppBuilder`, `ServiceProvider`, `ServiceToken`, options and
+startup classes, and every enabled service feature's classes and builder methods) and exposes Tinto's component library
+as its submodule `"tinto/components"`:
 
 ```tsx
-import { RayXAppBuilder, ThemeService } from "rayx";
-import { Button } from "rayx/components";
+import { TintoAppBuilder, ThemeService } from "tinto";
+import { Button } from "tinto/components";
 ```
 
 When an app also needs Rust code of its own, it can add a separate `#[native_module("my-app/native")]` crate (for
-example under `ext/`) registering only its own components, modules, `#[rayx::app_extension]` methods (merged onto
-`RayXAppBuilder` automatically across UI sets), and `#[rayx::contract]` traits. See `examples/tsx-nshm-example/` for a
+example under `ext/`) registering only its own components, modules, `#[tinto::app_extension]` methods (merged onto
+`TintoAppBuilder` automatically across UI sets), and `#[tinto::contract]` traits. See `examples/tsx-nshm-example/` for a
 complete pure-TSX workspace.
 
 ## The app's crate
 
-Mixed-Rust apps can also keep a Rust crate for their UI set (`nsh.json` `"rust"`). Its root is RayX's attribute on one
+Mixed-Rust apps can also keep a Rust crate for their UI set (`nsh.json` `"rust"`). Its root is Tinto's attribute on one
 function:
 
 ```rust
-use rayx::prelude::*;
+use tinto::prelude::*;
 
-#[rayx::native_module("my-app")]
+#[tinto::native_module("my-app")]
 fn native(registry: &mut Registry) {}
 ```
 
-It is NSH's `#[native_module("my-app")]` on the function, whose body first registers RayX's TS classes
-(`rayx::app_nsh::register`: the builder, the provider and its tokens, the startup classes and interfaces, the
+It is NSH's `#[native_module("my-app")]` on the function, whose body first registers Tinto's TS classes
+(`tinto::app_nsh::register`: the builder, the provider and its tokens, the startup classes and interfaces, the
 configuration and options classes, `ContractState` and `ContractEvents`), the set of each service crate the umbrella's
 features enable (its class, its contract's interface, its options classes and its builder method:
-`rayx_services_i18n::register` gives `addI18n(..)`, `addMessageFormatter()`, `I18nService`, `I18nServiceContract` and
-`I18nOptions`, and `rayx_services_theme::register` gives `addTheme(..)`, `ThemeService`, `ThemeServiceContract` and
-`ThemeOptions`), and nothing else, and serves RayX's component library, the set `rayx/components`
-(`registry.serve(rayx::components::set())`: the components, `ComponentMeta<C>` and RayX's theme document). With
+`tinto_services_i18n::register` gives `addI18n(..)`, `addMessageFormatter()`, `I18nService`, `I18nServiceContract` and
+`I18nOptions`, and `tinto_services_theme::register` gives `addTheme(..)`, `ThemeService`, `ThemeServiceContract` and
+`ThemeOptions`), and nothing else, and serves Tinto's component library, the set `tinto/components`
+(`registry.serve(tinto::components::set())`: the components, `ComponentMeta<C>` and Tinto's theme document). With
 the default features the builder has `addPlatform()`, `addSuspension()`, `addAssets(..)` and `addFonts(..)`; a feature
 off leaves its method and class out of the set and its declarations. The function's own body adds the app's exports:
 
 ```rust
-#[rayx::native_module("my-app")]
+#[tinto::native_module("my-app")]
 fn native(registry: &mut Registry) {
     registry
         .register::<Chart>()                     // a component
         .class_extension::<add_weather>()        // an app extension
         .contract::<dyn WeatherSource>()         // a contract
         .class::<DevTools>()
-        .register::<DevLayer>();                 // RayX's dev tools
+        .register::<DevLayer>();                 // Tinto's dev tools
 }
 ```
 
-TSX imports the set by its specifier (`import { RayXAppBuilder } from "my-app"`), and RayX's components by the
-library's (`import { Button } from "rayx/components"`); the crate gains `pub fn registry()`, as with NSH's attribute.
+TSX imports the set by its specifier (`import { TintoAppBuilder } from "my-app"`), and Tinto's components by the
+library's (`import { Button } from "tinto/components"`); the crate gains `pub fn registry()`, as with NSH's attribute.
 Keep the attribute's line in the crate's source: NSH's CLI reads the set's specifier from it, and the web runtime keeps
-the set by that name. A hand-written `#[native_module]` registers the same with `rayx::app_nsh::register(registry)`,
-each service crate's `register(registry)` (`rayx::services::storage::register(registry)`, …) and serves the library
-with `registry.serve(rayx::components::set())`. If the crate depends on `nsh-core`, depend on it in `[dependencies]` (or
+the set by that name. A hand-written `#[native_module]` registers the same with `tinto::app_nsh::register(registry)`,
+each service crate's `register(registry)` (`tinto::services::storage::register(registry)`, …) and serves the library
+with `registry.serve(tinto::components::set())`. If the crate depends on `nsh-core`, depend on it in `[dependencies]` (or
 not at all): the attribute takes NSH's core from the crate's own dependency when it names one, so `nsh-core` in
 `[dev-dependencies]` alone breaks the crate's normal build.
 
@@ -83,7 +83,7 @@ Rust, in the root component:
 ```rust
 #[component]
 pub fn App() -> impl IntoElement {
-    RayXAppBuilder::new()
+    TintoAppBuilder::new()
         .add_app_settings("my-app")
         .add_platform()
         .add_suspension()
@@ -101,9 +101,9 @@ pub fn App() -> impl IntoElement {
 TSX, before the app uses a service:
 
 ```tsx
-import { I18nService, RayXAppBuilder } from "my-app";
+import { I18nService, TintoAppBuilder } from "my-app";
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addAppSettings("my-app")
   .addPlatform()
   .addSuspension()
@@ -117,7 +117,7 @@ new RayXAppBuilder()
   });
 ```
 
-- Chain `.then` on `start()` (as `rayx new`'s `App.tsx` does), or await it inside an `async` function: never at a
+- Chain `.then` on `start()` (as `tinto new`'s `App.tsx` does), or await it inside an `async` function: never at a
   module's top level, which `nsh run`'s development bundle (CommonJS) cannot run.
 - `start()` resolves with the surface's root `ServiceProvider` once every startup service, Rust's and TS's, initialized
   and every ready hook ran. It rejects with an `Error` whose message is the startup error's: a failing service, a
@@ -134,13 +134,13 @@ new RayXAppBuilder()
   <!-- tsx: fragment -->
   ```tsx
   // The composition was reloaded: drop what was drawn with the old root, then start the new one.
-  const root = await configure(new RayXAppBuilder()).restart();
+  const root = await configure(new TintoAppBuilder()).restart();
   ```
 - Options callbacks (`addI18n((options) => …)`) take the Rust options' methods in camelCase, and apply after the
   configuration binds, as in Rust.
 - A service crate's builder method (`addNavigation(..)`, `addFonts(..)`, …) and class exist, in JS and in the
   declarations, once the crate's set is registered: the umbrella's feature of its name on (`features = ["navigation"]`),
-  or `rayx_services_navigation::register(registry)` in a hand-written set. Each registers RayX's implementation,
+  or `tinto_services_navigation::register(registry)` in a hand-written set. Each registers Tinto's implementation,
   replacing any registered before.
 - `defaultInitializationTimeout(ms)` and every TS timeout are in milliseconds.
 - `start()` requires the platform, suspension, asset and font services (`addPlatform()`, `addSuspension()`,
@@ -152,7 +152,7 @@ See [Startup](startup.md).
 
 ## Resolving services
 
-| Rust (`rayx_app::ServiceProvider`) | TS (`ServiceProvider`) |
+| Rust (`tinto_app::ServiceProvider`) | TS (`ServiceProvider`) |
 | --- | --- |
 | `services.service::<I18nService>()` | `services.getService(I18nService)`: the service, or `null` |
 | `services.required_service::<I18nService>()` | `services.getRequiredService(I18nService)`: throws an `Error` naming the token when none is registered |
@@ -164,7 +164,7 @@ A token is a `ServiceKey<T>`: a class (`I18nService`, or a TS class) or a `Servi
 so no call site casts. A screen makes its scope when it mounts and disposes it in its cleanup; disposing drops the
 scoped services it resolved and deactivates the view models activated through it, and using it afterwards throws.
 
-**Identity.** A TS singleton is one JS object per root, so `===` holds across every scope. A RayX service's class is a
+**Identity.** A TS singleton is one JS object per root, so `===` holds across every scope. A Tinto service's class is a
 wrapper each provider makes around the Rust service: `===` holds for a singleton resolved twice through the same
 provider, but the root and a scope give two wrappers of the one Rust singleton. Compare Rust services by identity only
 within one provider; the wrappers behave the same, since they share the Rust service. A screen's scope (a fragment:
@@ -180,10 +180,10 @@ scope.dispose();                      // in its cleanup
 A Rust bridge takes the provider as `Instance<ServiceProvider>` and resolves in it:
 `services.with(|services| services.services().required_service::<MyService>())`.
 
-## RayX's services
+## Tinto's services
 
 Each is resolved by its class, which is the service's token and has the Rust trait's name; it wraps whichever
-implementation is registered, RayX's or the app's own, Rust or TS. Queries answer at once; commands that wait on the
+implementation is registered, Tinto's or the app's own, Rust or TS. Queries answer at once; commands that wait on the
 service return promises. Every `onChange` (`onLifecycle`, `onEvent`, `askBeforeQuit`) returns a function that stops the
 listener (it also stops when the reactive owner of the call goes, or the object is disposed).
 
@@ -217,7 +217,7 @@ async function welcome(services: ServiceProvider) {
 
 ## Services written in TS
 
-TS services live in RayX's one container: the same lifetimes and scopes as Rust's, the same startup graph, timeout
+TS services live in Tinto's one container: the same lifetimes and scopes as Rust's, the same startup graph, timeout
 and failure report. A TS class is its own token; a `ServiceToken` names a service by something else (an interface).
 
 Rust:
@@ -239,7 +239,7 @@ class EnglishGreeter implements Greeter { greet(name: string) { return `Hello, $
 
 const GreeterToken = new ServiceToken<Greeter>("Greeter"); // the interface's token
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addSingleton(Clock, () => new Clock())
   .addScoped(Page, (services) => new Page(services.getRequiredService(Clock)))
   .addSingletonAs(GreeterToken, () => new EnglishGreeter());
@@ -248,7 +248,7 @@ new RayXAppBuilder()
 - Every Rust registration has its twin: `addSingleton`, `addScoped`, `addTransient`, their `As` forms, and the
   `addStartup…` forms ([Startup](startup.md#startup-services-in-ts)). A factory gets the resolving provider and may
   resolve TS and Rust services; one that throws fails the resolve with its message.
-- A RayX service's class is the token of its contract: register a TS implementation of the service under it
+- A Tinto service's class is the token of its contract: register a TS implementation of the service under it
   ([below](#implementing-a-service-in-ts)), and the app's own services under a TS class or a `ServiceToken`.
 - **The engine thread.** TS services are made and resolved on the engine thread only. A TS service is made in a call
   from JS (a TS `getService`); startup services and contract singletons are made by `start()`. Rust resolving a TS service off
@@ -260,7 +260,7 @@ new RayXAppBuilder()
 A contract is a Rust trait TS implements, which Rust resolves as `Arc<dyn Trait>`:
 
 ```rust
-#[rayx::contract]
+#[tinto::contract]
 pub trait WeatherSource {
     /// The latest forecast, published by the implementation.
     #[state(ts = "string")]
@@ -284,7 +284,7 @@ let forecast = source.forecast("Rijeka".into()).await?;
 ```
 
 ```tsx
-import { ContractEvents, ContractState, RayXAppBuilder, weatherSourceToken, type WeatherSource } from "my-app";
+import { ContractEvents, ContractState, TintoAppBuilder, weatherSourceToken, type WeatherSource } from "my-app";
 
 class OpenMeteo implements WeatherSource {
   latest = new ContractState("unknown");
@@ -297,7 +297,7 @@ class OpenMeteo implements WeatherSource {
   note(line: string) { console.log(line); }
 }
 
-new RayXAppBuilder().addSingletonAs(weatherSourceToken(), () => new OpenMeteo());
+new TintoAppBuilder().addSingletonAs(weatherSourceToken(), () => new OpenMeteo());
 ```
 
 ### Shapes
@@ -338,25 +338,25 @@ A contract's members are of five kinds, and TS implements each in its own way:
 
 ### The interface and the token
 
-TS gets the interface `WeatherSource` (`#[rayx::contract(ts = "WeatherSourceContract")]` names it) and the token
+TS gets the interface `WeatherSource` (`#[tinto::contract(ts = "WeatherSourceContract")]` names it) and the token
 function `weatherSourceToken()`, which the app adds to its set with `registry.contract::<dyn WeatherSource>()`
 (`ContractRegistryExt`, in the prelude). Every registration form takes the token, and Rust resolves the
 implementation with the same lifetime.
 
-RayX's services are contracts too: each core trait's TS interface is `<Name>Contract` (`PlatformInfoServiceContract`,
+Tinto's services are contracts too: each core trait's TS interface is `<Name>Contract` (`PlatformInfoServiceContract`,
 `KeyValueStoreContract`, `I18nServiceContract`, …) and its token is the service's class, which the service crate's set registers
 (`registry.contract_class::<..>()`).
 
 ## Implementing a service in TS
 
-An app replaces RayX's implementation of a service with its own TS class: it implements the service's
-`<Name>Contract` and registers under the service's class, in place of the builder method that registers RayX's.
-Rust then resolves it as `dyn Trait`, RayX's other services use it, the host's requirement counts it, and
-`getRequiredService(<Name>)` wraps it like RayX's:
+An app replaces Tinto's implementation of a service with its own TS class: it implements the service's
+`<Name>Contract` and registers under the service's class, in place of the builder method that registers Tinto's.
+Rust then resolves it as `dyn Trait`, Tinto's other services use it, the host's requirement counts it, and
+`getRequiredService(<Name>)` wraps it like Tinto's:
 
 ```tsx
 import {
-  ContractState, PlatformInfoService, RayXAppBuilder, type PlatformInfoServiceContract, type PlatformSnapshot,
+  ContractState, PlatformInfoService, TintoAppBuilder, type PlatformInfoServiceContract, type PlatformSnapshot,
 } from "my-app";
 
 declare const snapshot: PlatformSnapshot; // the app's: the JSON of a PlatformSnapshot
@@ -367,17 +367,17 @@ class MyPlatform implements PlatformInfoServiceContract {
   async initialize() {}
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addStartupSingletonAs(PlatformInfoService, () => new MyPlatform())
   .addSuspension()
   .addAssets()
   .addFonts()
   .start()
-  .then((services) => { /* RayX's PlatformInfoService class wraps MyPlatform */ });
+  .then((services) => { /* Tinto's PlatformInfoService class wraps MyPlatform */ });
 ```
 
 Register it with a startup form (`isInitialized()` and `async initialize()`) when it must load before the services that
-use it; RayX's startup services that depend on the trait wait for it. Each service's page shows its contract under
+use it; Tinto's startup services that depend on the trait wait for it. Each service's page shows its contract under
 "Replace it".
 
 Type the class for NSH's strict `tsc`: a class implementing an interface takes no types from it, so its methods'
@@ -394,7 +394,7 @@ TS options are a token with their defaults, configured as Rust's are (see
 ```tsx
 const Feed = new OptionsToken("Feed", { title: "News", pageSize: 10 });
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addOptions(Feed, (options) => options
     .bind("Feed")
@@ -414,21 +414,21 @@ calls (or passes to `builder.apply(..)`) and TS applies by its TS name.
 
 ```rust
 /// Registers the weather service.
-#[rayx::app_extension]
-pub fn add_weather(builder: RayXAppBuilder) -> RayXAppBuilder {
+#[tinto::app_extension]
+pub fn add_weather(builder: TintoAppBuilder) -> TintoAppBuilder {
     builder.add_singleton(Weather::default())
 }
 
-#[rayx::native_module("my-app")]
+#[tinto::native_module("my-app")]
 fn native(registry: &mut Registry) {
     registry.class_extension::<add_weather>();
 }
 ```
 
 ```tsx
-import { RayXAppBuilder } from "my-app";
+import { TintoAppBuilder } from "my-app";
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addStorage()
   .addWeather()
@@ -445,12 +445,12 @@ A view-model class exposes `Observable`s and `ReactiveCommand`s; see [View model
 
 ## Components
 
-RayX's components (`Button`) and its theme document are RayX's library set, `rayx/components`, which the set
-`#[rayx::native_module]` makes serves; import them from `rayx/components` in every app. See
+Tinto's components (`Button`) and its theme document are Tinto's library set, `tinto/components`, which the set
+`#[tinto::native_module]` makes serves; import them from `tinto/components` in every app. See
 [Components and theme](components.md) and, for a component's `*.meta.tsx` file, [Meta files](component-meta.md).
 
 ```tsx
-import { Button } from "rayx/components";
+import { Button } from "tinto/components";
 
 declare function save(): void; // the app's own
 

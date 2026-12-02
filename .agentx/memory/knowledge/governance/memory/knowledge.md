@@ -13,4 +13,4 @@ agentx:
 ---
 # governance/memory: knowledge
 
-- This tree is separate from RayX.Design's AgentX memory; neither reads the other's as its own.
+- This tree is separate from Tinto.Design's AgentX memory; neither reads the other's as its own.

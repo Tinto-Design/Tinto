@@ -6,35 +6,35 @@ Typed, versioned domain operations applied to registered targets: the base of [u
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::operations::OperationService` (`rayx::app::services::operations`) |
-| Crate | `rayx_services_operations` (`rayx::services::operations`) |
+| Trait | `tinto_app::services::operations::OperationService` (`tinto::app::services::operations`) |
+| Crate | `tinto_services_operations` (`tinto::services::operations`) |
 | Feature | `operations` |
 | Rust | `add_operations()` (`OperationsAppBuilderExt`) |
 | TS | `addOperations()`, and the classes `OperationService` and `OperationTarget` |
 | Requires | nothing |
 
 ```rust
-use rayx::prelude::*; // `OperationsAppBuilderExt`, with the `operations` feature
+use tinto::prelude::*; // `OperationsAppBuilderExt`, with the `operations` feature
 
-let builder = RayXAppBuilder::new().add_operations();
+let builder = TintoAppBuilder::new().add_operations();
 ```
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform().addSuspension().addAssets().addFonts()
   .addOperations()
   .start()
   .then((services) => { /* resolve OperationService here */ });
 ```
 
-`add_operations()` registers RayX's implementation as the app's `dyn OperationService`, replacing any earlier
+`add_operations()` registers Tinto's implementation as the app's `dyn OperationService`, replacing any earlier
 registration of it. It is a plain singleton, not a startup service: it has nothing to initialize and is ready once
-made. In TS, `addOperations()` is there once the crate's set is registered (`#[rayx::native_module]` with the feature
-on, or `rayx_services_operations::register(registry)`).
+made. In TS, `addOperations()` is there once the crate's set is registered (`#[tinto::native_module]` with the feature
+on, or `tinto_services_operations::register(registry)`).
 
 The crate's own `diagnostics` feature keeps the latest committed operations and failure codes in the published state
 (`diagnostics()` on `dyn OperationService`). The umbrella has no feature for it: an app enables it by depending on
-`rayx_services_operations` from the same tag as `rayx`, with `features = ["diagnostics"]`.
+`tinto_services_operations` from the same tag as `tinto`, with `features = ["diagnostics"]`.
 
 ## The contract
 
@@ -42,7 +42,7 @@ The crate's own `diagnostics` feature keeps the latest committed operations and 
 
 Published state:
 
-- `operations()` (TS `operations`): an `OperationState`, the registered targets (RayX's implementation publishes them
+- `operations()` (TS `operations`): an `OperationState`, the registered targets (Tinto's implementation publishes them
   sorted, a TS one may in any order: `targets()` sorts them and `has_target` finds any) and, with diagnostics, the
   latest committed operations and failure codes.
 
@@ -86,7 +86,7 @@ smaller ids commit after it.
 ## Use
 
 ```rust
-use rayx::app::services::operations::*;
+use tinto::app::services::operations::*;
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Rename(String);
@@ -143,7 +143,7 @@ transaction.commit().await?;
 
 ## On NSH
 
-RayX's implementation needs nothing from NSH: its commands answer at once, on any thread. It applies each record
+Tinto's implementation needs nothing from NSH: its commands answer at once, on any thread. It applies each record
 through its target's handler under a per-target gate, keeps an open transaction's receipts until it commits or aborts,
 and publishes the registered targets as its state.
 
@@ -186,7 +186,7 @@ bytes).
 
 ## Replace it
 
-Register the app's own `dyn OperationService` instead of calling `add_operations()`. RayX's history then undoes and
+Register the app's own `dyn OperationService` instead of calling `add_operations()`. Tinto's history then undoes and
 redoes through it.
 
 ```rust
@@ -230,10 +230,10 @@ class MyOperations implements OperationServiceContract {
   }
 }
 
-new RayXAppBuilder().addSingletonAs(OperationService, () => new MyOperations());
+new TintoAppBuilder().addSingletonAs(OperationService, () => new MyOperations());
 ```
 
 It must keep the transaction-id rule above. A handle TS does not take during `registerTarget` (it throws first) is
 released with the call.
 
-`rayx_app::testing::FakeOperations` is a fake of the contract, for testing what consumes operations.
+`tinto_app::testing::FakeOperations` is a fake of the contract, for testing what consumes operations.

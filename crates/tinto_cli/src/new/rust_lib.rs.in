@@ -1,0 +1,53 @@
+//! The app's Rust UI: its root component, which `nsh run`, `nsh package` and `cargo run` mount,
+//! and its Tinto services.
+
+use nsh_base::theme;
+use nsh_core::prelude::*;
+use tinto::prelude::*;
+
+/// The app's UI set (`nsh.json` `"rust"`): what a TSX entry may import from `__SPECIFIER__`,
+/// Tinto's TS classes (Tinto's attribute registers them; it serves Tinto's components as the set
+/// `tinto/components`) and the root `App`.
+#[tinto::native_module("__SPECIFIER__")]
+fn native(registry: &mut Registry) {
+    registry.register::<App>();
+}
+
+/// The application's root component: it starts the app's services and shows where they are.
+#[component]
+pub fn App() -> impl IntoElement {
+    // The app's composition root: its configuration and the services every surface starts with
+    // (Tinto's are listed in its `docs/services.md`). The host requires the first four (platform
+    // state, suspension, assets and fonts), and each can be replaced by the app's own
+    // implementation of its contract; the theme keeps the theme's light/dark modifier in step
+    // with the system; history needs operations. `start()` starts them in a task of its own;
+    // `app_state()` follows it.
+    TintoAppBuilder::new()
+        .add_platform()
+        .add_suspension()
+        .add_assets(|_| {})
+        .add_fonts(|_| {})
+        .add_theme(|options| {
+            options.look_asset("themes/tinto.look.json");
+        })
+        .add_default_key_value_store()
+        .add_operations()
+        .add_history()
+        .start();
+    view()
+        .flex_1()
+        .bg(move || theme().background)
+        .text_color(move || theme().foreground)
+        .items_center()
+        .justify_center()
+        .child(
+            text(move || match tinto::app_nsh::app_state() {
+                tinto::app_nsh::AppState::Ready => "Ready".to_owned(),
+                tinto::app_nsh::AppState::Failed(message) => format!("Failed: {message}"),
+                _ => "Starting".to_owned(),
+            })
+            .text_size(px(22.0)),
+        )
+        // Tinto's dev tools: in a dev build the layer a tool picks and marks views with.
+        .child(dev_layer())
+}

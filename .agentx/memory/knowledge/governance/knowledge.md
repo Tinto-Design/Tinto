@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-04T19:30:18+01:00
   topics:
-    - rayx-root
+    - tinto-root
     - agents-md
   supersedes: []
   superseded_by: []
@@ -14,6 +14,6 @@ agentx:
 # governance: knowledge
 
 
-- The root holds `RayX/`, `RayX.Design/`, `.claude/skills/` (shared RayX skills, today
-  `rayx-figma`) and `_archive/` (RayX.Old, RayX.CLI, RayX.CLI.Old, Gpux, wgpu, RayX.FigmaTools).
-- Only `RayX/` and the archived projects are git repositories.
+- The root holds `Tinto/`, `Tinto.Design/`, `.claude/skills/` (shared Tinto skills, today
+  `tinto-figma`) and `_archive/` (Tinto.Old, Tinto.CLI, Tinto.CLI.Old, Gpux, wgpu, Tinto.FigmaTools).
+- Only `Tinto/` and the archived projects are git repositories.

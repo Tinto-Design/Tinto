@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-04T19:30:18+01:00
   topics:
-    - rayx-root
+    - tinto-root
     - agents-md
   supersedes: []
   superseded_by: []
@@ -19,10 +19,10 @@ Orient agents to the repository's place and instructions.
 
 ## Current Technical Shape
 
-This repository (`RayX/`) is a child project of the RayX root `..`
-(`D:\Work\projects\RayX`), which is not a repository. The root's `AGENTS.md` covers what spans
-the code (`RayX/`), the design side (`RayX.Design/`, its own project with its own AgentX memory),
-the shared skills in `../.claude/skills/` and `_archive/`. Inside `RayX/`, its own `AGENTS.md`
+This repository (`Tinto/`) is a child project of the Tinto root `..`
+(`D:\Work\projects\Tinto`), which is not a repository. The root's `AGENTS.md` covers what spans
+the code (`Tinto/`), the design side (`Tinto.Design/`, its own project with its own AgentX memory),
+the shared skills in `../.claude/skills/` and `_archive/`. Inside `Tinto/`, its own `AGENTS.md`
 governs.
 
 ## Backlinks

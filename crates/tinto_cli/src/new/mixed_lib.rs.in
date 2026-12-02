@@ -1,0 +1,17 @@
+//! The app's Rust crate: its UI set, which `App.tsx` imports from `__SPECIFIER__`. Its TypeScript
+//! declarations are generated into `.nsh/types/__SPECIFIER__.d.ts`.
+
+use tinto::prelude::*;
+
+/// The crate's UI set (`nsh.json` `"rust"`): Tinto's attribute registers every Tinto TS class
+/// (`TintoAppBuilder`, with which `App.tsx` builds and starts the app, `ServiceProvider` and the
+/// services' classes) and serves Tinto's components with their theme document as the set
+/// `tinto/components` (`import { Button } from "tinto/components"`), then this body adds
+/// Tinto's dev tools (`DevTools` and `<DevLayer />`: in a dev build the in-app agent a tool
+/// connects to and its layer, nothing in a release build) and the app's own exports:
+/// `.register::<…>()` for components, `.module::<…>()` for modules and
+/// `#[tinto::app_extension]`s, `.class::<…>()`, `.contract::<dyn …>()`.
+#[tinto::native_module("__SPECIFIER__")]
+fn native(registry: &mut Registry) {
+    registry.class::<DevTools>().register::<DevLayer>();
+}

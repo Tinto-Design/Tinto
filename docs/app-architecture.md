@@ -1,6 +1,6 @@
 # App architecture
 
-How a RayX app is built so that every view can be shown on its own, with data of a design's choosing, and tested
+How a Tinto app is built so that every view can be shown on its own, with data of a design's choosing, and tested
 without the rest of the app: dumb views, view models that hold the state, services that do the work, all registered
 in [dependency injection](dependency-injection.md) under contracts, and design implementations swapped in where the
 app is composed. Each rule has a short example; `Trip` is an example app's screen.
@@ -90,14 +90,14 @@ registered, not branched on.
 
 ```ts
 // App.ts
-export function configure(builder: RayXAppBuilder): RayXAppBuilder {
+export function configure(builder: TintoAppBuilder): TintoAppBuilder {
   return builder
     .addPlatform().addSuspension().addAssets().addFonts()
     .addSingletonAs(TripService, () => new DefaultTripService())
     .addScopedAs(TripViewModel, (services) => new DefaultTripViewModel(services.getRequiredService(TripService)));
 }
 
-export function configurePreviews(builder: RayXAppBuilder): RayXAppBuilder {
+export function configurePreviews(builder: TintoAppBuilder): TintoAppBuilder {
   return builder.addSingletonAs(TripService, () => new DesignTripService());
 }
 ```
@@ -118,7 +118,7 @@ folder). Design registrations replace persistent stores with in-memory ones, so 
 app's data.
 
 ```ts
-export function configurePreviews(builder: RayXAppBuilder): RayXAppBuilder {
+export function configurePreviews(builder: TintoAppBuilder): TintoAppBuilder {
   return builder
     .addSingletonAs(TripService, () => new DesignTripService(SAMPLE_TRIPS))
     .addSingletonAs(TripStoreService, () => new InMemoryTripStoreService());
@@ -170,12 +170,12 @@ expect(trip.title()).toBe("Lisbon");
 render(<TripView title="Lisbon" days={3} onSave={() => saved++} />);
 ```
 
-## Adopting it in an app made by `rayx new`
+## Adopting it in an app made by `tinto new`
 
-An app made from a `rayx new` template starts small and adopts these rules as it grows: its composition root moves into
+An app made from a `tinto new` template starts small and adopts these rules as it grows: its composition root moves into
 an `App.ts` with `configure(builder)` (and `App.tsx`, which imports it as `./App.ts`, keeps only components), and
-`configurePreviews(builder)` goes beside it. An app composed in Rust (its root is `RayXAppBuilder::new()….start()`) has
-an `App.ts` beside its `App.tsx` too, composing through the TS builder and its extensions: RayX's builder methods are
+`configurePreviews(builder)` goes beside it. An app composed in Rust (its root is `TintoAppBuilder::new()….start()`) has
+an `App.ts` beside its `App.tsx` too, composing through the TS builder and its extensions: Tinto's builder methods are
 the Rust ones in camelCase, and the app's own Rust extensions are exported to TS with `#[app_extension]`, so
 `configure` registers what the Rust root does and `configurePreviews` replaces it.
 

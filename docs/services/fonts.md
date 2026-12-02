@@ -6,17 +6,17 @@ Fonts registered at run time, and the aliases the app names them by.
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::fonts::FontService` (`rayx::app::services::fonts`) |
-| Crate | `rayx_services_fonts` (`rayx::services::fonts`) |
+| Trait | `tinto_app::services::fonts::FontService` (`tinto::app::services::fonts`) |
+| Crate | `tinto_services_fonts` (`tinto::services::fonts`) |
 | Feature | `fonts` (default) |
 | Rust | `add_fonts(..)` (`FontAppBuilderExt`) |
 | TS | `addFonts(..)`, and the class `FontService` |
 | Requires | `dyn AssetService` (`add_assets(..)`) |
 
 ```rust
-use rayx::prelude::*; // FontAppBuilderExt, with the `fonts` feature
+use tinto::prelude::*; // FontAppBuilderExt, with the `fonts` feature
 
-let builder = RayXAppBuilder::new()
+let builder = TintoAppBuilder::new()
     .add_assets(|_| {})
     .add_fonts(|options| {
         options
@@ -31,7 +31,7 @@ let builder = RayXAppBuilder::new()
 ```
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addAssets()
   .addFonts((options) => {
     options.alias("body", (alias) => { alias.family("Inter").glyphFallback("emoji"); }).defaultAlias("body");
@@ -39,19 +39,19 @@ new RayXAppBuilder()
   });
 ```
 
-`add_fonts(configure)` registers RayX's implementation as the app's `dyn FontService`, replacing any earlier
+`add_fonts(configure)` registers Tinto's implementation as the app's `dyn FontService`, replacing any earlier
 registration of it: a startup service (keyed `dyn FontService`) that registers the asset catalog's fonts when the app
-starts, after the `dyn AssetService`. The app's start requires a `dyn FontService`, RayX's or the app's own.
+starts, after the `dyn AssetService`. The app's start requires a `dyn FontService`, Tinto's or the app's own.
 
 It requires an [asset service](assets.md) (`add_assets(..)`, or the app's own `dyn AssetService`) and registers none:
 building without one fails naming it.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `fonts` feature on, or
-`rayx_services_fonts::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `fonts` feature on, or
+`tinto_services_fonts::register(registry)` by hand.
 
 ## Configure
 
-`FontOptions` bind from `RayX:Services:Fonts` (`FONT_CONFIG_PATH`), then the closure changes them; invalid aliases
+`FontOptions` bind from `Tinto:Services:Fonts` (`FONT_CONFIG_PATH`), then the closure changes them; invalid aliases
 fail the start:
 
 - `aliases`: each a `FontAlias` (`alias(name, configure)`): its `family` (the alias itself when empty), a load
@@ -61,7 +61,7 @@ fail the start:
 - `auto_register_assets`: whether the catalog's font assets are registered at the start (yes by default).
 
 ```json
-{ "RayX": { "Services": { "Fonts": {
+{ "Tinto": { "Services": { "Fonts": {
   "defaultAlias": "body",
   "aliases": [{ "alias": "body", "family": "Inter" }]
 } } } }
@@ -85,7 +85,7 @@ Commands (`async`, `Result<_, FontServiceError>`; promises in TS):
 - `register_font(data)` (`registerFont`): registers a font from its data (TrueType, OpenType, WOFF, WOFF2) while the
   app runs, resolving the aliases again; answers its family name.
 - `register_font_assets()` (`registerFontAssets`): registers the asset catalog's font files, then resolves the aliases
-  (RayX's implementation does at the start unless `auto_register_assets` is off); a font that does not load or
+  (Tinto's implementation does at the start unless `auto_register_assets` is off); a font that does not load or
   register is a diagnostic.
 
 Rust helpers, on `dyn FontService`, all synchronous (`font_family`, `resolve_alias` and `default_font` are on
@@ -99,15 +99,15 @@ Rust helpers, on `dyn FontService`, all synchronous (`font_family`, `resolve_ali
 ## Use
 
 ```rust
-use rayx::app::services::fonts::FontService;
+use tinto::app::services::fonts::FontService;
 
 let fonts = services.required_service::<dyn FontService>()?;
 let family = fonts.font_family("body"); // "Inter, Noto Color Emoji"
 let name = fonts.register_font(bytes).await?; // bytes: Vec<u8>
 ```
 
-- At the start RayX's implementation takes the catalog's font files (`ttf`, `otf`, `woff`, `woff2`) from the app's
-  `dyn AssetService` and reads their families: with RayX's asset service, a served library's fonts too, which the
+- At the start Tinto's implementation takes the catalog's font files (`ttf`, `otf`, `woff`, `woff2`) from the app's
+  `dyn AssetService` and reads their families: with Tinto's asset service, a served library's fonts too, which the
   catalog lists without the app naming the library's package; `register_font(data)` registers others while the app
   runs, from any thread.
 - An alias resolves to its family, its load fallback (another alias or a family) when that family did not load, and
@@ -116,7 +116,7 @@ let name = fonts.register_font(bytes).await?; // bytes: Vec<u8>
 ## On NSH
 
 NSH registers every font its UI sets' crates ship in `assets/` before the first frame, so for the catalog's font assets
-RayX's implementation only reads the family name (NSH's `font_family`); a font registered while the app runs
+Tinto's implementation only reads the family name (NSH's `font_family`); a font registered while the app runs
 (`register_font`) goes to NSH's `register_font` through the surface's engine runner. Both read WOFF and WOFF2 fonts
 too.
 
@@ -151,10 +151,10 @@ One that must initialize at the start registers itself with `add_startup_singlet
 as `add_fonts(..)` does: the trait and a startup service registered as it
 (`builder.add_startup_singleton_for::<dyn FontService, _>(Arc::new(MyFonts::new()))`, `MyFonts` implementing
 `AsyncInitializable` and `StartupInitializable`; [Startup](../startup.md#implementing-a-trait)). Registered
-after `add_fonts(..)`, the app's own replaces it completely: RayX's never starts.
+after `add_fonts(..)`, the app's own replaces it completely: Tinto's never starts.
 
-To keep RayX's fonts over the app's own files, register the app's own `dyn AssetService` instead ([assets](assets.md)):
-RayX's font service reads the font files through it.
+To keep Tinto's fonts over the app's own files, register the app's own `dyn AssetService` instead ([assets](assets.md)):
+Tinto's font service reads the font files through it.
 
 In TS, a class implementing `FontServiceContract`, registered under `FontService`: `fonts` a `ContractState` holding
 a whole `FontState` (as JSON), `registerFont(data)` (`data` a `number[]`) and `registerFontAssets()` `async` methods.
@@ -174,13 +174,13 @@ class MyFonts implements FontServiceContract {
   }
 }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform()
   .addSuspension()
   .addAssets()
   .addStartupSingletonAs(FontService, () => new MyFonts())
   .start()
-  .then((services) => { /* RayX's FontService class wraps MyFonts */ });
+  .then((services) => { /* Tinto's FontService class wraps MyFonts */ });
 ```
 
-For tests, `rayx_app::testing::FakeFonts` publishes the state the test gives it and records the fonts registered.
+For tests, `tinto_app::testing::FakeFonts` publishes the state the test gives it and records the fonts registered.

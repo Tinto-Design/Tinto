@@ -1,6 +1,6 @@
 # Navigation
 
-The navigation service (`add_navigation(..)` from `rayx_services_navigation`, the `rayx` feature `navigation`) keeps a
+The navigation service (`add_navigation(..)` from `tinto_services_navigation`, the `tinto` feature `navigation`) keeps a
 journal per region: the main region follows the app's URL, and any number of named regions (a side panel, tabs, a dialog) navigate on their own. The URL region's route is the
 location's path; the other regions' routes are in its query (`/projects/12?panel=%2Fsettings`). The service itself,
 its routes and options are in [the navigation service](services/navigation.md).
@@ -24,15 +24,15 @@ again on every navigation: for a region with no stack, such as tabs or a side pa
 let panel = navigation_view("panel", |route| side_panel(route))?;
 ```
 
-Both are `rayx_services_navigation`'s (in `rayx::prelude` with the `navigation` feature), called in a component's
-body, under the app's services: they follow whichever `dyn NavigationService` the app registered, RayX's or its own,
+Both are `tinto_services_navigation`'s (in `tinto::prelude` with the `navigation` feature), called in a component's
+body, under the app's services: they follow whichever `dyn NavigationService` the app registered, Tinto's or its own,
 and fail with an `AppError` when the app has none.
 
 ## The location on NSH
 
 On NSH the navigation's location is NSH's app address (`app_url`, `set_app_url_with`; TS's `UrlScheme.url()` and
 `setUrl`): the web shows it in the address bar and keeps it in the browser's history, and the native platforms keep it
-for the app, starting at the link that opened it. RayX's navigation service (`add_navigation(..)`) keeps it, so
+for the app, starting at the link that opened it. Tinto's navigation service (`add_navigation(..)`) keeps it, so
 nothing is to set up:
 
 - **Startup** goes to the default route, then, once the app is ready, to NSH's address at start (the page's address,
@@ -63,8 +63,8 @@ NSH's address and its moves out of the navigation, startup included.
 
 `NavigationService`, resolved from the provider `start()` gives, drives the URL region: `navigate(uri)`, `back()`,
 `forward()`, `refresh()` (promises), `current()` and `onChange`; in Rust, `services.required_service::<dyn NavigationService>()`. Its classes
-come with the navigation's set (the `navigation` feature, or `rayx_services_navigation::register(registry)` in a
-hand-written set). The commands are promises over RayX's navigation service and a TS implementation of it alike
+come with the navigation's set (the `navigation` feature, or `tinto_services_navigation::register(registry)` in a
+hand-written set). The commands are promises over Tinto's navigation service and a TS implementation of it alike
 ([the navigation service](services/navigation.md#tsx)).
 
 `navigation.region("panel")` drives a named region (made when missing), as `navigation_region("panel")` shows one in

@@ -1,10 +1,10 @@
-# Releasing RayX
+# Releasing Tinto
 
 A release is a version tag `vX.Y.Z` on `main` plus a GitHub Release whose notes are that version's
-`CHANGELOG.md` section and whose assets are the `rayx` command-line tool for six targets, with its
-installers. The crates, `rayx` (the umbrella), `rayx_app` (the core), `rayx_app_nsh` (the NSH host), the twelve
-service crates (`rayx_services_<name>`), `rayx_components`, `rayx_devtools_protocol`, `rayx_app_macros` and `rayx-cli`
-(the `rayx` binary), share one version, one tag, one GitHub Release and one root `CHANGELOG.md`; none of them gets a tag or a Release of its own. Nothing is
+`CHANGELOG.md` section and whose assets are the `tinto` command-line tool for six targets, with its
+installers. The crates, `tinto` (the umbrella), `tinto_app` (the core), `tinto_app_nsh` (the NSH host), the twelve
+service crates (`tinto_services_<name>`), `tinto_components`, `tinto_devtools_protocol`, `tinto_app_macros` and `tinto-cli`
+(the `tinto` binary), share one version, one tag, one GitHub Release and one root `CHANGELOG.md`; none of them gets a tag or a Release of its own. Nothing is
 published to crates.io (`publish = false`).
 
 Two tools split the work:
@@ -14,7 +14,7 @@ Two tools split the work:
   Commits into a release pull request and, when that pull request is merged, pushes the tag. It
   creates no GitHub Release (`git_release_enable = false`).
 - **cargo-dist** (`.github/workflows/release.yml`, generated from `dist-workspace.toml`) starts on
-  the tag, builds `rayx-cli` for the six targets, writes the checksums, attestations and installers,
+  the tag, builds `tinto-cli` for the six targets, writes the checksums, attestations and installers,
   and creates the GitHub Release with the notes from the matching `CHANGELOG.md` section.
 
 - [How a release happens](#how-a-release-happens)
@@ -43,8 +43,8 @@ Two tools split the work:
 3. Review it (see [before merging](#before-merging-a-release-pull-request)) and merge it.
 4. On that push the `release` job finds a version in `Cargo.toml` with no tag and pushes `vX.Y.Z`.
 5. The tag starts dist's Release workflow. When it is green the GitHub Release exists, with the new
-   changelog section as its notes and the archives, checksums, `rayx-cli-installer.sh`,
-   `rayx-cli-installer.ps1` and `sha256.sum` as its assets.
+   changelog section as its notes and the archives, checksums, `tinto-cli-installer.sh`,
+   `tinto-cli-installer.ps1` and `sha256.sum` as its assets.
 
 `v0.4.0`, the first release, was tagged by hand: it renamed the crates of `nsh-app` `v0.3.0`, and
 in git-only mode release-plz looks a package up by its current name inside the previous tag, so it
@@ -55,16 +55,16 @@ A later crate rename releases through release-plz with a package-level `git_tag_
 no tag, such as `git_tag_name = "<crate>-v{{ version }}"` on the renamed crate's `[[package]]` in
 `release-plz.toml`: the crate then counts as a first release, while the version group keeps it on
 the others' version. Remove the line in the first commit after the release's tag, or every later
-release pull request counts the crate as new again and repeats its history. `rayx_app_di` became
-`rayx_core` this way in `v0.5.0`. A new crate takes the same route: `rayx_runtime` and `rayx`, which
-the `v0.5.0` tag does not have, carried the line until `v0.5.1`, and `rayx-cli`, which moved here
-from `rayx-ui/RayX.CLI` (never released there), carried `git_tag_name = "rayx-cli-v{{ version }}"`
-until `v0.6.0`. `rayx_components` and `rayx_devtools_protocol` carried the line until
-`v0.11.0`. `rayx_app_nsh`, the NSH host's name after `v0.11.0` (where it was
-`rayx_app`), and the `rayx_services_*` crates carried it until `v0.12.0`. `rayx_services_theme`, new after
+release pull request counts the crate as new again and repeats its history. `tinto_app_di` became
+`tinto_core` this way in `v0.5.0`. A new crate takes the same route: `tinto_runtime` and `tinto`, which
+the `v0.5.0` tag does not have, carried the line until `v0.5.1`, and `tinto-cli`, which moved here
+from `Tinto-Design/Tinto.CLI` (never released there), carried `git_tag_name = "tinto-cli-v{{ version }}"`
+until `v0.6.0`. `tinto_components` and `tinto_devtools_protocol` carried the line until
+`v0.11.0`. `tinto_app_nsh`, the NSH host's name after `v0.11.0` (where it was
+`tinto_app`), and the `tinto_services_*` crates carried it until `v0.12.0`. `tinto_services_theme`, new after
 `v0.12.0`, carried it until `v0.13.0` (`release_automation.rs`' `NEW_SINCE_THE_LAST_RELEASE` names
 such a crate meanwhile). A crate that is never
-released (`release = false`, such as `rayx-gallery`)
+released (`release = false`, such as `tinto-gallery`)
 still needs it, and keeps it: release-plz looks every workspace crate up in the previous tag.
 
 A `Migration:` footer may wrap over several lines: the changelog template reads it from the commit's
@@ -119,8 +119,8 @@ header must stay identical to `[changelog] header`.
 
 A release pull request runs `ci.yml`, like any other pull request: one `ubuntu-24.04` job with
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` and the `wasm32-unknown-unknown`
-check of the NSH-free crates (`cargo check -p rayx_app -p rayx_devtools_protocol --target wasm32-unknown-unknown`),
-and the `rayx-cli` job, which formats, lints and tests the CLI on
+check of the NSH-free crates (`cargo check -p tinto_app -p tinto_devtools_protocol --target wasm32-unknown-unknown`),
+and the `tinto-cli` job, which formats, lints and tests the CLI on
 Linux, macOS and Windows. dist's Release workflow does not run on pull requests
 (`pr-run-mode = "skip"`); it runs on the release tag. `ci.yml` runs on `main` every three hours,
 and only when `main` moved since its last scheduled run (`changed.yml`), never on each push: one
@@ -132,10 +132,10 @@ by hand (`gh workflow run ci.yml`) to check `main` sooner. `release-plz.yml` run
 Events made with the workflow's default `GITHUB_TOKEN` start no other workflows, so a release pull
 request opened with it would get no CI and the tag it pushed would not start the Release workflow.
 release-plz therefore checks out and pushes with a fine-grained personal access token stored as the
-repository's Actions secret `RELEASE_PLZ_TOKEN`. Neither the crates nor `rayx` ever read it.
+repository's Actions secret `RELEASE_PLZ_TOKEN`. Neither the crates nor `tinto` ever read it.
 
-- resource owner `rayx-ui`;
-- repository access: RayX;
+- resource owner `Tinto-Design`;
+- repository access: Tinto;
 - repository permissions: **Contents** read and write, **Pull requests** read and write (Metadata
   read is added automatically);
 - an expiry of at most one year, with the date noted.
@@ -169,20 +169,20 @@ git push origin vX.Y.Z
 
 The tag starts the Release workflow exactly as release-plz's tag does, and dist creates the GitHub
 Release. Tags always have the form `vX.Y.Z`, because dist's trigger, the WSL and Lima guests' installs
-(`rayx setup --wsl`, `--lima`) and `rayx self update` all read it. release-plz continues from the
+(`tinto setup --wsl`, `--lima`) and `tinto self update` all read it. release-plz continues from the
 by-hand tag on its next run.
 
 ## Checking a release
 
 ```bash
-gh release view vX.Y.Z --repo rayx-ui/RayX
-gh release download vX.Y.Z --repo rayx-ui/RayX --pattern 'rayx-cli-aarch64-apple-darwin.tar.xz'
-gh attestation verify rayx-cli-aarch64-apple-darwin.tar.xz --repo rayx-ui/RayX
+gh release view vX.Y.Z --repo Tinto-Design/Tinto
+gh release download vX.Y.Z --repo Tinto-Design/Tinto --pattern 'tinto-cli-aarch64-apple-darwin.tar.xz'
+gh attestation verify tinto-cli-aarch64-apple-darwin.tar.xz --repo Tinto-Design/Tinto
 ```
 
 Each archive has a `.sha256` file next to it, and `sha256.sum` lists all of them. The shell
 installer verifies the download against its checksum; the CLI's
-[README](../crates/rayx_cli/README.md#install) has the install one-liners.
+[README](../crates/tinto_cli/README.md#install) has the install one-liners.
 
 macOS binaries and Windows executables are not signed or notarized yet; Gatekeeper only quarantines
 archives downloaded by hand in a browser, not the installers' downloads.
@@ -190,17 +190,17 @@ archives downloaded by hand in a browser, not the installers' downloads.
 ## Consuming a release
 
 Consumers depend on a release tag, never on a branch, a commit, a path or
-crates.io, and install the `rayx` of the same release:
+crates.io, and install the `tinto` of the same release:
 
 ```toml
 [dependencies]
 # Apps: the umbrella, with a prelude; the default features are the four services the host requires.
-rayx = { git = "https://github.com/rayx-ui/RayX", tag = "vX.Y.Z", features = ["storage", "i18n"] }
+tinto = { git = "https://github.com/Tinto-Design/Tinto", tag = "vX.Y.Z", features = ["storage", "i18n"] }
 # Crates of NSH-free services and contracts:
-rayx_app = { git = "https://github.com/rayx-ui/RayX", tag = "vX.Y.Z" }
-# Crates with an NSH side, and a single RayX service without the umbrella:
-rayx_app_nsh = { git = "https://github.com/rayx-ui/RayX", tag = "vX.Y.Z" }
-rayx_services_storage = { git = "https://github.com/rayx-ui/RayX", tag = "vX.Y.Z" }
+tinto_app = { git = "https://github.com/Tinto-Design/Tinto", tag = "vX.Y.Z" }
+# Crates with an NSH side, and a single Tinto service without the umbrella:
+tinto_app_nsh = { git = "https://github.com/Tinto-Design/Tinto", tag = "vX.Y.Z" }
+tinto_services_storage = { git = "https://github.com/Tinto-Design/Tinto", tag = "vX.Y.Z" }
 ```
 
 `Cargo.lock` records the exact commit. Bump the tag by hand to take a new release; the latest one is

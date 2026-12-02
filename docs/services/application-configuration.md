@@ -7,15 +7,15 @@ direction, behind the `ApplicationConfigurationService` contract.
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::application_configuration::ApplicationConfigurationService` (`rayx::app::services::application_configuration`) |
-| Crate | `rayx_services_application_configuration` (`rayx::services::application_configuration`) |
+| Trait | `tinto_app::services::application_configuration::ApplicationConfigurationService` (`tinto::app::services::application_configuration`) |
+| Crate | `tinto_services_application_configuration` (`tinto::services::application_configuration`) |
 | Feature | `application_configuration` |
 | Rust | `add_application_configuration(configure)` (`ApplicationConfigurationAppBuilderExt`) |
 | TS | `addApplicationConfiguration(configure?)`, and the classes `ApplicationConfigurationService` and `ApplicationConfigurationOptions` |
 | Requires | `dyn PlatformInfoService` (`add_platform()`) |
 
 ```rust
-use rayx::prelude::*; // `ApplicationConfigurationAppBuilderExt`, with the `application_configuration` feature
+use tinto::prelude::*; // `ApplicationConfigurationAppBuilderExt`, with the `application_configuration` feature
 
 builder
     .add_app_settings("my-app")
@@ -24,26 +24,26 @@ builder
 ```
 
 ```tsx
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addPlatform()
   .addApplicationConfiguration((options) => options.name("My App").merge({ notifications: { maxItems: 3 } }));
 ```
 
-`add_application_configuration` registers RayX's implementation as the app's `dyn ApplicationConfigurationService`,
+`add_application_configuration` registers Tinto's implementation as the app's `dyn ApplicationConfigurationService`,
 replacing any earlier registration of it. It is a plain singleton, not a startup service, but its settings are
 validated at startup: invalid settings fail it. It follows the motion setting of the app's
 [platform service](platform.md), which it requires and does not register: building without one fails, naming it. In
-TS, `addApplicationConfiguration` is there once the crate's set is registered (`#[rayx::native_module]` with the
-feature on, or `rayx_services_application_configuration::register(registry)`).
+TS, `addApplicationConfiguration` is there once the crate's set is registered (`#[tinto::native_module]` with the
+feature on, or `tinto_services_application_configuration::register(registry)`).
 
 ## Configure
 
-`ApplicationConfiguration` binds from the `RayX:Application` section (`APPLICATION_CONFIGURATION_PATH`), then the
+`ApplicationConfiguration` binds from the `Tinto:Application` section (`APPLICATION_CONFIGURATION_PATH`), then the
 closure changes it (in TS, the callback's `name(..)`, `description(..)` and `merge(settings)`, after configuration's):
 
 ```json
 {
-  "RayX": {
+  "Tinto": {
     "Application": {
       "name": "My App",
       "motion": { "policy": "System" },
@@ -107,7 +107,7 @@ Scrollbars and cursors are left to NSH and the platform.
 ## On NSH
 
 The settings come from the app's bundled `appsettings.json` (`add_app_settings(package)`), read asynchronously, so the
-app builds with `RayXAppBuilder::build_async`; starting it does that (Rust's `.start()` / `.start_async()`, TSX's
+app builds with `TintoAppBuilder::build_async`; starting it does that (Rust's `.start()` / `.start_async()`, TSX's
 `await builder.start()`). The motion setting is the platform service's reduced-motion setting, followed as it
 changes.
 
@@ -161,11 +161,11 @@ class MyConfiguration implements ApplicationConfigurationServiceContract {
   }
 }
 
-new RayXAppBuilder().addSingletonAs(ApplicationConfigurationService, () => new MyConfiguration());
+new TintoAppBuilder().addSingletonAs(ApplicationConfigurationService, () => new MyConfiguration());
 ```
 
 Rust's helpers and the class's `layoutDirection()` and `reducedMotion()` then read its published state (a field left
 out is its default).
 
-`rayx_app::testing::FakeApplicationConfiguration` is a fake of the contract, publishing the snapshot a test gives it
+`tinto_app::testing::FakeApplicationConfiguration` is a fake of the contract, publishing the snapshot a test gives it
 and recording the settings `replace_options` was asked to take.

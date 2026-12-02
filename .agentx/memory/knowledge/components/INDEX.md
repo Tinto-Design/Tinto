@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-15T03:00:00+01:00
   updated: 2026-11-15T03:00:00+01:00
   topics:
-    - rayx_components
+    - tinto_components
     - theme
     - button
     - gallery
@@ -15,8 +15,8 @@ agentx:
 ---
 # components
 
-RayX's component library (`crates/rayx_components`) and the gallery app (`examples/gallery`).
-The guide is the `rayx-components` skill in RayX.Root (`../RayX.Root/.claude/skills/rayx-components/`);
+Tinto's component library (`crates/tinto_components`) and the gallery app (`examples/gallery`).
+The guide is the `tinto-components` skill in Tinto.Root (`../Tinto.Root/.claude/skills/tinto-components/`);
 the source and its tests come first.
 
 - [state](state.md) - what the crate holds and how it is shaped.

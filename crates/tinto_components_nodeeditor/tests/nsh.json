@@ -1,0 +1,16 @@
+{
+  "name": "Tinto NodeEditor Tests",
+  "id": "dev.tinto.nodeeditor.tests",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "dependencies": {
+    "tinto": {
+      "path": "../../tinto",
+      "features": ["theme"]
+    },
+    "tinto_components_nodeeditor": {
+      "path": ".."
+    }
+  }
+}

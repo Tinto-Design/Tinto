@@ -1,10 +1,10 @@
-// The app's composition root and state, beside `App.tsx`: RayX is installed as a Rust `nshm`
-// (`"dependencies": { "rayx": ... }` in `nsh.json`), with zero app-owned Rust code.
+// The app's composition root and state, beside `App.tsx`: Tinto is installed as a Rust `nshm`
+// (`"dependencies": { "tinto": ... }` in `nsh.json`), with zero app-owned Rust code.
 import { signal } from "nsh";
-import { RayXAppBuilder, ThemeService } from "rayx";
+import { TintoAppBuilder, ThemeService } from "tinto";
 
-/** Adds the app's services to `builder`: the four the host requires plus RayX's theme service. */
-export function configure(builder: RayXAppBuilder): RayXAppBuilder {
+/** Adds the app's services to `builder`: the four the host requires plus Tinto's theme service. */
+export function configure(builder: TintoAppBuilder): TintoAppBuilder {
   return builder
     .addPlatform()
     .addSuspension()
@@ -13,16 +13,16 @@ export function configure(builder: RayXAppBuilder): RayXAppBuilder {
     .addTheme();
 }
 
-/** How RayX's startup went. */
+/** How Tinto's startup went. */
 export const status = signal("Starting");
 /** Active color mode reported by `ThemeService`. */
 export const colorMode = signal("system");
 /** How many times the primary action button was pressed. */
 export const presses = signal(0);
 
-/** Starts RayX on the current surface. */
+/** Starts Tinto on the current surface. */
 export function start() {
-  configure(new RayXAppBuilder())
+  configure(new TintoAppBuilder())
     .start()
     .then((services) => {
       const theme = services.getRequiredService(ThemeService);

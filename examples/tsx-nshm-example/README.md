@@ -1,15 +1,15 @@
-# RayX TSX `nshm` Example
+# Tinto TSX `nshm` Example
 
-A minimal pure-TSX RayX app that consumes `rayx` as an NSH module (`nshm`) via `nsh.json`
+A minimal pure-TSX Tinto app that consumes `tinto` as an NSH module (`nshm`) via `nsh.json`
 `"dependencies"` with **no `"rust"` field** and no app-owned Rust crate.
 
-- `App.ts` imports `RayXAppBuilder` and `ThemeService` from `"rayx"`.
+- `App.ts` imports `TintoAppBuilder` and `ThemeService` from `"tinto"`.
 - `App.tsx`, `src/GreetingCard.tsx`, and `src/GreetingCard.meta.tsx` import `Button` and
-  `ComponentMeta` from `"rayx/components"`.
-- `tsx-nshm-example.xworkspace` opens the workspace directly in RayX Studio.
+  `ComponentMeta` from `"tinto/components"`.
+- `tsx-nshm-example.tinto` opens the workspace directly in Tinto Studio.
 
 ```sh
-rayx app check
-rayx app test
-rayx app run
+tinto app check
+tinto app test
+tinto app run
 ```

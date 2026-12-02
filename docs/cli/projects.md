@@ -1,40 +1,40 @@
 # Projects
 
-What `rayx` reads from a project, and where. A project is a Cargo workspace, an NSH app (a
-directory with `nsh.json`), or both. `rayx` writes into it only what a command is for: `rayx new`
-creates the app ([below](#what-rayx-new-writes)), `rayx fmt` formats it, `rayx setup --test` installs the Playwright package's
+What `tinto` reads from a project, and where. A project is a Cargo workspace, an NSH app (a
+directory with `nsh.json`), or both. `tinto` writes into it only what a command is for: `tinto new`
+creates the app ([below](#what-tinto-new-writes)), `tinto fmt` formats it, `tinto setup --test` installs the Playwright package's
 dependencies, and a command that installs or runs nsh writes the `Cargo.lock` a Cargo workspace
-lacks (as `cargo metadata` does; `--check`, `doctor` and `rayx nshx status` write nothing).
+lacks (as `cargo metadata` does; `--check`, `doctor` and `tinto nshx status` write nothing).
 
-## What `rayx new` writes
+## What `tinto new` writes
 
-A RayX app (`mixed`, the default, and `rust`) is nsh's template with RayX's files in place of
-nsh's, on the API RayX documents in its `docs/tsx.md` and `docs/startup.md`:
+A Tinto app (`mixed`, the default, and `rust`) is nsh's template with Tinto's files in place of
+nsh's, on the API Tinto documents in its `docs/tsx.md` and `docs/startup.md`:
 
 | Template | `src/lib.rs` | The app's start |
 | --- | --- | --- |
-| `mixed` | `#[rayx::native_module("<specifier>")]` on `fn native`: every RayX TS class, serving RayX's components (`rayx/components`), and, in its body, RayX's dev tools (`DevTools`, `DevLayer`) | `App.tsx`: `new RayXAppBuilder().addPlatform().addSuspension().addAssets().addFonts().addTheme().addDefaultKeyValueStore().addOperations().addHistory().start()`, then a service from the `ServiceProvider` it resolves with |
-| `rust` | `#[rayx::native_module("<specifier>")]`: RayX's TS classes, serving RayX's components (`rayx/components`), and the root component `App` | `App`: `RayXAppBuilder::new().add_platform().add_suspension().add_assets(..).add_fonts(..).add_theme(..).add_default_key_value_store().add_operations().add_history().start()`, then `app_state()` |
+| `mixed` | `#[tinto::native_module("<specifier>")]` on `fn native`: every Tinto TS class, serving Tinto's components (`tinto/components`), and, in its body, Tinto's dev tools (`DevTools`, `DevLayer`) | `App.tsx`: `new TintoAppBuilder().addPlatform().addSuspension().addAssets().addFonts().addTheme().addDefaultKeyValueStore().addOperations().addHistory().start()`, then a service from the `ServiceProvider` it resolves with |
+| `rust` | `#[tinto::native_module("<specifier>")]`: Tinto's TS classes, serving Tinto's components (`tinto/components`), and the root component `App` | `App`: `TintoAppBuilder::new().add_platform().add_suspension().add_assets(..).add_fonts(..).add_theme(..).add_default_key_value_store().add_operations().add_history().start()`, then `app_state()` |
 
 Both register the four services the host requires (platform, suspension, assets and fonts) before
 the theme, storage and history, with a comment saying so: each can be replaced by the app's own
 implementation of its contract, the theme keeps the theme's light/dark modifier in step with the
-system, and history needs operations. Both mount RayX's dev tools' layer
+system, and history needs operations. Both mount Tinto's dev tools' layer
 at the root (`<DevLayer />`, `dev_layer()`), which only a dev build carries, and test that the app
-reaches `Ready` (`App.test.tsx`). Beside them: `rayx` in `Cargo.toml` at this `rayx`'s tag with the
+reaches `Ready` (`App.test.tsx`). Beside them: `tinto` in `Cargo.toml` at this `tinto`'s tag with the
 features the builder uses beyond the defaults, `features = ["theme", "storage", "operations", "history"]`
 (the defaults are the four the host requires), a README, and the pin ([below](#the-nsh-pin)).
 
 ## Finding the project
 
-`rayx` starts in the current directory, or the one `-C <dir>` names (`rayx app`, `rayx nshx`):
+`tinto` starts in the current directory, or the one `-C <dir>` names (`tinto app`, `tinto nshx`):
 
 1. **The Cargo workspace:** `cargo locate-project --workspace`, with `RUSTUP_AUTO_INSTALL=0` so
    finding the project never installs a toolchain. On a machine where Cargo does not run yet, the
    manifests are read directly.
 2. **An app without a workspace there:** the crates the app's `nsh.json` lists under `"rust"`, each
    in its own workspace.
-3. **Neither:** no project. `rayx setup` then installs only what the machine needs, with the
+3. **Neither:** no project. `tinto setup` then installs only what the machine needs, with the
    built-in defaults.
 
 ## The nsh pin
@@ -44,8 +44,8 @@ The NSH an app is built with, read in the directory nsh runs in:
 | Where | What | Example |
 | --- | --- | --- |
 | `Cargo.lock` | the one `source` of every NSH package (NSH's own crates, not an app's `nsh-app-*`) | `git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e83119beb780beb743cc06c531c175ab2808b1` |
-| `rayx.toml` beside `nsh.json` | the `[nsh]` table, for an app with no NSH crates | see below |
-| built in | the nsh this release of `rayx` was tested with | `nshx-0.7.2-2` at `c5e8311` |
+| `tinto.toml` beside `nsh.json` | the `[nsh]` table, for an app with no NSH crates | see below |
+| built in | the nsh this release of `tinto` was tested with | `nshx-0.7.2-2` at `c5e8311` |
 
 A `Cargo.lock` source is one of:
 
@@ -54,15 +54,15 @@ A `Cargo.lock` source is one of:
 | a git URL with `?tag=` and the commit | the tag's release archive for this host, else a checkout of the commit | the commit's first 12 hex digits |
 | a git URL with `?branch=` or `?rev=`, or no ref | a checkout of the commit | the commit's first 12 hex digits |
 | crates.io (`registry+https://github.com/rust-lang/crates.io-index`) at 0.2.0 | upstream's `v0.2.0` release archive, else a checkout of `longbridge/nsh` at `v0.2.0` | `v0.2.0` |
-| none (a path dependency on an NSH checkout) | nothing: `rayx` runs the prebuilt `nsh` in `~/.rayx/dev` (`rayx dev install nsh`) | none |
+| none (a path dependency on an NSH checkout) | nothing: `tinto` runs the prebuilt `nsh` in `~/.tinto/dev` (`tinto dev install nsh`) | none |
 
 Two different sources in one lock, or locks of the `"rust"` crates that disagree, stop with both
 named. A crate patched to the fork in `.cargo/config.toml` (`[patch.crates-io]`) shows up in the lock
-as the fork's git source, which is how `rayx new` pins `mixed` and `rust` apps.
+as the fork's git source, which is how `tinto new` pins `mixed` and `rust` apps.
 
-### `rayx.toml`
+### `tinto.toml`
 
-An app of TSX only has no Cargo project to lock NSH, so `rayx new --template ts --nsh-only` writes its pin
+An app of TSX only has no Cargo project to lock NSH, so `tinto new --template ts --nsh-only` writes its pin
 next to `nsh.json`:
 
 ```toml
@@ -78,7 +78,7 @@ crates and an `[nsh]` table is refused: its pin is `Cargo.lock`'s.
 
 ## The other pins
 
-The other versions come from the project first, then from the built-in defaults; `rayx doctor`
+The other versions come from the project first, then from the built-in defaults; `tinto doctor`
 shows each with its source.
 
 | Pin | Project source | Default |
@@ -93,10 +93,10 @@ shows each with its source.
 | Emulator system image | `android-system-image` | `<platform>;google_apis` |
 | Xcode | `xcode` | the newest stable |
 
-The keys are in the workspace's `[workspace.metadata.rayx]` table:
+The keys are in the workspace's `[workspace.metadata.tinto]` table:
 
 ```toml
-[workspace.metadata.rayx]
+[workspace.metadata.tinto]
 node = "24"
 jdk = "21"
 android-platform = "android-35"
@@ -108,12 +108,12 @@ tools-node = "tests/e2e"
 ```
 
 `tools-node` is the directory of the project's Playwright package, relative to the workspace root
-(default `tools-node`): `rayx setup --test` installs its packages with pnpm and the Chromium of
+(default `tools-node`): `tinto setup --test` installs its packages with pnpm and the Chromium of
 its Playwright (`pnpm exec playwright install chromium`). The guests' Ubuntu (24.04) is built in and has no key, since a guest serves every project
 on the machine.
 
-## What `rayx` leaves alone
+## What `tinto` leaves alone
 
 nsh's caches (`NSH_CACHE`), Cargo's registry and git caches, and each app's `.nsh/` and `target/`
-stay where nsh and Cargo put them. `rayx` keeps only its store (`$RAYX_HOME/nsh`, else
-`~/.rayx/nsh`) and its records (`setup.json` and `guests.json`).
+stay where nsh and Cargo put them. `tinto` keeps only its store (`$TINTO_HOME/nsh`, else
+`~/.tinto/nsh`) and its records (`setup.json` and `guests.json`).

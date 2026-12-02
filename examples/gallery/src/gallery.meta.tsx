@@ -1,5 +1,5 @@
-// Meta v2 preview for the RayX Gallery application shell.
-import type { ComponentMeta } from "rayx/components";
+// Meta v2 preview for the Tinto Gallery application shell.
+import type { ComponentMeta } from "tinto/components";
 import { Gallery } from "./gallery";
 
 export default {
@@ -8,7 +8,7 @@ export default {
   description: `
 
 
-    The RayX Gallery shell: sidebar, theme toolbar, and component documentation page.
+    The Tinto Gallery shell: sidebar, theme toolbar, and component documentation page.
   `,
   group: "Gallery",
   size: { width: 1080, height: 760 },
@@ -16,13 +16,13 @@ export default {
   states: {
     Started: {
       props: {
-        rayx: "started",
+        tinto: "started",
         theme: null,
       },
     },
     Starting: {
       props: {
-        rayx: "starting",
+        tinto: "starting",
         theme: null,
       },
     },

@@ -1,11 +1,11 @@
 // The gallery's own layout: pages, sections, captioned examples and the choices that set props
-// and modes. Every color, size and text style is a class of a RayX role (the design system's
-// semantic layer, which any theme maps onto its own tokens); nothing here restyles a RayX component.
+// and modes. Every color, size and text style is a class of a Tinto role (the design system's
+// semantic layer, which any theme maps onto its own tokens); nothing here restyles a Tinto component.
 import { Text, View, type JSX } from "nsh";
-import { Button } from "rayx/components";
+import { Button } from "tinto/components";
 
 /**
- * RayX's text styles as classes: each is RayX's typography role of a Figma text style, which sets
+ * Tinto's text styles as classes: each is Tinto's typography role of a Figma text style, which sets
  * the font family, size, weight, line height and letter spacing together (`text-h3` reads the role
  * `text-h3`).
  */
@@ -87,7 +87,7 @@ export function Note(props: { children?: JSX.Element }) {
  * test id is `choice-<id>` and each button's `<id>-<value>` (`variant-primary`), where `id` is the
  * label in lower case unless given. `aligned` gives the label a column's width, wide enough for the
  * playground's longest (`showRightIcon`) in both densities, so a list of choices lines up. (Until
- * RayX has its SegmentedButtons and ToggleButton in code.)
+ * Tinto has its SegmentedButtons and ToggleButton in code.)
  */
 export function Choice<T extends string>(props: {
   label: string;
@@ -117,7 +117,7 @@ export function Choice<T extends string>(props: {
   );
 }
 
-/** A count badge, drawn from RayX's roles until RayX has its Badge in code (`intent-danger`, lvl2). */
+/** A count badge, drawn from Tinto's roles until Tinto has its Badge in code (`intent-danger`, lvl2). */
 export function CountBadge(props: { count: number }) {
   return (
     <View class="h-default-lvl2-height min-w-default-lvl2-height px-small-lvl2-inset rounded-full bg-intent-danger-bg items-center justify-center">

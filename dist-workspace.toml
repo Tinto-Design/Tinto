@@ -14,7 +14,7 @@ targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "aarch64-pc-windows-ms
 # Checksums to generate for each App
 checksum = "sha256"
 # Path that installers should place binaries in
-install-path = ["$RAYX_HOME/bin", "~/.rayx/bin"]
+install-path = ["$TINTO_HOME/bin", "~/.tinto/bin"]
 # Which actions to run on pull requests
 pr-run-mode = "skip"
 # Where to host releases
@@ -23,7 +23,7 @@ hosting = "github"
 install-updater = false
 # Publish GitHub artifact attestations (Sigstore provenance) for every artifact
 github-attestations = true
-# Build only the packages dist ships (rayx-cli), not the whole workspace: RayX's NSH layer does not
+# Build only the packages dist ships (tinto-cli), not the whole workspace: Tinto's NSH layer does not
 # build for every target, and the binaries need none of it
 precise-builds = true
 

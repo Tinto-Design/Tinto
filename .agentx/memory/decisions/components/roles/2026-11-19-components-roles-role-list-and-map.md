@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-19T13:30:00+01:00
   updated: 2026-11-19T13:30:00+01:00
   topics:
-    - rayx_components
+    - tinto_components
     - roles
     - roles.json
     - role-map
@@ -15,22 +15,22 @@ agentx:
   superseded_by: []
   promoted_from: theme-roles
 ---
-# Decision: RayX's roles are an API list in `roles.json`; the role map is design data
+# Decision: Tinto's roles are an API list in `roles.json`; the role map is design data
 
 **Date:** 2026-11-17, decided with the owner. **Status:** current; promoted from the epic
 `theme-roles` (`.agentx/tasks/theme-roles/design.json`: `D-ROLE-LIST`, `D-ROLE-MAP`,
-`D-ROLE-NAMES`), closed 2026-11-19. It implements RayX.Root's
+`D-ROLE-NAMES`), closed 2026-11-19. It implements Tinto.Root's
 `decisions/workspace/2026-11-19-theme-roles-only.md` (components read roles only).
 
 ## Context
 
-Once components read roles instead of tokens, RayX needs one place that says which roles exist and
+Once components read roles instead of tokens, Tinto needs one place that says which roles exist and
 one that says which design token plays each, kept so that a design rename never touches code.
 
 ## Decision
 
-- **The role list,** `crates/rayx_components/roles.json`, in NSH's role-declaration shape, is the
-  one source of RayX's roles and is maintained by hand as API. `build.rs` generates
+- **The role list,** `crates/tinto_components/roles.json`, in NSH's role-declaration shape, is the
+  one source of Tinto's roles and is maintained by hand as API. `build.rs` generates
   `theme::roles` from it (a typed constant per role, `all()`), the typed groups (`IntentRoles`,
   `LevelRoles`, `SizeRoles`, `SizeTextRoles`) are hand-written over the constants, and `register`
   registers `roles::all()`, so a theme lacking a required role is refused. `build.rs`, not a proc
@@ -40,11 +40,11 @@ one that says which design token plays each, kept so that a design rename never 
   `border-width-*`, `font-*`, `text-*`, `shadow-*`, `blur-*`, each segment in kebab case. The
   prefixes are NSH's class namespaces, so TSX classes name the roles directly
   (`h-default-lvl5-height`, `bg-intent-primary-bg`).
-- **The role map,** RayX.Design's `tokens/dtcg/rayx.role-map.json` (`{ "<role>": "<DTCG path>" }`,
-  RayX's roles plus the NSH core and nsh-base roles it maps), says which token plays each role. It
-  is design data: a token rename changes its line, not RayX's code.
+- **The role map,** Tinto.Design's `tokens/dtcg/tinto.role-map.json` (`{ "<role>": "<DTCG path>" }`,
+  Tinto's roles plus the NSH core and nsh-base roles it maps), says which token plays each role. It
+  is design data: a token rename changes its line, not Tinto's code.
 - The exporter takes both as arguments (`--role-map` writes `roles`, `--roles` checks them); the
-  full check against RayX's, nsh-base's and the core's declarations runs on RayX's side.
+  full check against Tinto's, nsh-base's and the core's declarations runs on Tinto's side.
 
 ## Alternatives considered
 

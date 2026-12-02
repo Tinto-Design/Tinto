@@ -1,11 +1,11 @@
 // `nsh test` runs this file in a headless runner it builds with the gallery's crate (`native/`),
-// so the Button and the theme are RayX's own.
+// so the Button and the theme are Tinto's own.
 import { expect, open, test } from "nsh/test";
 
-test("starts RayX with the four services the host requires and the theme service", async () => {
+test("starts Tinto with the four services the host requires and the theme service", async () => {
   const app = await open("./App.tsx");
-  // The gallery's root is `rayx-started` once the start resolves, `rayx-failed` if it threw.
-  await app.waitFor("id:rayx-started");
+  // The gallery's root is `tinto-started` once the start resolves, `tinto-failed` if it threw.
+  await app.waitFor("id:tinto-started");
 });
 
 test("the Button page shows the playground, the variants and the examples", async () => {
@@ -30,12 +30,12 @@ test("the playground's controls set the Figma properties", async () => {
 
 test("the toolbar switches the theme's modes through the theme service", async () => {
   const app = await open("./App.tsx");
-  // The pickers come from the theme service's snapshot, once RayX started.
+  // The pickers come from the theme service's snapshot, once Tinto started.
   await app.waitFor("id:accent-sky");
   await app.press("id:accent-sky");
   await app.press("id:density-touch");
   await app.press("id:colormode-Dark");
-  await app.waitFor("text:rayx · dark · sky · touch · windows");
+  await app.waitFor("text:tinto · dark · sky · touch · windows");
 });
 
 test("the toolbar switches the theme document and keeps the color mode", async () => {
@@ -43,10 +43,10 @@ test("the toolbar switches the theme document and keeps the color mode", async (
   await app.waitFor("id:theme-sample");
   await app.press("id:colormode-Dark");
   await app.press("id:theme-sample");
-  // The sample theme's own modifier, `brand`, in place of RayX's.
+  // The sample theme's own modifier, `brand`, in place of Tinto's.
   await app.waitFor("id:brand-ember");
   await app.press("id:brand-ember");
   await app.waitFor("text:sample · dark · ember");
-  await app.press("id:theme-rayx");
-  await app.waitFor("text:rayx · dark · cyan · desktop · windows");
+  await app.press("id:theme-tinto");
+  await app.waitFor("text:tinto · dark · cyan · desktop · windows");
 });

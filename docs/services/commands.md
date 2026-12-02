@@ -7,27 +7,27 @@ single-flight execution guards (`IgnoreWhileRunning`), and optional input-map sh
 
 | | |
 | --- | --- |
-| Traits | `rayx_app::services::commands::{ContextService, CommandService}` (`rayx::app::services::commands`) |
-| Crate | `rayx_services_commands` (`rayx::services::commands`) |
+| Traits | `tinto_app::services::commands::{ContextService, CommandService}` (`tinto::app::services::commands`) |
+| Crate | `tinto_services_commands` (`tinto::services::commands`) |
 | Feature | `commands` |
 | Rust | `add_commands()` (`CommandsAppBuilderExt`) |
 | TS | `addCommands()`, and the classes `ContextService`, `CommandService` |
 | Optional | `dyn InputMapService` (`add_input_map(..)`) for `shortcutFor` and `resolveActiveBindings` |
 
 ```rust
-use rayx_services_commands::CommandsAppBuilderExt as _;
+use tinto_services_commands::CommandsAppBuilderExt as _;
 
-let builder = RayXAppBuilder::new().add_commands();
-// TS: new RayXAppBuilder().addCommands()
+let builder = TintoAppBuilder::new().add_commands();
+// TS: new TintoAppBuilder().addCommands()
 ```
 
-`add_commands()` registers RayX's implementations as both `dyn ContextService` (`RayxContext`) and `dyn CommandService`
-(`RayxCommands`), replacing any earlier registrations of them; neither is a startup service. If the app also registers a
+`add_commands()` registers Tinto's implementations as both `dyn ContextService` (`TintoContext`) and `dyn CommandService`
+(`TintoCommands`), replacing any earlier registrations of them; neither is a startup service. If the app also registers a
 `dyn InputMapService` ([input map](input-map.md)), before or after `add_commands()`, the command service observes it for
 shortcut lookup and active keybinding resolution. Without an input map, commands and contexts work standalone.
 
-The TS side is there once the crate's set is registered: `#[rayx::native_module]` with the `commands` feature on, or
-`rayx_services_commands::register(registry)` by hand.
+The TS side is there once the crate's set is registered: `#[tinto::native_module]` with the `commands` feature on, or
+`tinto_services_commands::register(registry)` by hand.
 
 ## The contracts
 
@@ -77,7 +77,7 @@ Rust helpers on `dyn CommandService`:
 
 ## Direct commands and contextual handlers
 
-`RayxCommands` supports two complementary registration models:
+`TintoCommands` supports two complementary registration models:
 
 1. **Direct commands** (`register`): register a command by unique `id` with a static or dynamic `title`, optional
    `category`, `kind`, `contexts`, `can_execute`, `checked`, and `run` handler. If `contexts` is non-empty, the command
@@ -92,11 +92,11 @@ Each command enforces `IgnoreWhileRunning` per command id: overlapping execution
 ## Use (Rust)
 
 ```rust
-use rayx::app::services::commands::{CommandService, ContextService};
-use rayx::services::commands::{CommandDefinition, ContextCommandHandlerDefinition, RayxCommands, RayxContext};
+use tinto::app::services::commands::{CommandService, ContextService};
+use tinto::services::commands::{CommandDefinition, ContextCommandHandlerDefinition, TintoCommands, TintoContext};
 
-let context = services.required_service::<RayxContext>()?;
-let commands = services.required_service::<RayxCommands>()?;
+let context = services.required_service::<TintoContext>()?;
+let commands = services.required_service::<TintoCommands>()?;
 let dyn_commands = services.required_service::<dyn CommandService>()?;
 
 let _save = commands.register(

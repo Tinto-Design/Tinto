@@ -1,7 +1,7 @@
-//! The gallery on RayX's roles, and its theme switcher, headless.
+//! The gallery on Tinto's roles, and its theme switcher, headless.
 //!
 //! - **Roles only.** Every class of the gallery's screens (`App.tsx`, `src/**`) that reads the
-//!   theme by name reads a role: one of RayX's (`roles.json`) or one of the NSH roles RayX's
+//!   theme by name reads a role: one of Tinto's (`roles.json`) or one of the NSH roles Tinto's
 //!   default theme maps, never a token of a theme.
 //! - **The sample theme** (`themes/sample.json`) maps every role the gallery reads, each onto a
 //!   semantic token of its own that references its palette.
@@ -9,7 +9,7 @@
 //!   modifier's context (the theme service): after each switch the primary Button and the page
 //!   draw the values the active document resolves for that selection, and the pickers list exactly
 //!   the active document's modifiers and contexts. Under a dark system scheme the first frame
-//!   already draws RayX's dark values.
+//!   already draws Tinto's dark values.
 
 // Loading the compiled TSX app takes `Bundle::bytecode`.
 #![allow(unsafe_code, clippy::expect_used, clippy::unwrap_used)]
@@ -33,8 +33,8 @@ use nsh_theme::{Severity, ThemeDocument, ValueType};
 /// The gallery's sample theme.
 const SAMPLE: &str = include_str!("../../themes/sample.json");
 
-/// RayX's starter theme.
-const RAYX: &str = rayx::services::theme::STARTER_THEME_JSON;
+/// Tinto's starter theme.
+const TINTO: &str = tinto::services::theme::STARTER_THEME_JSON;
 
 /// The modifier the color mode drives.
 const COLOR_MODE: &str = "colorMode";
@@ -44,7 +44,7 @@ fn gallery_dir() -> PathBuf {
 }
 
 fn ui_sets() -> Vec<Registry> {
-    vec![nsh_base::registry(), rayx_gallery::registry()]
+    vec![nsh_base::registry(), tinto_gallery::registry()]
 }
 
 fn document(text: &str) -> Arc<ThemeDocument> {
@@ -83,10 +83,10 @@ fn number(text: &str, picks: &[(&str, &str)], name: &str) -> f32 {
 // ---------------------------------------------------------------------------------------------
 // The tokens a class may read.
 
-/// The tokens declared by RayX's starter theme document, keyed by token name.
+/// The tokens declared by Tinto's starter theme document, keyed by token name.
 fn known_tokens() -> BTreeMap<String, ValueType> {
-    let rayx = document(RAYX);
-    rayx.tokens
+    let tinto = document(TINTO);
+    tinto.tokens
         .iter()
         .map(|(name, decl)| (name.to_owned(), decl.value_type))
         .collect()
@@ -259,7 +259,7 @@ fn reads(class: &str, roles: &BTreeMap<String, ValueType>) -> Result<Option<Stri
         return if roles.contains_key(name) {
             Ok(Some(name.to_owned()))
         } else {
-            Err(format!("`{class}` reads `{name}`, no RayX or NSH role"))
+            Err(format!("`{class}` reads `{name}`, no Tinto or NSH role"))
         };
     }
     // Arbitrary values read nothing by name.
@@ -609,7 +609,7 @@ impl Screen {
 
     /// The gallery's root view.
     fn root(&self) -> Option<NodeId> {
-        ["rayx-started", "rayx-starting", "rayx-failed"]
+        ["tinto-started", "tinto-starting", "tinto-failed"]
             .iter()
             .find_map(|id| self.ids.get(*id).copied())
     }
@@ -699,11 +699,11 @@ struct Gallery {
 }
 
 impl Gallery {
-    /// The gallery on a headless engine whose platform shows `scheme`, once RayX started.
+    /// The gallery on a headless engine whose platform shows `scheme`, once Tinto started.
     fn start(scheme: ColorScheme) -> Gallery {
         let entry = gallery_dir().join("App.tsx");
         let sets = ui_sets();
-        // The sets and the ones they serve (RayX's library, `rayx/components`), as a host serves
+        // The sets and the ones they serve (Tinto's library, `tinto/components`), as a host serves
         // them.
         let described: Vec<SetDescription> = Registry::served_sets(&sets)
             .into_iter()
@@ -737,15 +737,15 @@ impl Gallery {
             screen: Screen::default(),
         };
         assert!(
-            gallery.wait(|s| s.ids.contains_key("rayx-started")
+            gallery.wait(|s| s.ids.contains_key("tinto-started")
                 && s.ids.contains_key("modifier-pickers")
                 && s.backgrounds().is_some()),
-            "RayX did not start: {:?}",
+            "Tinto did not start: {:?}",
             gallery
                 .screen
                 .texts
                 .values()
-                .filter(|t| t.contains("RayX"))
+                .filter(|t| t.contains("Tinto"))
                 .collect::<Vec<_>>()
         );
         gallery
@@ -814,7 +814,7 @@ impl Gallery {
 }
 
 #[test]
-fn under_a_dark_scheme_the_first_frame_draws_rayx_s_dark_values() {
+fn under_a_dark_scheme_the_first_frame_draws_tinto_s_dark_values() {
     let mut gallery = Gallery::start(ColorScheme::Dark);
     let root = gallery.screen.root().unwrap();
     let save = gallery.screen.button("Save changes").unwrap();
@@ -828,68 +828,68 @@ fn under_a_dark_scheme_the_first_frame_draws_rayx_s_dark_values() {
     };
     assert_eq!(
         first(root),
-        Some(color(RAYX, &dark, "surface-app")),
+        Some(color(TINTO, &dark, "surface-app")),
         "the page's first background: {:08x?}; the Button's: {:08x?}",
         gallery.screen.drawn.get(&root),
         gallery.screen.drawn.get(&save)
     );
     assert_eq!(
         first(save),
-        Some(color(RAYX, &dark, "intent-primary-bg")),
+        Some(color(TINTO, &dark, "intent-primary-bg")),
         "the primary Button's first background: {:08x?}",
         gallery.screen.drawn.get(&save)
     );
-    gallery.draws(RAYX, &dark);
-    gallery.lists(RAYX);
+    gallery.draws(TINTO, &dark);
+    gallery.lists(TINTO);
     // Light whatever the scheme, then the scheme's again.
     gallery.press("colormode-Light");
-    gallery.draws(RAYX, &[("colorMode", "light")]);
+    gallery.draws(TINTO, &[("colorMode", "light")]);
     gallery.press("colormode-System");
-    gallery.draws(RAYX, &dark);
+    gallery.draws(TINTO, &dark);
     drop(gallery.engine);
 }
 
 #[test]
 fn the_color_mode_follows_the_scheme_or_shows_the_choice() {
     let mut gallery = Gallery::start(ColorScheme::Light);
-    gallery.draws(RAYX, &[("colorMode", "light")]);
-    gallery.lists(RAYX);
-    assert!(gallery.wait(|s| s.shows("rayx · light · cyan · desktop · windows")));
+    gallery.draws(TINTO, &[("colorMode", "light")]);
+    gallery.lists(TINTO);
+    assert!(gallery.wait(|s| s.shows("tinto · light · cyan · desktop · windows")));
     gallery.press("colormode-Dark");
-    gallery.draws(RAYX, &[("colorMode", "dark")]);
-    gallery.lists(RAYX);
-    assert!(gallery.wait(|s| s.shows("rayx · dark · cyan · desktop · windows")));
+    gallery.draws(TINTO, &[("colorMode", "dark")]);
+    gallery.lists(TINTO);
+    assert!(gallery.wait(|s| s.shows("tinto · dark · cyan · desktop · windows")));
     gallery.press("colormode-Light");
-    gallery.draws(RAYX, &[("colorMode", "light")]);
-    gallery.lists(RAYX);
+    gallery.draws(TINTO, &[("colorMode", "light")]);
+    gallery.lists(TINTO);
     gallery.press("colormode-Dark");
-    gallery.draws(RAYX, &[("colorMode", "dark")]);
-    gallery.lists(RAYX);
+    gallery.draws(TINTO, &[("colorMode", "dark")]);
+    gallery.lists(TINTO);
     gallery.press("colormode-System");
-    gallery.draws(RAYX, &[("colorMode", "light")]);
-    gallery.lists(RAYX);
+    gallery.draws(TINTO, &[("colorMode", "light")]);
+    gallery.lists(TINTO);
     drop(gallery.engine);
 }
 
 #[test]
-fn the_accent_and_density_pickers_pick_rayx_s_contexts() {
+fn the_accent_and_density_pickers_pick_tinto_s_contexts() {
     let mut gallery = Gallery::start(ColorScheme::Light);
-    gallery.lists(RAYX);
+    gallery.lists(TINTO);
     gallery.press("accent-sky");
-    gallery.draws(RAYX, &[("accent", "sky")]);
+    gallery.draws(TINTO, &[("accent", "sky")]);
     gallery.press("accent-blue");
-    gallery.draws(RAYX, &[("accent", "blue")]);
+    gallery.draws(TINTO, &[("accent", "blue")]);
     gallery.press("density-touch");
     let touch = [("accent", "blue"), ("density", "touch")];
-    gallery.draws(RAYX, &touch);
-    let height = number(RAYX, &touch, "default-lvl5-height");
+    gallery.draws(TINTO, &touch);
+    let height = number(TINTO, &touch, "default-lvl5-height");
     let playground = gallery.screen.ids["playground"];
     assert!(
         gallery.wait(|s| s.heights.get(&playground) == Some(&height)),
         "Touch's default lvl5 height"
     );
-    assert!(gallery.wait(|s| s.shows("rayx · light · blue · touch · windows")));
-    gallery.lists(RAYX);
+    assert!(gallery.wait(|s| s.shows("tinto · light · blue · touch · windows")));
+    gallery.lists(TINTO);
     drop(gallery.engine);
 }
 
@@ -898,7 +898,7 @@ fn the_theme_picker_switches_the_document_and_keeps_the_color_mode() {
     let mut gallery = Gallery::start(ColorScheme::Light);
     gallery.press("accent-sky");
     gallery.press("colormode-Dark");
-    gallery.draws(RAYX, &[("colorMode", "dark"), ("accent", "sky")]);
+    gallery.draws(TINTO, &[("colorMode", "dark"), ("accent", "sky")]);
 
     // The sample theme: its own modifiers, the color mode kept.
     gallery.press("theme-sample");
@@ -911,10 +911,10 @@ fn the_theme_picker_switches_the_document_and_keeps_the_color_mode() {
     gallery.draws(SAMPLE, &[("colorMode", "light"), ("brand", "ember")]);
     gallery.press("colormode-Dark");
 
-    // Back to RayX's: its modifiers again, the color mode kept, the others at their defaults.
-    gallery.press("theme-rayx");
-    gallery.draws(RAYX, &[("colorMode", "dark")]);
-    gallery.lists(RAYX);
-    assert!(gallery.wait(|s| s.shows("rayx · dark · cyan · desktop · windows")));
+    // Back to Tinto's: its modifiers again, the color mode kept, the others at their defaults.
+    gallery.press("theme-tinto");
+    gallery.draws(TINTO, &[("colorMode", "dark")]);
+    gallery.lists(TINTO);
+    assert!(gallery.wait(|s| s.shows("tinto · dark · cyan · desktop · windows")));
     drop(gallery.engine);
 }

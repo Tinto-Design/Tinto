@@ -1,16 +1,16 @@
 # Dependency injection
 
-`rayx_app` has a `ServiceProvider` with the API of .NET's `Microsoft.Extensions.DependencyInjection`: singleton,
+`tinto_app` has a `ServiceProvider` with the API of .NET's `Microsoft.Extensions.DependencyInjection`: singleton,
 scoped and transient services, child scopes, and services that initialize asynchronously at startup
 ([Startup](startup.md)).
 
 ## Services
 
 A service is any `Send + Sync + 'static` type. `#[derive(AppService)]` implements the marker trait `AppService` for
-it, through whichever RayX crate the calling crate depends on:
+it, through whichever Tinto crate the calling crate depends on:
 
 ```rust
-use rayx::prelude::*;
+use tinto::prelude::*;
 
 #[derive(AppService)]
 struct ApiClient {
@@ -28,7 +28,7 @@ struct Cache<T: Send + Sync + 'static> {
 Register services on the app builder, in the app's composition root:
 
 ```rust
-RayXAppBuilder::new()
+TintoAppBuilder::new()
     .add_platform()
     .add_suspension()
     .add_assets(|_| {})
@@ -46,7 +46,7 @@ class ApiClient { constructor(readonly baseUrl: string) {} }
 class EditorState { constructor(readonly api: ApiClient) {} }
 class Draft { text = ""; }
 
-new RayXAppBuilder()
+new TintoAppBuilder()
   .addSingleton(ApiClient, () => new ApiClient("https://api.example.com"))
   .addScoped(EditorState, (services) => new EditorState(services.getRequiredService(ApiClient)))
   .addTransient(Draft, () => new Draft());
@@ -60,7 +60,7 @@ new RayXAppBuilder()
   startup service registered as it ([Startup](startup.md#implementing-a-trait)).
 - The last registration of a key wins completely: registering a service under a key removes the startup services
   registered as that key before (unless it registers its own), so the app's own `dyn Trait`, registered after a
-  service crate's `add_x`, keeps RayX's from starting.
+  service crate's `add_x`, keeps Tinto's from starting.
 - Service crates add their own builder extensions on the `AppBuilder` trait (`add_history()`,
   `add_navigation(..)`, …), so an app registers a whole feature in one call. Each registers its service as the app's
   `dyn Trait`, replacing any registered before; an app that wants its own implementation registers it instead
@@ -71,31 +71,31 @@ new RayXAppBuilder()
 What an app needs, and what each registration needs, is declared rather than registered, and checked before anything
 is made:
 
-- `services.require::<dyn T>(hint)`: the app (or its host) needs `T`. RayX's NSH host requires
+- `services.require::<dyn T>(hint)`: the app (or its host) needs `T`. Tinto's NSH host requires
   `dyn PlatformInfoService`, `dyn SuspensionService`, `dyn AssetService` and `dyn FontService` at the start
   ([Startup](startup.md#how-the-app-starts)).
 - `services.require_for::<dyn S, dyn T>(hint)`: the registration of `S` resolves `T`. A service crate's builder
   method declares this for every service its implementation resolves (`add_fonts` declares
   `dyn FontService` on `dyn AssetService`), so the app's own `T`, registered before or after it, satisfies it as well
-  as RayX's. A registration's requirements belong to it: declared before registering `S`, they are the next
+  as Tinto's. A registration's requirements belong to it: declared before registering `S`, they are the next
   registration of `S`'s (the current one's when none follows), and a later registration of `S` that does not declare
   them again drops them, so the app's own `dyn FontService` registered after `add_fonts` needs no asset service.
   What the app or its host requires (`require`) stays.
-- `services.validate()`, which `RayXAppBuilder::build` and `build_async` run first: one `ServiceValidationError`
+- `services.validate()`, which `TintoAppBuilder::build` and `build_async` run first: one `ServiceValidationError`
   listing every problem (`ServiceValidationProblem`): `Missing` (the service, who needs it, the hint saying how to
   register it) and `SingletonOnScoped` (a singleton that depends on a scoped service, directly or through transient
   ones). On NSH the start fails with `AppError::Services` before any source loads or any factory runs.
 
 ```text
 the app's services are not complete:
-- `dyn rayx_app::services::fonts::FontService` needs `dyn rayx_app::services::assets::AssetService`, which is not
-  registered: add_assets(..) (addAssets in TS) from rayx_services_assets, or register your own dyn AssetService
+- `dyn tinto_app::services::fonts::FontService` needs `dyn tinto_app::services::assets::AssetService`, which is not
+  registered: add_assets(..) (addAssets in TS) from tinto_services_assets, or register your own dyn AssetService
 ```
 
 A service's own crate writes the hint; an app's own extension declares its dependencies the same way:
 
 ```rust
-builder.services_mut().require_for::<WeatherService, dyn KeyValueStore>("add_storage() from rayx_services_storage");
+builder.services_mut().require_for::<WeatherService, dyn KeyValueStore>("add_storage() from tinto_services_storage");
 ```
 
 ## Resolving
@@ -107,7 +107,7 @@ let maybe = services.service::<Cache<u32>>();         // Option<Arc<Cache<u32>>>
 let scope = services.create_scope();                  // a child scope
 ```
 
-In a Rust component, `rayx_app_nsh::services()` returns the provider of the nearest screen scope (or the surface's root);
+In a Rust component, `tinto_app_nsh::services()` returns the provider of the nearest screen scope (or the surface's root);
 in a TSX component's body, `useServices()` does the same ([screens in TSX](#screens-in-tsx)).
 `await builder.start()` gives the surface's root (a fragment: `services` is that root, `ApiClient` and `Cache`
 the app's classes):
@@ -169,7 +169,7 @@ services.add_singleton_keyed(settings.clone(), |services| {
 let value = services.required_service_by_key(&settings)?; // or `service_by_key`, an Option
 ```
 
-A missing key fails with `ServiceResolutionError::MissingKey`, naming the key's display name. RayX registers each TS
+A missing key fails with `ServiceResolutionError::MissingKey`, naming the key's display name. Tinto registers each TS
 service under a runtime key named after its class or `ServiceToken`, thread-bound (below).
 
 ## Thread-bound services
@@ -191,7 +191,7 @@ fails with `WrongThread` (a contract's adapter reaches it through the engine ins
 
 ## Contracts
 
-Rust uses a TS service only through a contract: a Rust trait marked `#[rayx::contract]`, which TS implements and Rust
+Rust uses a TS service only through a contract: a Rust trait marked `#[tinto::contract]`, which TS implements and Rust
 resolves as `Arc<dyn Trait>`, like any trait-object service. Its `async fn`s are awaited in JS's next turn, from any
 thread (a call off the engine thread goes through the surface's queue, and fails with `ContractError::EngineGone` once
 the engine stopped):
@@ -218,8 +218,8 @@ See [TSX](tsx.md#contracts), which has `OpenMeteo`.
 
 ## Lifetimes on NSH
 
-NSH has no process-wide singletons: each window, test and hot restart is a surface of its own. So `rayx_app_nsh` keeps one
-root provider per surface, built from the builder the app starts there (`RayXAppBuilder::new()….start()` in a Rust
+NSH has no process-wide singletons: each window, test and hot restart is a surface of its own. So `tinto_app_nsh` keeps one
+root provider per surface, built from the builder the app starts there (`TintoAppBuilder::new()….start()` in a Rust
 root, `await builder.start()` in TSX). A design tool that reloads the app's composition starts it afresh with
 `builder.restart()` (Rust `restart_async()`): the old root goes, and in TSX the old root and the scopes made from it
 are disposed ([TSX](tsx.md)).
@@ -284,7 +284,7 @@ function Provided() {
 }
 ```
 
-Called before RayX started on the surface the hooks throw saying it is starting, or has not started (the words of
+Called before Tinto started on the surface the hooks throw saying it is starting, or has not started (the words of
 `AppError::Starting` and `AppError::NotStarted`); outside a component's body (no reactive owner) they throw saying so.
 `appState()`, the twin of `app_state()`, is an NSH signal of where the app is (`{ state: "notStarted" | "starting" |
 "ready" }` or `{ state: "failed"; message }`), the same signal every time, following the app's start on its surface
@@ -304,7 +304,7 @@ effect(() => {
 ## View models
 
 `use_view_model::<T>()` resolves an `ActivatableViewModel` in the screen's scope and keeps it active until the
-component's cleanup; `useViewModel(token)` is its TSX twin. `ServiceProvider::view_model::<T>()` (`rayx_app_nsh::ts`)
+component's cleanup; `useViewModel(token)` is its TSX twin. `ServiceProvider::view_model::<T>()` (`tinto_app_nsh::ts`)
 activates one in a Rust bridge until the provider is disposed.
 
 ```rust

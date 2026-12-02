@@ -67,7 +67,7 @@
       "x": 2302,
       "y": 318,
       "name": "Select / Default",
-      "preview": "rayx_components:select",
+      "preview": "tinto_components:select",
       "state": "Placeholder",
       "services": "shared",
       "props": {}

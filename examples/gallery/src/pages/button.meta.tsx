@@ -1,5 +1,5 @@
 // Meta v2 preview for the gallery's Button documentation page.
-import type { ComponentMeta } from "rayx/components";
+import type { ComponentMeta } from "tinto/components";
 import { ButtonPage } from "./button";
 
 export default {

@@ -6,15 +6,15 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-04T19:30:18+01:00
   topics:
-    - rayx_cli
-    - rayx-cli
+    - tinto_cli
+    - tinto-cli
     - nsh-pin
   supersedes: []
   superseded_by: []
 ---
 # cli
 
-`crates/rayx_cli`: package `rayx-cli`, library `rayx_cli`, binary `rayx`.
+`crates/tinto_cli`: package `tinto-cli`, library `tinto_cli`, binary `tinto`.
 
 - [state.md](state.md): how it works now, with code and doc anchors
 - [knowledge.md](knowledge.md): durable facts

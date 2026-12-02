@@ -3,7 +3,7 @@
   "epicId": "ts-app-builder",
   "memoryDecisionsConsidered": [
     {
-      "repositoryId": "rayx",
+      "repositoryId": "tinto",
       "path": ".agentx/memory/decisions/governance/memory/2026-11-04-governance-memory-taxonomy.md"
     },
     {
@@ -17,26 +17,26 @@
       "requirementIds": [
         "R-CORE"
       ],
-      "descriptionMarkdown": "`rayx_core` keys services by a `ServiceKey`: `Type(TypeId)` as today, or `Runtime(RuntimeKey)`, an opaque id with a display name made by `RuntimeKey::new(name)` (unique per call, compared by id). The registry's descriptor and cache maps, its resolution guards and the scope cache key by `ServiceKey`; the typed API (`add_singleton::<T>`, `required_service::<T>`) maps to `Type` and is unchanged. A runtime-keyed entry stores an erased value (`Arc<dyn Any + Send + Sync>`) made by a factory `Fn(&ServiceProvider) -> Result<ErasedService, ServiceResolutionError>`; the provider gains `add_*_keyed(key, factory)` and `service_by_key` / `required_service_by_key` returning the erased value. `StartupServiceType` gains the same two kinds (its name becomes `Cow<'static, str>`), so ordering and failure reports treat both alike.",
+      "descriptionMarkdown": "`tinto_core` keys services by a `ServiceKey`: `Type(TypeId)` as today, or `Runtime(RuntimeKey)`, an opaque id with a display name made by `RuntimeKey::new(name)` (unique per call, compared by id). The registry's descriptor and cache maps, its resolution guards and the scope cache key by `ServiceKey`; the typed API (`add_singleton::<T>`, `required_service::<T>`) maps to `Type` and is unchanged. A runtime-keyed entry stores an erased value (`Arc<dyn Any + Send + Sync>`) made by a factory `Fn(&ServiceProvider) -> Result<ErasedService, ServiceResolutionError>`; the provider gains `add_*_keyed(key, factory)` and `service_by_key` / `required_service_by_key` returning the erased value. `StartupServiceType` gains the same two kinds (its name becomes `Cow<'static, str>`), so ordering and failure reports treat both alike.",
       "invariantsMarkdown": "- One key space: a runtime key never equals a type key.\n- Lifetimes, scopes, disposal and cycle detection are shared code paths for both kinds, not a parallel container.\n- No NSH dependency; `wasm32-unknown-unknown` keeps building.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/registry.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/registry.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/provider.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/provider.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/lifecycle.rs",
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/lifecycle.rs",
           "symbol": "StartupServiceType"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -51,17 +51,17 @@
       "rationaleMarkdown": "`send_wrapper` needs `unsafe` underneath and panics when dropped on the wrong thread, which a provider released by a background task would do. The thread-local table keeps every access and drop on the owning thread and works on wasm32.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/registry.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/registry.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/ready.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/ready.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -75,18 +75,18 @@
       "invariantsMarkdown": "- One run, one ordering, one default timeout, one failure report for every startup service.\n- Existing implementations of `startup_service_type` keep their keys.\n- An asynchronous factory is bounded like an initialization: under a timer it races the registry's default timeout, and expiry is a timed-out failure under its registration key.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/lifecycle.rs",
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/lifecycle.rs",
           "symbol": "StartupRegistry"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/services/app/service_ext.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/services/app/service_ext.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -97,24 +97,24 @@
         "R-NSH",
         "R-THEME"
       ],
-      "descriptionMarkdown": "RayX reaches the fork's JS-object features only through `nshx-0.5.0-4` (commit `55074d3f9`, released by the owner on 2026-11-16), which carries #262 and #265 (the typed TS signatures), moved everywhere the previous pin moves (`Cargo.toml` `[patch.crates-io]`, `crates/rayx_cli/src/project/pins.rs` with its tests and fixtures, `docs/cli/projects.md`, the CLI README, `examples/gallery/.cargo/config.toml`), as `7775dcc` (`feat(nsh): Pin NSH to nshx-0.5.0-3`) did. The tag also carries [dXnSix/nsh#264](https://github.com/dXnSix/nsh/pull/264), which removes NSH's theme types (`AppTheme`, `#[derive(AppTheme)]`, `TokenSpec`, `theme_of`, `set_theme` and their patch types) in favour of theme documents and typed keys, and the upstream sync #263. On the tag `rayx_components` does not compile (checked 2026-11-16 with `cargo check --workspace`: 267 errors, all in `crates/rayx_components/src/theme/`, 262 of them in the generated `tokens.rs`); `rayx_core`, `rayx_runtime`, `rayx_app`, `rayx_app_macros` and `rayx-cli` compile, and `rayx` and the gallery wait on `rayx_components`. The owner decided on 2026-11-16 to move RayX's theme onto theme documents inside this epic: sprint `s2-theme` pins the tag (t05) and moves the theme (d-theme-documents) together, so the workspace builds on the tag at that sprint's end; between its tasks it may not. No path, branch or commit dependency on the fork.",
+      "descriptionMarkdown": "Tinto reaches the fork's JS-object features only through `nshx-0.5.0-4` (commit `55074d3f9`, released by the owner on 2026-11-16), which carries #262 and #265 (the typed TS signatures), moved everywhere the previous pin moves (`Cargo.toml` `[patch.crates-io]`, `crates/tinto_cli/src/project/pins.rs` with its tests and fixtures, `docs/cli/projects.md`, the CLI README, `examples/gallery/.cargo/config.toml`), as `7775dcc` (`feat(nsh): Pin NSH to nshx-0.5.0-3`) did. The tag also carries [dXnSix/nsh#264](https://github.com/dXnSix/nsh/pull/264), which removes NSH's theme types (`AppTheme`, `#[derive(AppTheme)]`, `TokenSpec`, `theme_of`, `set_theme` and their patch types) in favour of theme documents and typed keys, and the upstream sync #263. On the tag `tinto_components` does not compile (checked 2026-11-16 with `cargo check --workspace`: 267 errors, all in `crates/tinto_components/src/theme/`, 262 of them in the generated `tokens.rs`); `tinto_core`, `tinto_runtime`, `tinto_app`, `tinto_app_macros` and `tinto-cli` compile, and `tinto` and the gallery wait on `tinto_components`. The owner decided on 2026-11-16 to move Tinto's theme onto theme documents inside this epic: sprint `s2-theme` pins the tag (t05) and moves the theme (d-theme-documents) together, so the workspace builds on the tag at that sprint's end; between its tasks it may not. No path, branch or commit dependency on the fork.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": "Cargo.toml"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_cli/src/project/pins.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_cli/src/project/pins.rs"
         },
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": "examples/gallery/.cargo/config.toml"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -124,29 +124,29 @@
       "requirementIds": [
         "R-THEME"
       ],
-      "descriptionMarkdown": "RayX's theme is one NSH theme document, `crates/rayx_components/theme.json`, generated by `theme_codegen.py` (RayX.Root, `rayx-components` skill) from the DTCG export in place of `tokens.rs`: declarations (kind, path in WEB code syntax, doc) for every token, Light/Dark as `cssVars` light/dark, the resolver's `accent`, `density` and `os` modifiers as document modifiers whose contexts override only their tokens, defaults Cyan/Desktop/Windows, and a `roles` section from today's role mapping (moved from `roles.rs` into the generator). `rayx_components` registers it with `Registry::theme_document(include_str!(\"../theme.json\"))` and generates its keys and modifier enums with `theme_keys!(\"theme.json\")` in `theme::keys` / `theme::modifiers`; the document is the only generated artifact. Components read keys; small hand-written lookups (a role's keys for a variant, a size's level keys) replace `RoleSet`, `Sizes::of` and `SizeTokens::level`, built from the generated keys, never from structs. The old theme system is deleted, not wrapped. Custom themes are NSH's API (`Tokens` with `update_tokens`/`reset_tokens`, the app's theme file, `ThemeScope`); RayX adds no custom-theme macros (`color!` stays). Modes are modifiers set only by the app; RayX sets none at startup (a future `ThemeService` may).",
-      "invariantsMarkdown": "- One source: the DTCG export becomes the document; no hand-edited token values in RayX.\n- No RayX theme type, accessor struct or patch type; reads go through `TokenKey`.\n- Light/Dark is never a modifier.\n- No modifier is set by RayX itself; defaults come from the document.\n- `Button`'s look is unchanged token for token.",
-      "rationaleMarkdown": "NSH #264 removed theme types; the owner chose (2026-11-16) to adopt typed keys completely rather than keep a struct facade, to drop RayX's custom-theme macros for NSH's API, and to keep mode selection out of RayX until a `ThemeService` exists. Generating the document (not Rust) keeps one generated artifact that NSH itself validates and turns into keys.",
+      "descriptionMarkdown": "Tinto's theme is one NSH theme document, `crates/tinto_components/theme.json`, generated by `theme_codegen.py` (Tinto.Root, `tinto-components` skill) from the DTCG export in place of `tokens.rs`: declarations (kind, path in WEB code syntax, doc) for every token, Light/Dark as `cssVars` light/dark, the resolver's `accent`, `density` and `os` modifiers as document modifiers whose contexts override only their tokens, defaults Cyan/Desktop/Windows, and a `roles` section from today's role mapping (moved from `roles.rs` into the generator). `tinto_components` registers it with `Registry::theme_document(include_str!(\"../theme.json\"))` and generates its keys and modifier enums with `theme_keys!(\"theme.json\")` in `theme::keys` / `theme::modifiers`; the document is the only generated artifact. Components read keys; small hand-written lookups (a role's keys for a variant, a size's level keys) replace `RoleSet`, `Sizes::of` and `SizeTokens::level`, built from the generated keys, never from structs. The old theme system is deleted, not wrapped. Custom themes are NSH's API (`Tokens` with `update_tokens`/`reset_tokens`, the app's theme file, `ThemeScope`); Tinto adds no custom-theme macros (`color!` stays). Modes are modifiers set only by the app; Tinto sets none at startup (a future `ThemeService` may).",
+      "invariantsMarkdown": "- One source: the DTCG export becomes the document; no hand-edited token values in Tinto.\n- No Tinto theme type, accessor struct or patch type; reads go through `TokenKey`.\n- Light/Dark is never a modifier.\n- No modifier is set by Tinto itself; defaults come from the document.\n- `Button`'s look is unchanged token for token.",
+      "rationaleMarkdown": "NSH #264 removed theme types; the owner chose (2026-11-16) to adopt typed keys completely rather than keep a struct facade, to drop Tinto's custom-theme macros for NSH's API, and to keep mode selection out of Tinto until a `ThemeService` exists. Generating the document (not Rust) keeps one generated artifact that NSH itself validates and turns into keys.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_components/src/theme/mod.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_components/src/theme/mod.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_components/src/theme/roles.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_components/src/theme/roles.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_components/src/lib.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_components/src/lib.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_components/src/button.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_components/src/button.rs"
         },
         {
           "repositoryId": "root",
-          "path": ".claude/skills/rayx-components/scripts/theme_codegen.py"
+          "path": ".claude/skills/tinto-components/scripts/theme_codegen.py"
         }
       ],
       "supersedesMemoryDecisions": [
@@ -158,7 +158,7 @@
       "memoryDecisionRefs": [
         {
           "repositoryId": "root",
-          "path": ".agentx/memory/decisions/workspace/2026-11-14-rayx-root-control-root.md"
+          "path": ".agentx/memory/decisions/workspace/2026-11-14-tinto-root-control-root.md"
         }
       ]
     },
@@ -167,26 +167,26 @@
       "requirementIds": [
         "R-BUILD"
       ],
-      "descriptionMarkdown": "`rayx_app`'s TS layer (a `ts` module) holds `#[class] RayXAppBuilder`, wrapping an `Option<rayx_core::RayXAppBuilder>` that starts with `add_nsh_services()`. Each method is a synchronous member taking `this: Instance<Self>` and returning it, so calls chain; it takes the inner builder out, applies the Rust extension method, and puts it back (a builder used after `start()` throws). Options callbacks are `Callback<(Instance<XOptions>,)>` called during the builder call with a recording options class (`I18nOptions`, `NavigationOptions`, `AssetOptions`, `FontOptions`, `InputMapOptions`) whose camelCase methods record a patch; the patch (plain `Send + Sync` data) is replayed in the Rust `configure` closure, so it applies after configuration binding exactly as Rust's closure does. `configureAppConfiguration(configuration => …)` passes a recording configuration builder (`addJson`, `addInMemory`, `addValue`).",
+      "descriptionMarkdown": "`tinto_app`'s TS layer (a `ts` module) holds `#[class] TintoAppBuilder`, wrapping an `Option<tinto_core::TintoAppBuilder>` that starts with `add_nsh_services()`. Each method is a synchronous member taking `this: Instance<Self>` and returning it, so calls chain; it takes the inner builder out, applies the Rust extension method, and puts it back (a builder used after `start()` throws). Options callbacks are `Callback<(Instance<XOptions>,)>` called during the builder call with a recording options class (`I18nOptions`, `NavigationOptions`, `AssetOptions`, `FontOptions`, `InputMapOptions`) whose camelCase methods record a patch; the patch (plain `Send + Sync` data) is replayed in the Rust `configure` closure, so it applies after configuration binding exactly as Rust's closure does. `configureAppConfiguration(configuration => …)` passes a recording configuration builder (`addJson`, `addInMemory`, `addValue`).",
       "invariantsMarkdown": "- Every TS builder method delegates to the Rust extension method of the same name: no second implementation of a service's registration.\n- Each method and options class is documented, so `Registry::undocumented` stays empty.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/services/app/rayx_app_builder.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/services/app/tinto_app_builder.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/platform.rs",
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/platform.rs",
           "symbol": "NshServicesAppBuilderExt"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/settings.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/settings.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -196,21 +196,21 @@
       "requirementIds": [
         "R-BUILD"
       ],
-      "descriptionMarkdown": "The surface's startup (`surface.rs`) takes a built-up `RayXAppBuilder` instead of `set_app`'s function: `start_app_with(builder)` keeps today's shared, cancellation-safe startup in the surface slot (a second call while starting or started gets the first root and drops its builder). Rust: an extension trait in `rayx_app` gives `RayXAppBuilder::start(self)` (spawned in the current owner, as `rayx_app::start()` was) and `start_async(self) -> Result<ServiceProvider, AppError>`; `set_app`, the global `APP` and `AppError::NoApp` go. TS: `async fn start(this) -> Result<Instance<ServiceProvider>, AppError>` runs the same startup and then `keep_platform_current()`, as `AppServices.load()` did.",
+      "descriptionMarkdown": "The surface's startup (`surface.rs`) takes a built-up `TintoAppBuilder` instead of `set_app`'s function: `start_app_with(builder)` keeps today's shared, cancellation-safe startup in the surface slot (a second call while starting or started gets the first root and drops its builder). Rust: an extension trait in `tinto_app` gives `TintoAppBuilder::start(self)` (spawned in the current owner, as `tinto_app::start()` was) and `start_async(self) -> Result<ServiceProvider, AppError>`; `set_app`, the global `APP` and `AppError::NoApp` go. TS: `async fn start(this) -> Result<Instance<ServiceProvider>, AppError>` runs the same startup and then `keep_platform_current()`, as `AppServices.load()` did.",
       "invariantsMarkdown": "- One startup implementation for Rust and TS roots.\n- Each surface builds its own provider: the builder is per surface by construction (each engine runs its own root or module).",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/surface.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/surface.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/scope_class.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/scope_class.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -220,29 +220,29 @@
       "requirementIds": [
         "R-RESOLVE"
       ],
-      "descriptionMarkdown": "`#[class] ServiceProvider` replaces `AppServices` and `ServiceScope`: it holds a `rayx_core::ServiceProvider` and the activations of view models resolved through it. A token argument is a `JsHandle`. When `token.constructor()` is the `Constructor` of one of RayX's service classes, it keys a static resolver table `rayx_app` builds for its service classes, by `Constructor` (`Eq`/`Hash` by class): resolve the Rust service, wrap it in its class, one wrapper object per resolved `Arc` per provider so `===` holds for singletons. Any other object (a TS class, a `ServiceToken`) is looked up by the `JsHandle` itself (`Eq`/`Hash` by identity) in the surface's token table, which gives its runtime key. Results are `JsHandle`s (`getService` gives `null` when missing), and the members are declared typed (d-ts-signatures). The service classes are renamed to the Rust services' names and lose their `of(app)` statics; `NavigationRegion` is made with `navigationService.region(name)`.",
-      "invariantsMarkdown": "- No `X.of(app)`, `AppServices` or `ServiceScope` left, in Rust or TS.\n- The Rust structs behind the TS classes live in `rayx_app::ts` so their names (`I18nService`) do not clash with `rayx_runtime`'s types at the crate root.",
+      "descriptionMarkdown": "`#[class] ServiceProvider` replaces `AppServices` and `ServiceScope`: it holds a `tinto_core::ServiceProvider` and the activations of view models resolved through it. A token argument is a `JsHandle`. When `token.constructor()` is the `Constructor` of one of Tinto's service classes, it keys a static resolver table `tinto_app` builds for its service classes, by `Constructor` (`Eq`/`Hash` by class): resolve the Rust service, wrap it in its class, one wrapper object per resolved `Arc` per provider so `===` holds for singletons. Any other object (a TS class, a `ServiceToken`) is looked up by the `JsHandle` itself (`Eq`/`Hash` by identity) in the surface's token table, which gives its runtime key. Results are `JsHandle`s (`getService` gives `null` when missing), and the members are declared typed (d-ts-signatures). The service classes are renamed to the Rust services' names and lose their `of(app)` statics; `NavigationRegion` is made with `navigationService.region(name)`.",
+      "invariantsMarkdown": "- No `X.of(app)`, `AppServices` or `ServiceScope` left, in Rust or TS.\n- The Rust structs behind the TS classes live in `tinto_app::ts` so their names (`I18nService`) do not clash with `tinto_runtime`'s types at the crate root.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/scope_class.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/scope_class.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/service_classes.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/service_classes.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/i18n_class.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/i18n_class.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/region.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/region.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -252,21 +252,21 @@
       "requirementIds": [
         "R-BUILD"
       ],
-      "descriptionMarkdown": "`rayx::native_module!(\"spec\")` (a `macro_rules!` in the umbrella) expands to NSH's `#[native_module(\"spec\")]` function calling `rayx::app::register(registry)` (every TS class of `rayx_app`), `rayx::components::register(registry)` and an optional app block. `#[rayx::app_extension]` (in `rayx_app_macros`) keeps the function and generates a flat `#[module]` exporting it to TS as `addX(builder: RayXAppBuilder): RayXAppBuilder`; the app names it in its `native_module!` block to export it, and `builder.apply(extension)` calls it with the builder during the chain.",
-      "invariantsMarkdown": "- `native_module!` registers nothing the app did not ask for beyond RayX's own set.\n- An extension is plain Rust (`fn(RayXAppBuilder) -> RayXAppBuilder`), usable from a Rust root too.",
+      "descriptionMarkdown": "`tinto::native_module!(\"spec\")` (a `macro_rules!` in the umbrella) expands to NSH's `#[native_module(\"spec\")]` function calling `tinto::app::register(registry)` (every TS class of `tinto_app`), `tinto::components::register(registry)` and an optional app block. `#[tinto::app_extension]` (in `tinto_app_macros`) keeps the function and generates a flat `#[module]` exporting it to TS as `addX(builder: TintoAppBuilder): TintoAppBuilder`; the app names it in its `native_module!` block to export it, and `builder.apply(extension)` calls it with the builder during the chain.",
+      "invariantsMarkdown": "- `native_module!` registers nothing the app did not ask for beyond Tinto's own set.\n- An extension is plain Rust (`fn(TintoAppBuilder) -> TintoAppBuilder`), usable from a Rust root too.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx/src/lib.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto/src/lib.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app_macros/src"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app_macros/src"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -280,13 +280,13 @@
       "invariantsMarkdown": "- TS services never cross threads; Rust sees a TS-only service as an opaque entry.\n- Scoped TS services are released with their scope.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/scope_class.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/scope_class.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -296,21 +296,21 @@
       "requirementIds": [
         "R-TS"
       ],
-      "descriptionMarkdown": "`AsyncInitializable` and `StartupInitializable` are NSH `#[interface]` traits in `rayx_app::ts`; NSH interfaces have no supertraits, so `StartupInitializable` repeats `AsyncInitializable`'s members. Every member is an `async fn` in Rust: the startup run is a core task, and NSH calls a TS object's non-`async` members only inside a synchronous call from JS. NSH's member signatures (d-ts-signatures) keep the agreed TS shapes (`isInitialized(): boolean`, `initialize(context): Promise<void>`, `initializationTimeout?(): number | undefined`, `startupServiceType?()`, `initializationDependsOn?()`); a member with a default body is optional in TS and runs the default for an object without it. A Rust adapter over the stand-in (`JsAsyncInitializable` / `JsStartupInitializable`) implements `rayx_core`'s traits for the registry: once the run has made the object it awaits `startupServiceType`, `initializationDependsOn` and `initializationTimeout` once and keeps them for the synchronous trait methods; its `initialize` first awaits `isInitialized()` and returns at once when it is true (so the check happens just before initializing, as in Rust), else awaits `initialize(context)` (a rejection or throw is the failure message). `StartupInitializationState` and `StartupInitializationContext` are `#[class]`es. Ready hooks from TS are `Callback`s added to the same `ReadyHooks` list as Rust's, run with `call_async`.",
+      "descriptionMarkdown": "`AsyncInitializable` and `StartupInitializable` are NSH `#[interface]` traits in `tinto_app::ts`; NSH interfaces have no supertraits, so `StartupInitializable` repeats `AsyncInitializable`'s members. Every member is an `async fn` in Rust: the startup run is a core task, and NSH calls a TS object's non-`async` members only inside a synchronous call from JS. NSH's member signatures (d-ts-signatures) keep the agreed TS shapes (`isInitialized(): boolean`, `initialize(context): Promise<void>`, `initializationTimeout?(): number | undefined`, `startupServiceType?()`, `initializationDependsOn?()`); a member with a default body is optional in TS and runs the default for an object without it. A Rust adapter over the stand-in (`JsAsyncInitializable` / `JsStartupInitializable`) implements `tinto_core`'s traits for the registry: once the run has made the object it awaits `startupServiceType`, `initializationDependsOn` and `initializationTimeout` once and keeps them for the synchronous trait methods; its `initialize` first awaits `isInitialized()` and returns at once when it is true (so the check happens just before initializing, as in Rust), else awaits `initialize(context)` (a rejection or throw is the failure message). `StartupInitializationState` and `StartupInitializationContext` are `#[class]`es. Ready hooks from TS are `Callback`s added to the same `ReadyHooks` list as Rust's, run with `call_async`.",
       "invariantsMarkdown": "- One `ReadyHooks` list and one startup run for both languages.\n- A timeout fails startup; the JS work is not cancelled (documented).",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/lifecycle.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/lifecycle.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/services/app/ready.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/services/app/ready.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -320,17 +320,17 @@
       "requirementIds": [
         "R-TS"
       ],
-      "descriptionMarkdown": "`#[rayx::contract]` (in `rayx_app_macros`) takes a trait whose methods are `async fn … -> Result<T, E>` (`E: From<ContractError> + From<nsh::Exception>`) or `fn …()`, with no generics, associated items or supertraits (NSH's interface rules; the macro refuses the rest, and a method returning a plain value, at compile time). It emits: the public trait made `dyn`-compatible (each `async fn` becomes a method returning `LocalBoxFuture<'_, Result<T, E>>`, as `async-trait(?Send)` does, since a trait with `async fn` is not `dyn`-compatible), so Rust resolves `Arc<dyn Trait>`; a hidden NSH `#[interface]` trait of the same TS name with the original methods, whose stand-in `Js<Trait>` calls the JS object, registered by `rayx::native_module!` with `Registry::interface`; and a `Send + Sync` adapter implementing the public trait over a thread-bound slot (d-thread-bound) holding the stand-in, registered `As` `dyn Trait` when TS registers an implementation. Async methods are awaited through NSH (posted, a returned promise settled); `()` methods run on the spot inside a synchronous call from JS and are posted in order otherwise. Called off the engine thread, an async method returns `Err(ContractError::WrongThread)` and a posted one is dropped with a log line. The contract's TS token cannot carry the trait's name: in `nshx-0.5.0-4` an interface shares no name with a class, a module, a component or a type alias of its set (`Registry::interface` and `Registry::ts_alias` panic), and a set exports no plain value of its own. The owner chose (2026-11-16) a generated function per contract, its camel-case name + `Token` (`weatherSourceToken()`), returning the same typed `ServiceToken<Trait>` on every call.",
+      "descriptionMarkdown": "`#[tinto::contract]` (in `tinto_app_macros`) takes a trait whose methods are `async fn … -> Result<T, E>` (`E: From<ContractError> + From<nsh::Exception>`) or `fn …()`, with no generics, associated items or supertraits (NSH's interface rules; the macro refuses the rest, and a method returning a plain value, at compile time). It emits: the public trait made `dyn`-compatible (each `async fn` becomes a method returning `LocalBoxFuture<'_, Result<T, E>>`, as `async-trait(?Send)` does, since a trait with `async fn` is not `dyn`-compatible), so Rust resolves `Arc<dyn Trait>`; a hidden NSH `#[interface]` trait of the same TS name with the original methods, whose stand-in `Js<Trait>` calls the JS object, registered by `tinto::native_module!` with `Registry::interface`; and a `Send + Sync` adapter implementing the public trait over a thread-bound slot (d-thread-bound) holding the stand-in, registered `As` `dyn Trait` when TS registers an implementation. Async methods are awaited through NSH (posted, a returned promise settled); `()` methods run on the spot inside a synchronous call from JS and are posted in order otherwise. Called off the engine thread, an async method returns `Err(ContractError::WrongThread)` and a posted one is dropped with a log line. The contract's TS token cannot carry the trait's name: in `nshx-0.5.0-4` an interface shares no name with a class, a module, a component or a type alias of its set (`Registry::interface` and `Registry::ts_alias` panic), and a set exports no plain value of its own. The owner chose (2026-11-16) a generated function per contract, its camel-case name + `Token` (`weatherSourceToken()`), returning the same typed `ServiceToken<Trait>` on every call.",
       "invariantsMarkdown": "- Rust reaches a TS service only through a contract.\n- A Rust startup service may depend on `dyn Trait`; the TS implementation is made and initialized first.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app_macros/src"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app_macros/src"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -344,17 +344,17 @@
       "invariantsMarkdown": "- Rust's typed options are unchanged; TS options live beside them, not inside the typed pipeline.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/options/pipeline.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/options/pipeline.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/configuration/root.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/configuration/root.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -364,24 +364,24 @@
       "requirementIds": [
         "R-DOCS"
       ],
-      "descriptionMarkdown": "Everything that shows how to write a RayX app moves to the new API in the same epic: `rayx new`'s RayX templates (`crates/rayx_cli/src/new.rs` and the files it writes), the gallery's crate, RayX's docs and crate docs, `AGENTS.md`, the `rayx-components` skill in RayX.Root, and RayX's memory states. Docs show each Rust example with its TS twin.",
+      "descriptionMarkdown": "Everything that shows how to write a Tinto app moves to the new API in the same epic: `tinto new`'s Tinto templates (`crates/tinto_cli/src/new.rs` and the files it writes), the gallery's crate, Tinto's docs and crate docs, `AGENTS.md`, the `tinto-components` skill in Tinto.Root, and Tinto's memory states. Docs show each Rust example with its TS twin.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_cli/src/new.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_cli/src/new.rs"
         },
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": "docs/tsx.md"
         },
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": "examples/gallery/native/src/lib.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -392,7 +392,7 @@
         "R-RESOLVE",
         "R-TS"
       ],
-      "descriptionMarkdown": "TS members whose Rust signature takes or returns a `JsHandle`, a `Constructor` or a callback of them declare their TS signature with NSH's `#[ts(\"…\")]` ([dXnSix/nsh#265](https://github.com/dXnSix/nsh/pull/265); nsh `docs/dev/rust-classes.md`, \"Signatures written in TypeScript\"), which `nsh-macros` checks against the Rust function. `ServiceKey<T>` is exported once with `Registry::ts_alias(TsAlias { name: \"ServiceKey<T>\", ts: \"{ readonly prototype: T } | ServiceToken<T>\", doc })`, so signatures write `ServiceKey<T>`; `ServiceToken` and `OptionsToken` are `#[class(generic = \"T\")]`. `ServiceKey<T>` is `{ readonly prototype: T } | ServiceToken<T>`: a class declared with `private constructor()` (every RayX service class) is accepted through `prototype`, not through `new (...) => T`. `getRequiredService<T>(token: ServiceKey<T>): T`, `getService<T>(token: ServiceKey<T>): T | null`, `addSingleton<T>(token: ServiceKey<T>, factory: (services: ServiceProvider) => T): this` and the other registrations alike; `getOptions<T>(token: OptionsToken<T>): { value: T }`. `ServiceToken<T>` and `OptionsToken<T>` are generic classes whose `T` TS checks. The startup interfaces keep their agreed TS shapes over `async fn` members with `#[ts(\"…\")]` on the trait's methods (`async fn is_initialized(&self) -> Result<bool, String>` with `#[ts(\"(): boolean\")]`; d-ts-startup). Each task's test group reads the generated `.d.ts` for the members it adds.",
+      "descriptionMarkdown": "TS members whose Rust signature takes or returns a `JsHandle`, a `Constructor` or a callback of them declare their TS signature with NSH's `#[ts(\"…\")]` ([dXnSix/nsh#265](https://github.com/dXnSix/nsh/pull/265); nsh `docs/dev/rust-classes.md`, \"Signatures written in TypeScript\"), which `nsh-macros` checks against the Rust function. `ServiceKey<T>` is exported once with `Registry::ts_alias(TsAlias { name: \"ServiceKey<T>\", ts: \"{ readonly prototype: T } | ServiceToken<T>\", doc })`, so signatures write `ServiceKey<T>`; `ServiceToken` and `OptionsToken` are `#[class(generic = \"T\")]`. `ServiceKey<T>` is `{ readonly prototype: T } | ServiceToken<T>`: a class declared with `private constructor()` (every Tinto service class) is accepted through `prototype`, not through `new (...) => T`. `getRequiredService<T>(token: ServiceKey<T>): T`, `getService<T>(token: ServiceKey<T>): T | null`, `addSingleton<T>(token: ServiceKey<T>, factory: (services: ServiceProvider) => T): this` and the other registrations alike; `getOptions<T>(token: OptionsToken<T>): { value: T }`. `ServiceToken<T>` and `OptionsToken<T>` are generic classes whose `T` TS checks. The startup interfaces keep their agreed TS shapes over `async fn` members with `#[ts(\"…\")]` on the trait's methods (`async fn is_initialized(&self) -> Result<bool, String>` with `#[ts(\"(): boolean\")]`; d-ts-startup). Each task's test group reads the generated `.d.ts` for the members it adds.",
       "invariantsMarkdown": "- No TS call site needs a cast to use what it resolved.\n- A declared signature names the Rust member's parameters in order.",
       "sourceRefs": [
         {
@@ -402,7 +402,7 @@
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -412,22 +412,22 @@
       "requirementIds": [
         "R-BUILD"
       ],
-      "descriptionMarkdown": "`#[rayx::native_module(\"spec\")]` is a proc-macro attribute (in `rayx_app_macros`, re-exported by the umbrella `rayx`) on the app's registry function: it emits NSH's `#[native_module(\"spec\")]` on that function, calling `rayx::app::register(registry)` and `rayx::components::register(registry)` before the function's own body, and keeps the crate's `pub fn registry()` as NSH's attribute does. The attribute line in the app's source is what NSH's CLI reads (`specifier_of`), so no NSH change is needed. Replaces d-native-module's `macro_rules!` (owner, 2026-11-16); `#[rayx::app_extension]` and `builder.apply(..)` are unchanged.",
-      "invariantsMarkdown": "- The app's crate root carries the attribute line itself (not generated by a macro), so NSH's source scan finds the specifier.\n- RayX's set registers nothing the app did not ask for.",
-      "rationaleMarkdown": "Found at s4 (t18/t19): NSH's CLI finds a crate's specifier by scanning its lib source for a `#[…native_module(\"…\")]` line; a `macro_rules!` call has none, so on web the set's gate is named after the package and pruned. The owner chose the RayX attribute form over a fork change.",
+      "descriptionMarkdown": "`#[tinto::native_module(\"spec\")]` is a proc-macro attribute (in `tinto_app_macros`, re-exported by the umbrella `tinto`) on the app's registry function: it emits NSH's `#[native_module(\"spec\")]` on that function, calling `tinto::app::register(registry)` and `tinto::components::register(registry)` before the function's own body, and keeps the crate's `pub fn registry()` as NSH's attribute does. The attribute line in the app's source is what NSH's CLI reads (`specifier_of`), so no NSH change is needed. Replaces d-native-module's `macro_rules!` (owner, 2026-11-16); `#[tinto::app_extension]` and `builder.apply(..)` are unchanged.",
+      "invariantsMarkdown": "- The app's crate root carries the attribute line itself (not generated by a macro), so NSH's source scan finds the specifier.\n- Tinto's set registers nothing the app did not ask for.",
+      "rationaleMarkdown": "Found at s4 (t18/t19): NSH's CLI finds a crate's specifier by scanning its lib source for a `#[…native_module(\"…\")]` line; a `macro_rules!` call has none, so on web the set's gate is named after the package and pruned. The owner chose the Tinto attribute form over a fork change.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx/src/lib.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto/src/lib.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app_macros/src"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app_macros/src"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -441,17 +441,17 @@
       "invariantsMarkdown": "- No sealed commit is rewritten.\n- Only these two enums change.",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_core/src/di/registry.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_core/src/di/registry.rs"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/surface.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/surface.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]
@@ -461,30 +461,30 @@
       "requirementIds": [
         "R-NSH"
       ],
-      "descriptionMarkdown": "RayX takes the NSH fork at `nshx-0.5.0-5` (commit `ce14525bc`), moved everywhere `nshx-0.5.0-4` was (`Cargo.toml` `[patch.crates-io]`, `crates/rayx_cli/src/project/pins.rs` with its tests and fixtures, `docs/cli/projects.md`, the CLI README, `examples/gallery/.cargo/config.toml`), as `2bd13e1` (`feat(nsh): Pin NSH to nshx-0.5.0-5`) did after the epic's first closure. The tag keeps what `-4` brought (#262, #264, #265) and adds #269 (`Callback::can_call_now`, `JsHandle::can_call_now`) and upstream NSH up to `a4f08d746`. RayX's TS container asks a TS factory's `can_call_now()` before calling it on the spot, in place of NSH's `#[doc(hidden)]` `JsHandle::handle().in_call()`, so a TS service's registration no longer keeps its token's handle (the VM's `ServiceTokens` keeps the token). No path, branch or commit dependency on the fork. Replaces d-nsh-pin's tag (owner, 2026-11-17); the theme move d-nsh-pin recorded is d-theme-documents' and stands.",
+      "descriptionMarkdown": "Tinto takes the NSH fork at `nshx-0.5.0-5` (commit `ce14525bc`), moved everywhere `nshx-0.5.0-4` was (`Cargo.toml` `[patch.crates-io]`, `crates/tinto_cli/src/project/pins.rs` with its tests and fixtures, `docs/cli/projects.md`, the CLI README, `examples/gallery/.cargo/config.toml`), as `2bd13e1` (`feat(nsh): Pin NSH to nshx-0.5.0-5`) did after the epic's first closure. The tag keeps what `-4` brought (#262, #264, #265) and adds #269 (`Callback::can_call_now`, `JsHandle::can_call_now`) and upstream NSH up to `a4f08d746`. Tinto's TS container asks a TS factory's `can_call_now()` before calling it on the spot, in place of NSH's `#[doc(hidden)]` `JsHandle::handle().in_call()`, so a TS service's registration no longer keeps its token's handle (the VM's `ServiceTokens` keeps the token). No path, branch or commit dependency on the fork. Replaces d-nsh-pin's tag (owner, 2026-11-17); the theme move d-nsh-pin recorded is d-theme-documents' and stands.",
       "invariantsMarkdown": "- The workspace patch, the CLI's default pin and the gallery's config name the same tag.\n- Only tags: never a path, branch or commit.",
       "rationaleMarkdown": "Shipped in `2bd13e1` after the first closure (final review 2026-11-16, `284ad7a`); recorded so the epic describes what shipped (owner, 2026-11-17: \"Yes, re-baseline\").",
       "sourceRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": "Cargo.toml"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_cli/src/project/pins.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_cli/src/project/pins.rs"
         },
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": "examples/gallery/.cargo/config.toml"
         },
         {
-          "repositoryId": "rayx",
-          "path": "crates/rayx_app/src/ts/container.rs"
+          "repositoryId": "tinto",
+          "path": "crates/tinto_app/src/ts/container.rs"
         }
       ],
       "memoryDecisionRefs": [
         {
-          "repositoryId": "rayx",
+          "repositoryId": "tinto",
           "path": ".agentx/memory/decisions/app/tsx/2026-11-15-app-tsx-builder-parity.md"
         }
       ]

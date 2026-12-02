@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-15T18:45:00+01:00
   updated: 2026-11-15T18:45:00+01:00
   topics:
-    - rayx_components
+    - tinto_components
     - theme
     - button
     - gallery

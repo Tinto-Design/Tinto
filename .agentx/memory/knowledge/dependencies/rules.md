@@ -18,4 +18,4 @@ agentx:
 - Git tags only: never path, branch or commit dependencies.
 - Move the `[patch.crates-io]` NSH tag and the CLI's default pin together.
 - Never push to upstream `longbridge/nsh`, never a `v*` tag there.
-- GPUI, gpux and RayX.Old's crates never enter the dependency tree.
+- GPUI, gpux and Tinto.Old's crates never enter the dependency tree.

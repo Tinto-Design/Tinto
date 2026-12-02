@@ -6,8 +6,8 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-04T19:30:18+01:00
   topics:
-    - rayx_cli
-    - rayx-cli
+    - tinto_cli
+    - tinto-cli
     - nsh-pin
   supersedes: []
   superseded_by: []

@@ -13,4 +13,4 @@ agentx:
 ---
 # core/configuration: rules
 
-- Select one group while iterating: `cargo test -p rayx_app --test di_configuration` (or `di_options`).
+- Select one group while iterating: `cargo test -p tinto_app --test di_configuration` (or `di_options`).

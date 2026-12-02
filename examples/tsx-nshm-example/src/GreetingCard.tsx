@@ -1,6 +1,6 @@
-// A props-only component built with RayX's component library (`rayx/components`).
+// A props-only component built with Tinto's component library (`tinto/components`).
 import { Text, View } from "nsh";
-import { Button } from "rayx/components";
+import { Button } from "tinto/components";
 
 export interface GreetingCardProps {
   /** Heading shown at the top of the card. */

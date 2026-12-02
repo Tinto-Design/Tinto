@@ -27,14 +27,14 @@ replaced (`set_app`, `AppServices.load()`, `X.of(app)`).
 ## Context
 
 A TSX app could not compose itself: its Rust crate named the services with `set_app(build_app)`
-and registered each RayX class in its `#[native_module]`, and TSX only called
+and registered each Tinto class in its `#[native_module]`, and TSX only called
 `AppServices.load()` and `X.of(app)`. Apps should be written the same way in either language.
 NSH serves only native (Rust) modules, `nsh.json` `"rust"` lists crate folders, and JS and Rust
 exchange JSON-like values, class instances and callbacks, but no other JS object.
 
 ## Decision
 
-- **The same builder on both sides.** TS has `RayXAppBuilder` with a camelCase twin of every
+- **The same builder on both sides.** TS has `TintoAppBuilder` with a camelCase twin of every
   builder method (`addAppSettings`, `addStorage`, `addHistory`, `addI18n(options => …)`,
   `configureAppConfiguration`, `defaultInitializationTimeout`, `onReady`, the singleton, scoped,
   transient, startup and `As` registrations) and `await builder.start()`. Options objects are
@@ -51,7 +51,7 @@ exchange JSON-like values, class instances and callbacks, but no other JS object
   scopes, same startup graph, timeout and failure report; the app is ready only when Rust and TS
   startup services all initialized. TS services resolve on the engine thread only.
 - **Rust uses a TS service only through a contract**: a Rust trait marked implementable from TS
-  (`#[rayx::contract]`), resolved as `Arc<dyn Trait>`, whose calls into JS are async. The macro
+  (`#[tinto::contract]`), resolved as `Arc<dyn Trait>`, whose calls into JS are async. The macro
   keeps the trait `dyn`-compatible and holds NSH's stand-in on the engine thread. A TS-only
   service is an opaque entry to Rust.
 - **Startup interfaces mirror the Rust traits.** TS `AsyncInitializable` (`isInitialized`,
@@ -66,11 +66,11 @@ exchange JSON-like values, class instances and callbacks, but no other JS object
   TS object's other members only inside a synchronous call from JS and the startup run is a task;
   NSH's typed signatures keep the TS shapes above. `StartupInitializable` repeats
   `AsyncInitializable`'s members (NSH interfaces have no supertraits).
-- **A TSX app keeps a minimal Rust crate**: `#[rayx::native_module("my-app")] fn native(registry:
+- **A TSX app keeps a minimal Rust crate**: `#[tinto::native_module("my-app")] fn native(registry:
   &mut Registry) {}`, its body adding the app's own exports. The owner chose this attribute on
   2026-11-16 over the one-line `macro_rules!` first decided, because NSH's CLI reads a crate's set
   only from a `#[…native_module("…")]` line and would leave a macro's set out on web. The app's own
-  Rust services reach TS as `#[rayx::app_extension]` functions passed to `builder.apply(..)`; a
+  Rust services reach TS as `#[tinto::app_extension]` functions passed to `builder.apply(..)`; a
   contract's TS token is a generated function (`weatherSourceToken()`).
 - **NSH first.** The fork gains JS objects Rust keeps (`JsHandle`: identity, traced, engine
   thread only), `#[interface]` on a Rust trait (a TS `export interface` and the stand-in
@@ -79,15 +79,15 @@ exchange JSON-like values, class instances and callbacks, but no other JS object
   typed TS signatures for class and interface members, approved by the owner the same day and
   merged as [dXnSix/nsh#265](https://github.com/dXnSix/nsh/pull/265) (`ea1a7ef3a`): `#[ts("…")]`,
   generic classes (`#[class(generic = "T")]`) and shared type aliases (`Registry::ts_alias`). Both
-  ship in `nshx-0.5.0-4` (released 2026-11-16), which RayX pins once its theme is on NSH's theme
+  ship in `nshx-0.5.0-4` (released 2026-11-16), which Tinto pins once its theme is on NSH's theme
   documents: [dXnSix/nsh#264](https://github.com/dXnSix/nsh/pull/264), in the same tag, removes the
-  theme types `rayx_components` is built on.
+  theme types `tinto_components` is built on.
 
 ## Alternatives considered
 
 - **A TS-side container**: NSH cannot ship TS from a Rust crate, and two containers would split
   the startup graph, scopes and failure report.
-- **A builder for RayX's own services only**, lookup staying `X.of(scope)`: not the same API, and
+- **A builder for Tinto's own services only**, lookup staying `X.of(scope)`: not the same API, and
   TS services stay outside DI.
 - **No Rust crate for TSX apps**: needs `nsh.json` to name a dependency's set, a second NSH
   change; not now.
@@ -95,8 +95,8 @@ exchange JSON-like values, class instances and callbacks, but no other JS object
 ## Trade-offs accepted
 
 - A breaking 0.x minor release, with `Migration: apps: …` footers.
-- RayX's TSX side waits for the NSH tag carrying both features (`nshx-0.5.0-4`) and, through it,
-  for RayX's theme to move onto NSH's theme documents.
+- Tinto's TSX side waits for the NSH tag carrying both features (`nshx-0.5.0-4`) and, through it,
+  for Tinto's theme to move onto NSH's theme documents.
 - TS services are engine-thread only, and Rust reaches them asynchronously and only through
   contracts.
 

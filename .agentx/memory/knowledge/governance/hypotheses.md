@@ -6,7 +6,7 @@ agentx:
   created: 2026-11-04T19:30:18+01:00
   updated: 2026-11-04T19:30:18+01:00
   topics:
-    - rayx-root
+    - tinto-root
     - agents-md
   supersedes: []
   superseded_by: []

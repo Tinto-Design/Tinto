@@ -1,7 +1,7 @@
 # View models
 
 A view model holds a screen's state as [dXn.Reactive](https://github.com/dXnSix/dXn.Reactive) signals, streams, lists
-and commands. RayX resolves it in the screen's scope, activates it while the screen is shown, and binds its state to the
+and commands. Tinto resolves it in the screen's scope, activates it while the screen is shown, and binds its state to the
 UI as NSH state. Where view models sit in an app, under which contracts and names, is the
 [app architecture](app-architecture.md).
 
@@ -32,10 +32,10 @@ scope.dispose();                           // in its cleanup: deactivates it
 
 ## The TS side
 
-TSX has the same API in RayX's native set, as functions and classes that call the Rust ones (nothing is
+TSX has the same API in Tinto's native set, as functions and classes that call the Rust ones (nothing is
 reimplemented in TS). View models written in TS are TS objects; Rust view models are reached through their class.
 
-| Rust (`rayx_app_nsh`) | TS (the app's set) |
+| Rust (`tinto_app_nsh`) | TS (the app's set) |
 | --- | --- |
 | `services()` | `useServices(): ServiceProvider` |
 | `use_screen_scope()` | `useScreenScope(): ServiceProvider` |
@@ -108,7 +108,7 @@ const command = new Command(async (arg) => {
 ```
 
 A component bound to a view model turns either command into a plain value for its view (enabled, busy) and a
-callback its view calls (a press); in the fragments, copied from RayX's tests, `presses` and `labels` are the test's
+callback its view calls (a press); in the fragments, copied from Tinto's tests, `presses` and `labels` are the test's
 own records. A `Command` through its accessors:
 
 <!-- tsx: fragment -->

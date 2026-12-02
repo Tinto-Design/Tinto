@@ -1,5 +1,5 @@
 // Multi-entry Meta v2 previews for the gallery's layout and helper components.
-import { Button, type ComponentMeta } from "rayx/components";
+import { Button, type ComponentMeta } from "tinto/components";
 import { Choice, CountBadge, Example, Note, Page, Section, Stage } from "./ui";
 
 const noop = () => {};
@@ -17,7 +17,7 @@ export default [
         props: {
           title: "Button",
           subtitle: "A labelled control that starts an action.",
-          source: "Figma buttons/Button · rayx_components::button::Button",
+          source: "Figma buttons/Button · tinto_components::button::Button",
           children: <Button text="Save changes" variant="primary" />,
         },
       },

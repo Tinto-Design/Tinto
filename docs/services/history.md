@@ -6,8 +6,8 @@ Undo and redo per history scope, over the [operation service](operations.md).
 
 | | |
 | --- | --- |
-| Trait | `rayx_app::services::history::HistoryService` (`rayx::app::services::history`) |
-| Crate | `rayx_services_history` (`rayx::services::history`) |
+| Trait | `tinto_app::services::history::HistoryService` (`tinto::app::services::history`) |
+| Crate | `tinto_services_history` (`tinto::services::history`) |
 | Feature | `history` |
 | Rust | `add_history()`, `add_history_with_store(store)`, `add_persistent_history()` (`HistoryAppBuilderExt`) |
 | TS | `addHistory(configure?)`, `addPersistentHistory(configure?)`, `addHistoryWithStore(store, configure?)`, and the classes `HistoryService` and `HistoryOptions` |
@@ -16,7 +16,7 @@ Undo and redo per history scope, over the [operation service](operations.md).
 Pick where the history lives:
 
 ```rust
-use rayx::prelude::*; // `HistoryAppBuilderExt`, with the `history` feature
+use tinto::prelude::*; // `HistoryAppBuilderExt`, with the `history` feature
 
 builder.add_operations().add_history()                          // in memory
 builder.add_operations().add_storage().add_persistent_history() // in the app's KeyValueStore
@@ -25,28 +25,28 @@ builder.add_operations().add_history_with_store(my_store)       // any HistorySt
 
 <!-- tsx: fragment -->
 ```tsx
-new RayXAppBuilder().addOperations().addHistory();
-new RayXAppBuilder().addOperations().addStorage().addPersistentHistory((options) => options.callTimeoutMs(5000));
-new RayXAppBuilder().addOperations().addHistoryWithStore(() => new MyStore()); // a store written in TS (below)
+new TintoAppBuilder().addOperations().addHistory();
+new TintoAppBuilder().addOperations().addStorage().addPersistentHistory((options) => options.callTimeoutMs(5000));
+new TintoAppBuilder().addOperations().addHistoryWithStore(() => new MyStore()); // a store written in TS (below)
 ```
 
-Each registers RayX's implementation as the app's `dyn HistoryService`, replacing any earlier registration of it: a
+Each registers Tinto's implementation as the app's `dyn HistoryService`, replacing any earlier registration of it: a
 startup service that initializes after the app's `dyn OperationService` (and its store, when it has one) and observes
 it. It registers neither the operation service nor the key-value store: building without one fails, naming the
 missing service and what registers it. In TS, `addHistory`, `addPersistentHistory` and `addHistoryWithStore` are there
-once the crate's set is registered (`#[rayx::native_module]` with the feature on, or
-`rayx_services_history::register(registry)`).
+once the crate's set is registered (`#[tinto::native_module]` with the feature on, or
+`tinto_services_history::register(registry)`).
 
 ### Where it keeps the history
 
-`add_persistent_history()` keeps each scope's journal as JSON in the `rayx.history` bucket (`HISTORY_BUCKET`) of the
+`add_persistent_history()` keeps each scope's journal as JSON in the `tinto.history` bucket (`HISTORY_BUCKET`) of the
 app's [key-value store](storage.md), through a `KeyValueHistoryStore`, so it persists wherever the store does: on NSH,
 in the device's storage, or in a TS implementation's, which answers in JS's next turn. `add_history_with_store(store)`
 registers `store` as the app's `dyn HistoryStore`.
 
 In TS, `addHistoryWithStore(() => new MyStore())` keeps the journals in a store written in TS: a class implementing
 `HistoryStoreContract` (Rust's contract `HistoryJournalStore`), made by `start()`, which keeps each scope's journal as
-JSON text by revision; RayX's history keeps its journals in it through a `HistoryStore` over it:
+JSON text by revision; Tinto's history keeps its journals in it through a `HistoryStore` over it:
 
 ```tsx
 class MyStore implements HistoryStoreContract {
@@ -67,7 +67,7 @@ class MyStore implements HistoryStoreContract {
 
 What its methods throw is the store's `Backend` error.
 
-`HistoryStore` (in `rayx_services_history`) is the implementation's extension point, a startup service the history
+`HistoryStore` (in `tinto_services_history`) is the implementation's extension point, a startup service the history
 waits for: where it keeps each scope's journal (`HistoryJournalV2`), with `InMemoryHistoryStore` and
 `KeyValueHistoryStore`. Its `load`, `save` and `delete_scope` return futures, answered at once or later; `save` and
 `delete_scope` take the revision the history expects in the store and check it and write in one step (a save fails
@@ -77,7 +77,7 @@ process's one lock of the scope's journal (its bucket and the scope's id), whate
 through, so it holds for the histories of every window, surface and app instance of one process: the surfaces over
 one NSH storage each have their own NSH store (`add_storage()`), and NSH shares the storage's entries between them.
 Histories over unrelated stores that use one scope id take turns at the step. Across processes it does not hold: a
-`KeyValueStore` has no compare step (none of RayX's has one), so two processes writing one scope's journal into one
+`KeyValueStore` has no compare step (none of Tinto's has one), so two processes writing one scope's journal into one
 storage can overwrite or delete each other's. Those histories need a store of the app's with a real compare-and-swap
 (a `HistoryStore`, or a TS `HistoryStoreContract`, over a backend that offers one).
 The history loads a scope when a command first awaits it and saves each change behind
@@ -95,13 +95,13 @@ The crate's own `diagnostics` feature keeps the replays that failed in the publi
 
 ## Configure
 
-`HistoryOptions` (`rayx_services_history::HistoryOptions`) bind from `RayX:Services:History` (`HISTORY_CONFIG_PATH`);
+`HistoryOptions` (`tinto_services_history::HistoryOptions`) bind from `Tinto:Services:History` (`HISTORY_CONFIG_PATH`);
 Rust changes them with `configure_options::<HistoryOptions>(..)`, TS with the builder methods' callback, after
 configuration's (`options.callTimeoutMs(5000)`, `null` for no limit; `options.recordAgentOperations(true | false)`; a
 callback that throws makes the call throw).
 
 ```json
-{ "RayX": { "Services": { "History": { "callTimeoutMs": 5000, "recordAgentOperations": true } } } }
+{ "Tinto": { "Services": { "History": { "callTimeoutMs": 5000, "recordAgentOperations": true } } } }
 ```
 
 `record_agent_operations` (`recordAgentOperations` in TS) controls whether operations with `OperationOrigin::Agent(_)`
@@ -190,7 +190,7 @@ history.redo(editor).await?;
 
 The call timeout runs on the engine's timers, through the host's `EngineRunner`. Elsewhere an app registers a
 `HistoryTimer` service (`HistoryTimer::new(|duration| ..)`), and without one the calls are unbounded. A persistent
-history's journals are in NSH's storage through the app's `dyn KeyValueStore` (`rayx_services_storage`'s, or a TS one).
+history's journals are in NSH's storage through the app's `dyn KeyValueStore` (`tinto_services_storage`'s, or a TS one).
 
 ## TSX
 
@@ -226,7 +226,7 @@ unless it uses one):
 builder.add_singleton_as::<dyn HistoryService>(Arc::new(MyHistory::new()) as Arc<dyn HistoryService>)
 ```
 
-To keep RayX's history but change where it keeps journals, pass a `HistoryStore` to `add_history_with_store`, or give
+To keep Tinto's history but change where it keeps journals, pass a `HistoryStore` to `add_history_with_store`, or give
 `add_persistent_history()` the app's own `dyn KeyValueStore`; to change what it replays through, register the app's
 own `dyn OperationService` ([Operations](operations.md#replace-it)).
 
@@ -251,9 +251,9 @@ class MyHistory implements HistoryServiceContract {
   async retainedRecords(scopeId: string) { return []; }
 }
 
-new RayXAppBuilder().addSingletonAs(HistoryService, () => new MyHistory());
+new TintoAppBuilder().addSingletonAs(HistoryService, () => new MyHistory());
 ```
 
 Rust's `can_undo` and the class's `canUndo` then read its published state.
 
-`rayx_app::testing::FakeHistory` is a fake of the contract, for testing what consumes the history.
+`tinto_app::testing::FakeHistory` is a fake of the contract, for testing what consumes the history.
