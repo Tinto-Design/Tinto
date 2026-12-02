@@ -14,7 +14,7 @@
 //!   sensible neutral `Default`s, [`TintoLookProvider`](components::theme::TintoLookProvider),
 //!   [`look_schemas`](components::theme::look_schemas), its components (`Button`, `Select`,
 //!   `Combobox`, `Dialog`, `HoverCard`, `Menu`, `SegmentedControl`, `Tree`, `KeymapEditor`,
-//!   `AutoLayout`, `Slot`, `Icon`) with their meta files, and the meta files' types
+//!   `Slot`, `Icon`) with their meta files, and the meta files' types
 //!   (`ComponentMeta<C>`), for Rust views and TSX. In TSX it is the UI set `tinto/components`
 //!   ([`components::set`]), which every app's set serves.
 //! - [`devtools_protocol`] ([`tinto_devtools_protocol`]): the agent protocol of the dev tools, the

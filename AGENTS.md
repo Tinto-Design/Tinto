@@ -92,7 +92,7 @@ work:
   when top-level structure changes) whenever pages are added, moved, or renamed, and verify relative
   links remain valid.
 - If a change affects Tinto Studio users or Studio tooling (for example `ComponentMeta`, `Slot`,
-  `AutoLayout`, `BlockEditor`, or assets), review `../Tinto.Docs/Tinto.Studio/` as well (`user-guide/`
+  `BlockEditor`, or assets), review `../Tinto.Docs/Tinto.Studio/` as well (`user-guide/`
   for designer-facing impact, `engineering/` for technical details).
 
 ## Dependencies

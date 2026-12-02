@@ -13,14 +13,13 @@
 //! started the app: NSH's `design_mode()`), an empty slot draws a box a design tool can drop
 //! into, in Tinto's roles. Two or more things given to one slot are a mistake of the code that
 //! gives them: a dev build warns once, naming the slot, and shows them all (several things go in
-//! an `AutoLayout` put into the slot).
+//! a `View` put into the slot).
 
 use std::sync::Mutex;
 
 use nsh_core::element::Typography;
 use nsh_core::prelude::*;
 
-use crate::auto_layout::ParentLayout;
 use crate::theme::{neutral, use_tinto_look};
 
 /// The props of [`Slot`].
@@ -56,7 +55,7 @@ pub struct SlotProps {
 ///
 /// Holding one element, it is a box around it laid out as it is: the element keeps its size and
 /// place. Two or more things in one slot are a mistake: a dev build warns once, naming the slot,
-/// and shows them all. Put several things in an `AutoLayout`, and that in the slot.
+/// and shows them all. Put several things in a `View`, and that in the slot.
 ///
 /// # Rust
 ///
@@ -93,9 +92,6 @@ pub fn Slot(props: SlotProps) -> impl IntoElement {
     let empty = move || props.children.get().is_empty();
     // The empty box's look, read only in design mode.
     let look = computed(move || design.then(Look::of));
-    // What it holds is not laid out against an `AutoLayout` around the slot: the slot is the
-    // box around it.
-    provide_context(ParentLayout(None));
 
     view()
         .style_with(move |s| {
@@ -194,8 +190,8 @@ fn warn_several(name: &str, count: usize) {
     }
     warned.push(name.to_owned());
     eprintln!(
-        "tinto: the slot `{name}` was given {count} things; a slot holds one component \
-         (put several in an AutoLayout, and that in the slot)"
+        "tinto: the slot `{name}` was given {count} things; a slot holds one item \
+         (put several in a View, and that in the slot)"
     );
 }
 

@@ -13,9 +13,7 @@
 //!   [`Dialog`](dialog::Dialog), [`HoverCard`](hover_card::HoverCard), [`Menu`](menu::Menu),
 //!   [`SegmentedControl`](segmented_control::SegmentedControl), [`Tree`](tree::Tree),
 //!   [`KeymapEditor`](keymap_editor::KeymapEditor), [`Icon`](icon::Icon).
-//! - The layout components: [`AutoLayout`](auto_layout::AutoLayout) (resolving workspace spacing
-//!   tokens directly via `nsh_core::element::token` as well as explicit point values) and
-//!   [`Slot`](slot::Slot).
+//! - The slot component: [`Slot`](slot::Slot) (marking a component's named content places).
 //! - [`meta`]: `ComponentMeta<C>`, `ComponentMetaExport`, `ComponentEditableMode`,
 //!   `ComponentEditable`, `ComponentScope`, `ComponentStatus`, `MetaSection<P>`, `MetaState<P>`
 //!   and `MetaServices`, the types of a component's previews declared in a `*.meta.tsx` file.
@@ -41,7 +39,6 @@
 //!
 //! Rust views use the constructors: `button().text("Save changes").variant(ButtonVariant::Primary)`.
 
-pub mod auto_layout;
 pub mod button;
 pub mod combobox;
 pub mod dialog;
@@ -63,10 +60,6 @@ use nsh_core::element::Registry;
 /// that NSH's prelude also has (`Size`, `Components`, `Slot`, `SlotElement`) are not in it: `slot()`
 /// makes Tinto's `Slot`, whose type is [`slot::Slot`] by its path.
 pub mod prelude {
-    pub use crate::auto_layout::{
-        AutoLayout, AutoLayoutAlign, AutoLayoutDirection, AutoLayoutElement, AutoLayoutProps,
-        AutoLayoutSizing, SpacingGap, SpacingInset, auto_layout,
-    };
     pub use crate::button::{
         Button, ButtonElement, ButtonEvent, ButtonLook, ButtonProps, ButtonQuery, ButtonVariant,
         button,
@@ -136,7 +129,6 @@ pub fn set() -> Registry {
         .ts_alias(meta::ASSET_REF)
         .register::<button::Button>()
         .register::<combobox::Combobox>()
-        .register::<auto_layout::AutoLayout>()
         .register::<slot::Slot>()
         .register::<keymap_editor::KeymapEditor>()
         .register::<segmented_control::SegmentedControl>()

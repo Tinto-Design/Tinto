@@ -19,7 +19,7 @@
   in TS, contracts (shapes, threads and costs), implementing a Tinto service in TS, options and app extensions, each
   beside its Rust twin.
 - [Components and theme](components.md): Tinto's component library, the set `tinto/components` every app serves, its
-  layout components (`AutoLayout`, Figma's auto layout, and `Slot`, a component's place for content), the roles it
+  slot component (`Slot`, a component's place for content), the roles it
   reads, its default theme from the Figma tokens, another theme or a patch over Tinto's, its meta
   files, and the gallery app.
 - [Meta files](component-meta.md): a component's states declared in a `*.meta.tsx` file (`ComponentMeta<C>`, from

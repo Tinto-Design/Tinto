@@ -2,7 +2,7 @@
 //! its states in sections, in the order a reader goes through them. The file shapes
 //! (`meta_files`) and the types (`meta_sections`) are checked elsewhere; this group reads the
 //! three files' content: a `description` and `sections` with no top-level `states`, a title and
-//! a description on every section, Button's, Slot's and AutoLayout's sections and state names as
+//! a description on every section, Button's and Slot's sections and state names as
 //! the owner asked for them, every name of the baseline (`fixtures/meta-states.json`, written
 //! before the files were rewritten into sections and never changed) kept in its entry of its file,
 //! and floors a placeholder cannot pass: no empty description, none equal to its section's title
@@ -139,10 +139,9 @@ fn read(file: &str) -> Content {
 }
 
 /// Tinto's meta files, by their path under the crate.
-const FILES: [&str; 3] = [
+const FILES: [&str; 2] = [
     "src/button.meta.tsx",
     "src/slot.meta.tsx",
-    "src/auto_layout.meta.tsx",
 ];
 
 fn contents() -> Vec<(&'static str, Content)> {
@@ -219,18 +218,10 @@ fn buttons_sections_are_the_ones_asked_for_in_order() {
 }
 
 #[test]
-fn slots_and_auto_layouts_sections_are_the_ones_asked_for_in_order() {
+fn slots_sections_are_the_ones_asked_for_in_order() {
     assert_eq!(
         outline(&read("src/slot.meta.tsx")),
         vec![("Named slots", vec!["Empty", "Footer"])]
-    );
-    assert_eq!(
-        outline(&read("src/auto_layout.meta.tsx")),
-        vec![
-            ("Direction", vec!["Vertical", "Horizontal", "Wrap"]),
-            ("Alignment", vec!["Centered", "Space between"]),
-            ("Sizing", vec!["Fill", "Raw Points"]),
-        ]
     );
 }
 

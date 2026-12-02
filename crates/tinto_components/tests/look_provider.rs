@@ -1,5 +1,5 @@
-//! `tinto_components` look providers, sensible neutral `Default` looks, `AutoLayout` direct
-//! token resolution, `ThemeScope` reactivity, and `look_schemas()` completeness.
+//! `tinto_components` look providers, sensible neutral `Default` looks, `ThemeScope` reactivity,
+//! and `look_schemas()` completeness.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
@@ -16,9 +16,6 @@ use nsh_core::element::{
 use nsh_core::prelude::*;
 use nsh_core::Color;
 use nsh_engine::App;
-use tinto_components::auto_layout::{
-    AutoLayoutDirection, Look as AutoLayoutLook, SpacingGap, SpacingInset, auto_layout,
-};
 use tinto_components::button::{ButtonLook, ButtonQuery, ButtonVariant, button};
 use tinto_components::combobox::{ComboboxLook, ComboboxQuery};
 use tinto_components::dialog::DialogLook;
@@ -266,46 +263,20 @@ fn ThemeScopeView() -> impl IntoElement {
         .items_start()
         .child(button().text("OuterBtn").variant(ButtonVariant::Primary))
         .child(
-            auto_layout()
-                .direction(AutoLayoutDirection::Horizontal)
-                .gap(SpacingGap::Gap3)
-                .padding(SpacingInset::Inset2)
-                .child(text("OuterA"))
-                .child(text("OuterB")),
-        )
-        .child(
-            auto_layout()
-                .direction(AutoLayoutDirection::Horizontal)
-                .gap(SpacingGap::Token(SharedString::new_static("acme-gap")))
-                .child(text("CustomA"))
-                .child(text("CustomB")),
-        )
-        .child(
             theme_scope()
                 .modifiers(Some(ScopeModifiers::new([("colorMode", "dark")])))
-                .child(button().text("DarkBtn").variant(ButtonVariant::Primary))
-                .child(
-                    auto_layout()
-                        .direction(AutoLayoutDirection::Horizontal)
-                        .gap(SpacingGap::Gap3)
-                        .child(text("DarkA"))
-                        .child(text("DarkB")),
-                ),
+                .child(button().text("DarkBtn").variant(ButtonVariant::Primary)),
         )
 }
 
 #[test]
-fn theme_scope_and_auto_layout_direct_token_resolution() {
+fn theme_scope_direct_token_resolution() {
     let root = Root::of::<ThemeScopeView>()
         .theme(SCOPE_THEME)
         .look_provider::<dyn TintoLookProvider>(Arc::new(ScopeAwareProvider));
     let mut app = Running::start(App::Rust(root));
     assert!(app.wait(|s| {
-        ["OuterA", "OuterB", "CustomA", "CustomB", "DarkA", "DarkB"]
-            .iter()
-            .all(|l| s.text_frame(l).is_some())
-            && s.button("OuterBtn").is_some()
-            && s.button("DarkBtn").is_some()
+        s.button("OuterBtn").is_some() && s.button("DarkBtn").is_some()
     }));
 
     let s = &app.screen;
@@ -318,40 +289,4 @@ fn theme_scope_and_auto_layout_direct_token_resolution() {
         s.styles[&s.button("DarkBtn").unwrap()].background_color,
         Color::from(Hsla::from(rgb(0xf59e0b)))
     );
-
-    // AutoLayout resolves direct `gap3` (11), prefixed `spacing-inset2` (9), custom `acme-gap` (19),
-    // and ThemeScope dark override `gap3` (23).
-    let oa = s.text_node("OuterA").unwrap();
-    let ob = s.text_node("OuterB").unwrap();
-    assert_eq!(s.origins[&oa], (9.0, 9.0));
-    assert_eq!(s.origins[&ob].0, s.origins[&oa].0 + s.frames[&oa].0 + 11.0);
-
-    let ca = s.text_node("CustomA").unwrap();
-    let cb = s.text_node("CustomB").unwrap();
-    assert_eq!(s.origins[&cb].0, s.origins[&ca].0 + s.frames[&ca].0 + 19.0);
-
-    let da = s.text_node("DarkA").unwrap();
-    let db = s.text_node("DarkB").unwrap();
-    assert_eq!(s.origins[&db].0, s.origins[&da].0 + s.frames[&da].0 + 23.0);
-
-    // Raw points & JS string parsing work cleanly alongside custom token names.
-    let raw = AutoLayoutLook::of(
-        SpacingGap::Px(14.0),
-        Some(SpacingGap::Px(22.0)),
-        [
-            SpacingInset::Px(6.0),
-            SpacingInset::Px(12.0),
-            SpacingInset::Px(8.0),
-            SpacingInset::Px(16.0),
-        ],
-    );
-    assert_eq!(raw.gap, 14.0);
-    assert_eq!(raw.wrap_gap, 22.0);
-    assert_eq!(raw.padding, [6.0, 12.0, 8.0, 16.0]);
-    assert_eq!(
-        SpacingGap::from_js_str("acme-gap"),
-        Some(SpacingGap::Token(SharedString::new_static("acme-gap")))
-    );
-    assert_eq!(SpacingGap::from_js_str("12px"), Some(SpacingGap::Px(12.0)));
-    assert_eq!(SpacingGap::from_js_str(""), None);
 }
