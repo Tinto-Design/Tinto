@@ -1687,6 +1687,7 @@ pub enum ThemeCall {
     SetContext { modifier: String, context: String },
     SetColorMode(ColorModeChoice),
     SetLookJson(String),
+    SetThemeJson(String),
 }
 
 /// A theme service publishing the snapshot the test gives it ([`FakeTheme::new`],
@@ -1765,6 +1766,11 @@ impl ThemeService for FakeTheme {
 
     fn set_look_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
         lock(&self.calls).push(ThemeCall::SetLookJson(json));
+        futures::future::ready(Ok(())).boxed()
+    }
+
+    fn set_theme_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
+        lock(&self.calls).push(ThemeCall::SetThemeJson(json));
         futures::future::ready(Ok(())).boxed()
     }
 }

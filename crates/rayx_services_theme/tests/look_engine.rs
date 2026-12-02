@@ -12,7 +12,9 @@ use std::time::{Duration, Instant};
 use crossbeam_channel::{Receiver, Sender};
 use futures::executor::block_on;
 use nsh_core::color::{Hsla, Rgba, rgb};
-use nsh_core::element::look::{ComponentLookSchema, core_look_schemas, set_look_provider, use_look_provider};
+use nsh_core::element::look::{
+    ComponentLookSchema, core_look_schemas, set_look_provider, use_look_provider,
+};
 use nsh_core::element::{Root, ScopeModifiers, Signal, Tokens};
 use nsh_core::platform::ColorScheme;
 use nsh_core::{ApproxTextEngine, MountBatch, MountItem, NodeId, prelude::*};
@@ -20,14 +22,16 @@ use nsh_engine::{App, Engine, EngineConfig, Environment, MountSink};
 use rayx_app::services::assets::{AssetCatalog, AssetService};
 use rayx_app::services::theme::{ColorModeChoice, ThemeError, ThemeService};
 use rayx_app::testing::{FakeAssets, add_host_fakes};
-use rayx_app_nsh::{AppState, RayXAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state};
+use rayx_app_nsh::{
+    AppState, RayXAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+};
 use rayx_components::button::{ButtonLook, ButtonQuery, ButtonVariant, button};
 use rayx_components::theme::ComponentSize;
 use rayx_services_platform::PlatformAppBuilderExt as _;
+use rayx_services_theme::ThemeAppBuilderExt as _;
 use rayx_services_theme::look_json::{LookDocument, parse_look_json, validate_look_json};
 use rayx_services_theme::provider::{CompiledLooks, LookTableCompiler};
 use rayx_services_theme::starter::{STARTER_LOOK_JSON, STARTER_THEME_JSON};
-use rayx_services_theme::ThemeAppBuilderExt as _;
 
 fn all_schemas() -> Vec<ComponentLookSchema> {
     let mut schemas = Vec::new();
@@ -59,7 +63,11 @@ fn starter_theme_has_zero_roles_and_resolves_cleanly_across_modifiers() {
     for picks in [
         vec![],
         vec![("colorMode", "dark")],
-        vec![("colorMode", "light"), ("accent", "blue"), ("density", "touch")],
+        vec![
+            ("colorMode", "light"),
+            ("accent", "blue"),
+            ("density", "touch"),
+        ],
         vec![("colorMode", "dark"), ("accent", "sky"), ("os", "macos")],
     ] {
         let mut selection = nsh_theme::Selection::new();
@@ -271,7 +279,8 @@ impl Screen {
                     }
                 }
                 MountItem::ViewStyle { id, style } => {
-                    self.backgrounds.insert(*id, style.background_color.0);
+                    self.backgrounds
+                        .insert(*id, style.background_color.to_srgb_u32());
                 }
                 _ => {}
             }
@@ -413,11 +422,13 @@ fn LookEngineHarness() -> impl IntoElement {
         color: Arc::new(Mutex::new(Hsla::from(rgb(0x000000)))),
     });
 
-    let builder = RayXAppBuilder::new().add_platform().add_theme(move |options| {
-        options
-            .look_json(STARTER_LOOK_JSON)
-            .look_compiler(Arc::clone(&compiler));
-    });
+    let builder = RayXAppBuilder::new()
+        .add_platform()
+        .add_theme(move |options| {
+            options
+                .look_json(STARTER_LOOK_JSON)
+                .look_compiler(Arc::clone(&compiler));
+        });
     add_host_fakes(builder).start();
 
     let dark_modifiers = ScopeModifiers(Arc::from([(Box::from("colorMode"), Box::from("dark"))]));
@@ -537,11 +548,9 @@ fn LookAssetHarness() -> impl IntoElement {
         r##"{ "components": { "Button": [{ "set": { "bg": "#12ab34" } }] } }"##,
     );
 
-    let mut builder = RayXAppBuilder::new()
-        .add_platform()
-        .add_theme(|options| {
-            options.look_asset("themes/custom.look.json");
-        });
+    let mut builder = RayXAppBuilder::new().add_platform().add_theme(|options| {
+        options.look_asset("themes/custom.look.json");
+    });
     builder = add_host_fakes(builder);
     builder
         .services
@@ -569,5 +578,205 @@ fn look_asset_loads_look_document_via_asset_service_on_startup() {
         "look_asset did not apply: {:?} (texts: {:?})",
         surface.screen.background_of("asset-btn"),
         surface.screen.texts
+    );
+}
+
+static LIVE_THEME_SERVICES: Mutex<Option<ServiceProvider>> = Mutex::new(None);
+static LIVE_THEME_TOKENS: Mutex<Option<Arc<Tokens>>> = Mutex::new(None);
+static LIVE_THEME_BUTTON_LOOK: Mutex<Option<ButtonLook>> = Mutex::new(None);
+
+#[component]
+fn LiveThemeHarness() -> impl IntoElement {
+    let builder = RayXAppBuilder::new().add_platform().add_theme(|options| {
+        options.look_json(STARTER_LOOK_JSON);
+    });
+    add_host_fakes(builder).start();
+
+    dynamic(move || match app_state() {
+        AppState::Ready => {
+            *LIVE_THEME_SERVICES.lock().unwrap() = Some(app_services().unwrap());
+            effect(move || {
+                *LIVE_THEME_TOKENS.lock().unwrap() = Some(tokens());
+            });
+            effect(move || {
+                let look =
+                    ButtonLook::of(ButtonVariant::Primary, ComponentSize::Default, false, false);
+                *LIVE_THEME_BUTTON_LOOK.lock().unwrap() = Some(look);
+            });
+            let spacing_text = computed(move || {
+                let gap = tokens()
+                    .number("spacing-card")
+                    .map_or_else(|| "none".to_owned(), |n| format!("{n}"));
+                let mode = nsh_core::element::modifiers()
+                    .into_iter()
+                    .map(|m| format!("{}={}", m.name, m.selected))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                format!("spacing={gap} mods={mode}")
+            });
+            view()
+                .child(
+                    button()
+                        .test_id("live-primary-btn")
+                        .variant(ButtonVariant::Primary)
+                        .text("Apply"),
+                )
+                .child(text(move || spacing_text.get()))
+                .child(text("live-theme-ready"))
+                .into_element()
+        }
+        AppState::Failed(message) => text(format!("failed: {message}")).into_element(),
+        _ => text("starting").into_element(),
+    })
+}
+
+#[test]
+fn set_theme_json_updates_tokens_recompiles_looks_and_preserves_state_on_invalid_json() {
+    *LIVE_THEME_SERVICES.lock().unwrap() = None;
+    *LIVE_THEME_TOKENS.lock().unwrap() = None;
+    *LIVE_THEME_BUTTON_LOOK.lock().unwrap() = None;
+
+    let initial_theme = r##"{
+      "name": "initial",
+      "tokens": {
+        "intent-primary-bg": { "kind": "color", "value": "#1144aa" },
+        "spacing-card": { "kind": "number", "value": 12 }
+      },
+      "modifiers": {
+        "colorMode": {
+          "default": "light",
+          "contexts": {
+            "light": {},
+            "dark": { "intent-primary-bg": "#3366dd" }
+          }
+        }
+      },
+      "resolutionOrder": ["colorMode"]
+    }"##;
+
+    let (tx, rx) = crossbeam_channel::unbounded();
+    let _engine = Engine::start(
+        EngineConfig {
+            ui_sets: vec![nsh_base::registry(), rayx_components::set()],
+            environment: Environment {
+                color_scheme: ColorScheme::Light,
+                ..Environment::default()
+            },
+            ..EngineConfig::new(App::Rust(
+                Root::of::<LiveThemeHarness>().theme(initial_theme),
+            ))
+        },
+        || ApproxTextEngine,
+        ChannelSink(tx),
+    )
+    .unwrap();
+    let mut surface = LiveSurface {
+        _engine,
+        rx,
+        screen: Screen::default(),
+    };
+
+    let initial_light = rgba_u32(Hsla::from(rgb(0x1144aa)));
+    let initial_dark = rgba_u32(Hsla::from(rgb(0x3366dd)));
+    assert!(
+        surface.wait(|s| {
+            s.text_shown("live-theme-ready")
+                && s.text_shown("spacing=12 mods=colorMode=light")
+                && s.background_of("live-primary-btn") == Some(initial_light)
+        }),
+        "initial theme did not apply: bg={:?} texts={:?}",
+        surface.screen.background_of("live-primary-btn"),
+        surface.screen.texts
+    );
+
+    let services = LIVE_THEME_SERVICES.lock().unwrap().clone().unwrap();
+    let theme = services.required_service::<dyn ThemeService>().unwrap();
+
+    // Switch colorMode -> Dark before pushing the updated theme JSON so we verify active
+    // modifier preservation alongside newly added modifier defaults.
+    assert!(block_on(theme.set_color_mode(ColorModeChoice::Dark)).unwrap());
+    assert!(
+        surface.wait(|s| {
+            s.text_shown("spacing=12 mods=colorMode=dark")
+                && s.background_of("live-primary-btn") == Some(initial_dark)
+        }),
+        "dark mode did not apply: bg={:?} texts={:?}",
+        surface.screen.background_of("live-primary-btn"),
+        surface.screen.texts
+    );
+
+    // Push an updated theme JSON in memory: changes both color and spacing tokens and adds a
+    // brand-new modifier axis (`density`, defaulting to `regular`).
+    let updated_theme = r##"{
+      "name": "updated",
+      "tokens": {
+        "intent-primary-bg": { "kind": "color", "value": "#009955" },
+        "spacing-card": { "kind": "number", "value": 24 }
+      },
+      "modifiers": {
+        "colorMode": {
+          "default": "light",
+          "contexts": {
+            "light": {},
+            "dark": { "intent-primary-bg": "#22cc88" }
+          }
+        },
+        "density": {
+          "default": "regular",
+          "contexts": {
+            "regular": {},
+            "compact": { "spacing-card": 8 }
+          }
+        }
+      },
+      "resolutionOrder": ["colorMode", "density"]
+    }"##;
+
+    let updated_dark = rgba_u32(Hsla::from(rgb(0x22cc88)));
+    block_on(theme.set_theme_json(updated_theme.into())).unwrap();
+    assert!(
+        surface.wait(|s| {
+            s.text_shown("spacing=24 mods=colorMode=dark,density=regular")
+                && s.background_of("live-primary-btn") == Some(updated_dark)
+        }),
+        "updated theme did not apply: bg={:?} texts={:?}",
+        surface.screen.background_of("live-primary-btn"),
+        surface.screen.texts
+    );
+
+    // Verify active Tokens and CompiledLookProvider's ButtonLook reflect the new values.
+    let active_tokens = LIVE_THEME_TOKENS.lock().unwrap().clone().unwrap();
+    assert_eq!(active_tokens.number("spacing-card"), Some(24.0));
+    assert_eq!(
+        rgba_u32(active_tokens.color("intent-primary-bg").unwrap()),
+        updated_dark
+    );
+    let active_look = LIVE_THEME_BUTTON_LOOK.lock().unwrap().clone().unwrap();
+    assert_eq!(rgba_u32(active_look.bg), updated_dark);
+
+    // Invalid JSON syntax is rejected cleanly without corrupting the active theme.
+    let err = block_on(theme.set_theme_json("{ not valid json".into())).unwrap_err();
+    assert!(matches!(err, ThemeError::InvalidTheme { .. }), "{err:?}");
+
+    // Invalid token value is also rejected cleanly without corrupting the active theme.
+    let err = block_on(
+        theme.set_theme_json(
+            r#"{ "tokens": { "intent-primary-bg": { "kind": "color", "value": "not-a-color" } } }"#
+                .into(),
+        ),
+    )
+    .unwrap_err();
+    assert!(matches!(err, ThemeError::InvalidTheme { .. }), "{err:?}");
+
+    // Previous theme remains completely intact.
+    assert_eq!(
+        surface.screen.background_of("live-primary-btn"),
+        Some(updated_dark)
+    );
+    let still_tokens = LIVE_THEME_TOKENS.lock().unwrap().clone().unwrap();
+    assert_eq!(still_tokens.number("spacing-card"), Some(24.0));
+    assert_eq!(
+        rgba_u32(still_tokens.color("intent-primary-bg").unwrap()),
+        updated_dark
     );
 }

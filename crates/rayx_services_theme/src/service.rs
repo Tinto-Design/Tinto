@@ -42,6 +42,11 @@ pub(crate) enum Action {
         doc: Arc<LookDocument>,
         done: Option<oneshot::Sender<()>>,
     },
+    /// Hot-reload a validated `*.theme.json` document into NSH's live theme store in memory.
+    ApplyTheme {
+        json: String,
+        done: Option<oneshot::Sender<()>>,
+    },
     /// Answered once the actions sent before it were applied.
     Flushed(oneshot::Sender<()>),
 }
@@ -431,6 +436,41 @@ impl ThemeService for RayxTheme {
             let (tx, rx) = oneshot::channel();
             if state.send(Action::ApplyLook {
                 doc,
+                done: Some(tx),
+            }) {
+                Some(rx)
+            } else {
+                None
+            }
+        };
+        async move {
+            if let Some(rx) = applied {
+                let _ = rx.await;
+            }
+            Ok(())
+        }
+        .boxed()
+    }
+
+    fn set_theme_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
+        let read = nsh_theme::read(&json);
+        let errors: Vec<String> = read
+            .diagnostics
+            .iter()
+            .filter(|d| d.is_error())
+            .map(ToString::to_string)
+            .collect();
+        if !errors.is_empty() {
+            return futures::future::ready(Err(ThemeError::InvalidTheme {
+                reason: errors.join("; "),
+            }))
+            .boxed();
+        }
+        let applied = {
+            let state = lock(&self.state);
+            let (tx, rx) = oneshot::channel();
+            if state.send(Action::ApplyTheme {
+                json,
                 done: Some(tx),
             }) {
                 Some(rx)

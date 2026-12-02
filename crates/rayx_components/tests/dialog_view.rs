@@ -170,7 +170,7 @@ fn dialog_opens_closes_and_handles_escape_and_backdrop_cancel() {
                     .screen
                     .styles
                     .get(id)
-                    .is_some_and(|st| st.background_color.0 == scrim)
+                    .is_some_and(|st| st.background_color.to_srgb_u32() == scrim)
         })
         .map(|(id, _)| *id)
         .expect("scrim backdrop pressable");

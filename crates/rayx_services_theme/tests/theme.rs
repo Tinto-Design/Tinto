@@ -285,3 +285,18 @@ fn the_choice_follows_the_commands_whatever_the_scheme_does() {
     assert_eq!(theme.color_mode(), ColorModeChoice::System);
     assert_eq!(heard.lock().unwrap().len(), 2);
 }
+
+#[test]
+fn set_theme_json_validates_documents_outside_an_engine() {
+    let (services, _, started) = start(RayXAppBuilder::new().add_theme(|_| {}), ColorScheme::Light);
+    started.unwrap();
+    let theme = theme(&services);
+
+    block_on(theme.set_theme_json(
+        r##"{ "tokens": { "brand": { "kind": "color", "value": "#3366ff" }, "gap": { "kind": "number", "value": 8 } } }"##.into(),
+    ))
+    .unwrap();
+
+    let err = block_on(theme.set_theme_json("{ invalid".into())).unwrap_err();
+    assert!(matches!(err, ThemeError::InvalidTheme { .. }), "{err:?}");
+}

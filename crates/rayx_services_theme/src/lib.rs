@@ -9,7 +9,8 @@
 //!   token/look change into flat `O(1)` lookup tables ([`CompiledLookProvider`], [`CompiledLooks`])
 //!   for `CoreLookProvider`, `BaseLookProvider`, `RayXLookProvider`, `BlockEditorLookProvider`,
 //!   `NodeEditorLookProvider`, and any custom [`LookTableCompiler`];
-//! - supports live hot-reload via `ThemeService::set_look_json` (`setLookJson` in TS).
+//! - supports live hot-reload via `ThemeService::set_look_json` (`setLookJson` in TS) and
+//!   `ThemeService::set_theme_json` (`setThemeJson` in TS).
 //!
 //! - Rust: `RayXAppBuilder::new().add_theme(|options| { .. })` ([`ThemeAppBuilderExt`]), then
 //!   `services.required_service::<dyn ThemeService>()`.

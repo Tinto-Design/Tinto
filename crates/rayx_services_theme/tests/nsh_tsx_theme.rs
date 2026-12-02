@@ -170,6 +170,9 @@ class MyTheme {
   async setLookJson(json) {
     this.asked.push(`look:${json.length}`);
   }
+  async setThemeJson(json) {
+    this.asked.push(`theme:${json.length}`);
+  }
 }
 
 const shown = signal("waiting");
@@ -232,6 +235,7 @@ fn the_class_its_options_the_contract_and_add_theme_are_declared() {
         "  setContext(modifier: string, context: string): Promise<boolean>;",
         "  setColorMode(choice: ColorModeChoice): Promise<boolean>;",
         "  setLookJson(json: string): Promise<void>;",
+        "  setThemeJson(json: string): Promise<void>;",
         "  onChange(listener: (snapshot: ThemeSnapshot) => void): () => void;",
         "export declare class ThemeOptions {",
         "  colorMode(choice: ColorModeChoice): ThemeOptions;",
@@ -435,4 +439,55 @@ fn js_s_color_scheme_follows_the_service_s_choice_under_a_dark_system() {
         Some("ready dark,light,dark"),
         "{frames:?}"
     );
+}
+
+const LIVE_THEME_JSON: &str = r##"import { mount, signal, Text, token } from "nsh";
+import { RayXAppBuilder, ThemeService } from "test/app";
+
+const wait = () => new Promise((resolve) => setTimeout(resolve, 30));
+const shown = signal("waiting");
+setTimeout(async () => {
+  const lines = [];
+  try {
+    const services = await new RayXAppBuilder().addHostFakes().addTheme().start();
+    const theme = services.getRequiredService(ThemeService);
+    lines.push(String(token("shade")));
+    await theme.setThemeJson(JSON.stringify({
+      tokens: {
+        shade: { kind: "number", value: 42 },
+        brand: { kind: "color", value: "#22cc88" },
+      },
+      modifiers: {
+        colorMode: { default: "light", contexts: { light: {}, dark: { shade: 99 } } },
+      },
+      resolutionOrder: ["colorMode"],
+    }));
+    await wait();
+    lines.push(`${token("shade")}:${token("brand")}`);
+    try {
+      await theme.setThemeJson("{ broken");
+      lines.push("accepted");
+    } catch (error) {
+      lines.push(error.message.includes("invalid theme document") ? "rejected" : `other:${error.message}`);
+    }
+    await wait();
+    lines.push(String(token("shade")));
+  } catch (error) {
+    lines.push(`threw ${error}`);
+  }
+  shown.set(`done ${lines.join("|")}`);
+}, 0);
+
+mount(() => <Text>{shown()}</Text>);
+"##;
+
+#[test]
+fn set_theme_json_updates_live_tokens_from_tsx_and_rejects_invalid_json() {
+    let shown = testing::run(set(), LIVE_THEME_JSON);
+    let parts: Vec<&str> = shown.split('|').collect();
+    assert_eq!(parts[0], "done 1", "{shown}");
+    assert_eq!(parts[1], "42:#22cc88", "{shown}");
+    assert_eq!(parts[2], "rejected", "{shown}");
+    assert_eq!(parts[3], "42", "{shown}");
+    assert_eq!(parts.len(), 4, "{shown}");
 }

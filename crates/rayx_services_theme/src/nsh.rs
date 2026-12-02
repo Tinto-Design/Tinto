@@ -11,7 +11,7 @@ use futures::StreamExt as _;
 use futures::channel::mpsc::unbounded;
 use futures::channel::oneshot;
 use nsh_core::element::{
-    ModifierAxis, modifiers, runtime_entered, set_modifier, start_task, tokens,
+    ModifierAxis, modifiers, runtime_entered, set_modifier, set_theme, start_task, tokens,
 };
 use nsh_core::prelude::{Appearance, Owner, dark, effect, set_color_scheme, spawn, untracked};
 use rayx_app::services::theme::{ColorModeChoice, ThemeModifier};
@@ -160,11 +160,8 @@ pub(crate) fn provisional_pick(options: &ThemeOptions) -> Provisional {
                 .and_then(|json| parse_look_json(json).ok())
                 .unwrap_or_default(),
         );
-        let provider = CompiledLookProvider::new(
-            doc,
-            untracked(tokens),
-            options.look_compilers.0.clone(),
-        );
+        let provider =
+            CompiledLookProvider::new(doc, untracked(tokens), options.look_compilers.0.clone());
         provider.install_on_surface();
         provisional.look_provider = Some(provider);
     }
@@ -178,6 +175,12 @@ fn apply(action: Action, provider: &CompiledLookProvider) {
         Action::Appearance(choice) => set_color_scheme(appearance(choice)),
         Action::ApplyLook { doc, done } => {
             provider.update_document(doc);
+            if let Some(done) = done {
+                let _ = done.send(());
+            }
+        }
+        Action::ApplyTheme { json, done } => {
+            let _ = set_theme(Some(&json));
             if let Some(done) = done {
                 let _ = done.send(());
             }

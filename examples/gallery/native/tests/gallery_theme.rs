@@ -291,8 +291,9 @@ fn reads(class: &str, roles: &BTreeMap<String, ValueType>) -> Result<Option<Stri
     };
     let found = match read {
         Reads::Color => typed(value.to_owned(), &[ValueType::Color]),
-        Reads::Namespace(prefix, ty) => typed(value.to_owned(), &[ty])
-            .or_else(|| typed(format!("{prefix}{value}"), &[ty])),
+        Reads::Namespace(prefix, ty) => {
+            typed(value.to_owned(), &[ty]).or_else(|| typed(format!("{prefix}{value}"), &[ty]))
+        }
         Reads::Text => typed(value.to_owned(), &[ValueType::Color, ValueType::Typography])
             .or_else(|| typed(format!("text-{value}"), &[ValueType::Typography])),
         Reads::Font => typed(format!("font-{value}"), &[ValueType::Font])
@@ -494,7 +495,10 @@ fn the_class_check_tells_tokens_from_classes_without_a_theme_value() {
 #[test]
 fn the_sample_theme_declares_every_token_the_gallery_reads_with_zero_roles() {
     let raw: serde_json::Value = serde_json::from_str(SAMPLE).unwrap();
-    assert!(raw.get("roles").is_none(), "sample theme must have zero roles");
+    assert!(
+        raw.get("roles").is_none(),
+        "sample theme must have zero roles"
+    );
     let sample = document(SAMPLE);
     assert_eq!(sample.name.as_deref(), Some("sample"));
     let modifiers: Vec<&str> = sample.modifiers.keys().collect();
@@ -581,7 +585,7 @@ impl Screen {
                     self.events.insert(*id, *events);
                 }
                 MountItem::ViewStyle { id, style } => {
-                    let color = style.background_color.0;
+                    let color = style.background_color.to_srgb_u32();
                     self.backgrounds.insert(*id, color);
                     self.drawn.entry(*id).or_default().push(color);
                 }
