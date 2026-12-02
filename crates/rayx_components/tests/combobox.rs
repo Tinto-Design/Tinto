@@ -79,7 +79,7 @@ fn the_library_set_declares_combobox() {
     let ts = declarations(&set, &[]);
     for line in [
         "export interface ComboboxItem {",
-        "export interface ComboboxProps extends ComponentHostProps {",
+        "export interface ComboboxProps extends Omit<ComponentHostProps, \"accessibilityLabel\"> {",
         "  onChange?: (event: { value: (string)[] }) => void;",
         "export declare const Combobox: ((props: ComboboxProps) => JSX.Element);",
     ] {

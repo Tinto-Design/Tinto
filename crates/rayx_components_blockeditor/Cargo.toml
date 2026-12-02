@@ -1,6 +1,6 @@
 [package]
 name = "rayx_components_blockeditor"
-description = "Standalone opt-in Notion/ClickUp-style BlockEditor component for RayX apps (`rayx/components/blockeditor`), styled with RayX design-system roles."
+description = "Standalone opt-in Notion/ClickUp-style BlockEditor component for RayX apps (`rayx/components/blockeditor`), styled with typed look providers."
 keywords = ["nshm"]
 version.workspace = true
 edition.workspace = true

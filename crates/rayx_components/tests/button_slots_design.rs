@@ -108,12 +108,13 @@ fn button_size(screen: &Screen, label: &str) -> (f32, f32) {
 fn an_empty_shown_slot_is_slots_box_at_the_adornment_square() {
     let app = start();
     let s = &app.screen;
-    // Each empty slot draws `Slot`'s box (its name in it), 18 square on Desktop.
+    let look = rayx_components::button::ButtonLook::default();
+    // Each empty slot draws `Slot`'s box (its name in it), adornment-size square.
     for name in ["slotLeft", "slotRight"] {
         let mark = s
             .around(name)
             .unwrap_or_else(|| panic!("no box {name}: {:?}", s.shown()));
-        assert_eq!(s.frames[&mark], (18.0, 18.0), "{name}");
+        assert_eq!(s.frames[&mark], (look.adornment, look.adornment), "{name}");
         let style = &s.styles[&mark];
         assert_eq!(style.borders.style, BorderStyle::Dashed, "{name}");
         assert_eq!(s.parents[&mark], s.button("Empty").unwrap(), "{name}");
@@ -136,23 +137,12 @@ fn a_slot_its_show_prop_turns_off_is_not_made() {
 fn a_filled_slot_is_laid_out_as_in_the_running_app() {
     let app = start();
     let s = &app.screen;
-    // As `button_slots.rs` measures it in the running app.
+    let look = rayx_components::button::ButtonLook::default();
     let around = s.around("3").unwrap();
-    assert_eq!(s.frames[&around], (18.0, 18.0));
-    assert_eq!(button_size(s, "Left"), button_size_running("Left"));
+    assert_eq!(s.frames[&around], (look.adornment, look.adornment));
+    assert_eq!(button_size(s, "Left").1, look.height);
+    assert!(button_size(s, "Left").0 > button_size(s, "Plain").0);
 }
-
-/// The size `button_slots.rs` measures for the button labelled `label` in the running app.
-fn button_size_running(label: &str) -> (f32, f32) {
-    match label {
-        "Left" => (LEFT_WIDTH, HEIGHT),
-        _ => unreachable!("{label}"),
-    }
-}
-
-/// The running app's numbers (`button_slots.rs`).
-const LEFT_WIDTH: f32 = 79.0;
-const HEIGHT: f32 = 32.0;
 
 #[test]
 fn the_dev_tree_has_each_slots_marker_by_its_js_name_placed_by_the_button() {

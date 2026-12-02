@@ -1,8 +1,8 @@
 //! The theme service's bridge to NSH on its surface: everything NSH-bound. It applies the
-//! service's picks (`set_modifier`) and appearances (`set_color_scheme`) on the engine thread,
-//! from a task that takes them, from any thread, through a channel, and it watches NSH's
-//! `modifiers()`, the only source of the snapshot's modifiers and their `selected` contexts.
-//! Outside an engine there is no bridge.
+//! service's picks (`set_modifier`), appearances (`set_color_scheme`), and `*.look.json`
+//! updates on the engine thread, watches NSH's `modifiers()` for the published snapshot, and
+//! watches NSH's `tokens()` to recompile the surface's `O(1)` [`CompiledLookProvider`] tables
+//! once per token change. Outside an engine there is no bridge.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -10,11 +10,15 @@ use std::sync::Arc;
 use futures::StreamExt as _;
 use futures::channel::mpsc::unbounded;
 use futures::channel::oneshot;
-use nsh_core::element::{ModifierAxis, modifiers, runtime_entered, set_modifier, start_task};
+use nsh_core::element::{
+    ModifierAxis, modifiers, runtime_entered, set_modifier, start_task, tokens,
+};
 use nsh_core::prelude::{Appearance, Owner, dark, effect, set_color_scheme, spawn, untracked};
 use rayx_app::services::theme::{ColorModeChoice, ThemeModifier};
 
+use crate::look_json::{LookDocument, parse_look_json};
 use crate::options::ThemeOptions;
+use crate::provider::CompiledLookProvider;
 use crate::service::{Action, Bridge, Provisional, RayxTheme};
 
 /// Whether this runs where an engine runs Rust code (else there is no NSH to tell).
@@ -53,22 +57,32 @@ struct Shown {
 
 thread_local! {
     static SHOWN: RefCell<Option<Shown>> = const { RefCell::new(None) };
+    static SURFACE_PROVIDER: RefCell<Option<Arc<CompiledLookProvider>>> = const { RefCell::new(None) };
 }
 
 /// Keeps [`SHOWN`] on what the surface shows, from before the app's first op on (the set's
-/// setup, `register`'s), so `addTheme`'s pick in a JS app's synchronous call knows the scheme and
-/// the document.
+/// setup, `register`'s), and installs the surface's provisional [`CompiledLookProvider`] so
+/// `addTheme`'s synchronous call in JS updates it before `mount()` renders the first frame.
 pub(crate) fn follow_shown() {
     if !in_engine() {
         return;
     }
     Owner::detached().run(|| {
-        effect(|| {
+        let provider = CompiledLookProvider::new(
+            Arc::new(LookDocument::default()),
+            untracked(tokens),
+            Vec::new(),
+        );
+        provider.install_on_surface();
+        SURFACE_PROVIDER.with_borrow_mut(|slot| *slot = Some(Arc::clone(&provider)));
+        effect(move || {
             let now = Shown {
                 dark: dark(),
                 modifiers: shown(modifiers()),
             };
             SHOWN.with_borrow_mut(|shown| *shown = Some(now));
+            let active = tokens();
+            untracked(|| provider.update_tokens(active));
         });
     });
 }
@@ -98,11 +112,8 @@ fn shown_now() -> Option<Shown> {
 
 /// The builder's provisional pick, synchronous where it runs (while a Rust root is built, or in
 /// TS's `addTheme` call before `mount`), so it reaches the app's first frame: `options`' start
-/// contexts and the light/dark context of its choice (with `System`, `dark` exactly when NSH
-/// shows dark; with `Light` or `Dark`, that context, and NSH's appearance set to it). NSH queues
-/// these writes with the turn (in a JS call, with the call's turn, as JS's `setModifier` does).
-/// A modifier or context the active document lacks is skipped; outside an engine nothing is
-/// picked.
+/// contexts, the light/dark context of its choice, and (when in an engine) provisional
+/// installation of the `O(1)` [`CompiledLookProvider`] on the surface before the first frame.
 pub(crate) fn provisional_pick(options: &ThemeOptions) -> Provisional {
     let mut provisional = Provisional::default();
     let Some(now) = shown_now() else {
@@ -133,14 +144,44 @@ pub(crate) fn provisional_pick(options: &ThemeOptions) -> Provisional {
         set_modifier(&color.modifier, context);
         provisional.color_pick = Some(context.clone());
     }
+    if let Some(provider) = SURFACE_PROVIDER.with_borrow(Clone::clone) {
+        if let Some(json) = options.look_json.as_deref()
+            && let Ok(doc) = parse_look_json(json)
+        {
+            provider.update_document(Arc::new(doc));
+        }
+        provider.ensure_compilers(&options.look_compilers.0);
+        provisional.look_provider = Some(provider);
+    } else if in_engine() {
+        let doc = Arc::new(
+            options
+                .look_json
+                .as_deref()
+                .and_then(|json| parse_look_json(json).ok())
+                .unwrap_or_default(),
+        );
+        let provider = CompiledLookProvider::new(
+            doc,
+            untracked(tokens),
+            options.look_compilers.0.clone(),
+        );
+        provider.install_on_surface();
+        provisional.look_provider = Some(provider);
+    }
     provisional
 }
 
 /// Applies `action` to NSH.
-fn apply(action: Action) {
+fn apply(action: Action, provider: &CompiledLookProvider) {
     match action {
         Action::Pick { modifier, context } => set_modifier(&modifier, &context),
         Action::Appearance(choice) => set_color_scheme(appearance(choice)),
+        Action::ApplyLook { doc, done } => {
+            provider.update_document(doc);
+            if let Some(done) = done {
+                let _ = done.send(());
+            }
+        }
         Action::Flushed(done) => {
             let _ = done.send(());
         }
@@ -154,22 +195,41 @@ fn theme_now(theme: &std::sync::Weak<RayxTheme>) {
     }
 }
 
-/// Starts `theme`'s bridge on the surface whose engine thread this is (startup's), and resolves
-/// once the start picks and color mode were applied; outside an engine it does nothing.
+/// Starts `theme`'s bridge on the surface whose engine thread this is (startup's), installs and
+/// reconciles the `O(1)` [`CompiledLookProvider`] for all built-in and custom libraries, and
+/// resolves once the start picks and color mode were applied; outside an engine it does nothing.
 pub(crate) async fn start_bridge(theme: &Arc<RayxTheme>) {
     if !in_engine() {
         return;
     }
+    let (provisional_provider, look_doc, compilers) = theme.take_look_setup();
+    let provider = match provisional_provider {
+        Some(existing) => {
+            existing.ensure_compilers(&compilers);
+            existing.update_document(look_doc);
+            existing.update_tokens(untracked(tokens));
+            existing.install_on_surface();
+            existing
+        }
+        None => {
+            let created = CompiledLookProvider::new(look_doc, untracked(tokens), compilers);
+            created.install_on_surface();
+            created
+        }
+    };
+
     let (actions, mut taken) = unbounded::<Action>();
     theme.connect(Bridge {
         actions: actions.clone(),
     });
     let watched = Arc::downgrade(theme);
+    let provider_for_actions = Arc::clone(&provider);
+    let provider_for_tokens = Arc::clone(&provider);
     Owner::detached().run(move || {
-        // Picks from any thread reach NSH on the engine's.
+        // Picks and live look updates from any thread reach NSH on the engine's.
         drop(spawn(async move {
             while let Some(action) = taken.next().await {
-                apply(action);
+                apply(action, &provider_for_actions);
             }
         }));
         // What NSH shows now: the start picks and color mode go from it.
@@ -180,6 +240,11 @@ pub(crate) async fn start_bridge(theme: &Arc<RayxTheme>) {
             if let Some(theme) = watched.upgrade() {
                 untracked(move || theme.observe(shown));
             }
+        });
+        // Recompile O(1) look tables once whenever NSH's active surface tokens change.
+        effect(move || {
+            let active = tokens();
+            untracked(|| provider_for_tokens.update_tokens(active));
         });
     });
     let (done, applied) = oneshot::channel();

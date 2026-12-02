@@ -37,6 +37,41 @@ use crate::setup::{Machine, SystemMachine};
 /// Where a RayX app takes `rayx` from: RayX's repository, at a release tag.
 pub const RAYX_GIT: &str = "https://github.com/rayx-ui/RayX";
 
+/// Clean starter theme document written to `assets/themes/default.theme.json` by `rayx new`.
+pub const STARTER_THEME_JSON: &str =
+    include_str!("../../rayx_services_theme/assets/default.theme.json");
+
+/// Clean starter component look mapping written to `assets/themes/rayx.look.json` by `rayx new`.
+pub const STARTER_LOOK_JSON: &str =
+    include_str!("../../rayx_services_theme/assets/rayx.look.json");
+
+/// Starter `assets/assets.toml` manifest declaring the theme and look mapping assets.
+const STARTER_ASSETS_TOML: &str = r#"version = 1
+
+[[asset]]
+path = "themes/default.theme.json"
+kind = "theme"
+
+[[asset]]
+path = "themes/rayx.look.json"
+kind = "look"
+"#;
+
+/// Adds `"theme": "assets/themes/default.theme.json"` to `nsh.json` (preserving key order).
+fn with_starter_theme_in_nsh_json(nsh_json: &str) -> Result<String> {
+    let mut config: serde_json::Value =
+        serde_json::from_str(nsh_json).context("nsh.json does not parse")?;
+    if let Some(obj) = config.as_object_mut() {
+        obj.insert(
+            "theme".to_owned(),
+            serde_json::Value::String("assets/themes/default.theme.json".to_owned()),
+        );
+    }
+    let mut rendered = serde_json::to_string_pretty(&config)?;
+    rendered.push('\n');
+    Ok(rendered)
+}
+
 /// Runs `rayx new` on this machine.
 pub fn run(args: &NewArgs) -> u8 {
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
@@ -204,7 +239,8 @@ fn make_rayx_app(dir: &Path, template: Template, runner: &Runner) -> Result<()> 
     let specifier = native_module_specifier(&lib)
         .ok_or_else(|| anyhow!("nsh init's src/lib.rs names no #[native_module(\"…\")]"))?
         .to_string();
-    let name = serde_json::from_str::<serde_json::Value>(&read("nsh.json")?)
+    let nsh_json_raw = read("nsh.json")?;
+    let name = serde_json::from_str::<serde_json::Value>(&nsh_json_raw)
         .ok()
         .and_then(|config| config["name"].as_str().map(str::to_string))
         .unwrap_or_else(|| specifier.trim_end_matches("/native").to_string());
@@ -212,6 +248,26 @@ fn make_rayx_app(dir: &Path, template: Template, runner: &Runner) -> Result<()> 
     write(
         &dir.join("Cargo.toml"),
         &with_rayx_dependency(&read("Cargo.toml")?),
+        runner,
+    )?;
+    write(
+        &dir.join("nsh.json"),
+        &with_starter_theme_in_nsh_json(&nsh_json_raw)?,
+        runner,
+    )?;
+    write(
+        &dir.join("assets").join("assets.toml"),
+        STARTER_ASSETS_TOML,
+        runner,
+    )?;
+    write(
+        &dir.join("assets").join("themes").join("default.theme.json"),
+        STARTER_THEME_JSON,
+        runner,
+    )?;
+    write(
+        &dir.join("assets").join("themes").join("rayx.look.json"),
+        STARTER_LOOK_JSON,
         runner,
     )?;
     let files: Vec<(&str, String)> = match template {

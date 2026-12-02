@@ -28,12 +28,7 @@ use nsh_core::keymap::When;
 use nsh_core::prelude::*;
 use nsh_core::time::{Instant, now};
 
-use crate::theme::roles::{
-    BORDER_WIDTH_FOCUS_RING, INTENT_NEUTRAL_BG_HOVER, INTENT_PRIMARY_BG_SELECTED,
-    INTENT_PRIMARY_BG_SELECTED_HOVER, INTERACTION_DISABLED_FG, INTERACTION_FOCUS_RING,
-    SURFACE_TEXT, SURFACE_TEXT_MUTED,
-};
-use crate::theme::{ComponentSize, value};
+use crate::theme::{ComponentSize, neutral, use_rayx_look};
 
 /// How many signals a tracked node (selection, keyboard cursor) is spread across by `node % LIT`
 /// so moving selection only notifies the rows sharing a bucket with the previous or next node.
@@ -1184,50 +1179,108 @@ fn row(m: TreeModel, at: Position) -> AnyElement {
         .into_element()
 }
 
+/// Style query passed to [`RayXLookProvider::tree`](crate::theme::RayXLookProvider::tree).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct TreeQuery {
+    pub size: ComponentSize,
+}
+
+impl TreeQuery {
+    /// Total number of finite combinations (`3 sizes`).
+    pub const COUNT: usize = 3;
+
+    /// Flat `O(1)` lookup table index (`0..3`).
+    pub const fn index(self) -> usize {
+        self.size.index()
+    }
+
+    /// Reconstructs a query from its table index (`0..3`).
+    pub const fn from_index(index: usize) -> Self {
+        Self {
+            size: ComponentSize::from_index(index),
+        }
+    }
+}
+
+/// Concrete visual values for a [`Tree`].
 #[derive(Debug, Clone, PartialEq)]
-struct TreeLook {
-    fg: Hsla,
-    fg_muted: Hsla,
-    fg_disabled: Hsla,
-    bg_hover: Hsla,
-    bg_selected: Hsla,
-    bg_selected_hover: Hsla,
-    ring: Hsla,
-    ring_width: f32,
-    row_height: f32,
-    inset_x: f32,
-    gap: f32,
-    indent: f32,
-    chevron_size: f32,
-    radius: f32,
-    text: Typography,
+pub struct TreeLook {
+    pub fg: Hsla,
+    pub fg_muted: Hsla,
+    pub fg_disabled: Hsla,
+    pub bg_hover: Hsla,
+    pub bg_selected: Hsla,
+    pub bg_selected_hover: Hsla,
+    pub ring: Hsla,
+    pub ring_width: f32,
+    pub row_height: f32,
+    pub inset_x: f32,
+    pub gap: f32,
+    pub indent: f32,
+    pub chevron_size: f32,
+    pub radius: f32,
+    pub text: Typography,
+}
+
+impl Default for TreeLook {
+    fn default() -> Self {
+        Self::neutral_default(TreeQuery::default())
+    }
 }
 
 impl TreeLook {
-    fn of(size: ComponentSize) -> Self {
-        let sizes = size.roles();
-        let level = sizes.level(5);
-        let (indent, chevron_size) = match size {
-            ComponentSize::Small => (14.0, 18.0),
-            ComponentSize::Default => (16.0, 20.0),
-            ComponentSize::Large => (20.0, 24.0),
+    /// Sensible neutral default look for `query` when no workspace look provider is installed.
+    pub fn neutral_default(query: TreeQuery) -> Self {
+        let (row_height, inset_x, gap, indent, chevron_size, radius, text) = match query.size {
+            ComponentSize::Small => (
+                26.0,
+                6.0,
+                4.0,
+                14.0,
+                18.0,
+                4.0,
+                neutral::typo(12.0, 16.0, 400.0),
+            ),
+            ComponentSize::Default => (
+                30.0,
+                8.0,
+                6.0,
+                16.0,
+                20.0,
+                5.0,
+                neutral::typo(13.0, 18.0, 400.0),
+            ),
+            ComponentSize::Large => (
+                36.0,
+                8.0,
+                6.0,
+                20.0,
+                24.0,
+                6.0,
+                neutral::typo(14.0, 20.0, 400.0),
+            ),
         };
         Self {
-            fg: value(SURFACE_TEXT),
-            fg_muted: value(SURFACE_TEXT_MUTED),
-            fg_disabled: value(INTERACTION_DISABLED_FG),
-            bg_hover: value(INTENT_NEUTRAL_BG_HOVER),
-            bg_selected: value(INTENT_PRIMARY_BG_SELECTED),
-            bg_selected_hover: value(INTENT_PRIMARY_BG_SELECTED_HOVER),
-            ring: value(INTERACTION_FOCUS_RING),
-            ring_width: value(BORDER_WIDTH_FOCUS_RING),
-            row_height: value(level.height),
-            inset_x: value(level.inset).min(8.0),
-            gap: value(sizes.content).min(6.0),
+            fg: neutral::text(),
+            fg_muted: neutral::text_muted(),
+            fg_disabled: neutral::disabled_fg(),
+            bg_hover: neutral::neutral_bg_hover(),
+            bg_selected: neutral::primary_selected(),
+            bg_selected_hover: neutral::primary_selected_hover(),
+            ring: neutral::focus_ring(),
+            ring_width: 2.0,
+            row_height,
+            inset_x,
+            gap,
             indent,
             chevron_size,
-            radius: value(sizes.radius_inner),
-            text: value(sizes.text.title1_regular),
+            radius,
+            text,
         }
+    }
+
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider) for `size`.
+    pub fn of(size: ComponentSize) -> Self {
+        use_rayx_look().tree(TreeQuery { size })
     }
 }

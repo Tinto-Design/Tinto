@@ -79,6 +79,15 @@ impl ThemeService {
             .map_err(|error| error.to_string())
     }
 
+    /// Applies a `*.look.json` document to the active surface's look providers immediately
+    /// (recomputing pre-baked `O(1)` look tables for live hot-reload).
+    pub async fn set_look_json(this: Instance<Self>, json: String) -> Result<(), String> {
+        service(&this)
+            .set_look_json(json)
+            .await
+            .map_err(|error| error.to_string())
+    }
+
     /// Calls `listener` with the snapshot after every change, until the function it returns is
     /// called (or the reactive owner of the call goes), or this object is disposed.
     #[ts("(listener: (snapshot: ThemeSnapshot) => void): () => void")]

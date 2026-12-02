@@ -11,13 +11,7 @@ use nsh_core::element::{Typography, each};
 use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
-use crate::theme::roles::{
-    BORDER_WIDTH_FOCUS_RING, BORDER_WIDTH_OUTLINE, INTENT_NEUTRAL_BG, INTENT_NEUTRAL_BG_STRONG,
-    INTENT_NEUTRAL_TEXT, INTENT_NEUTRAL_TEXT_MUTED, INTERACTION_DISABLED_BG,
-    INTERACTION_DISABLED_BORDER, INTERACTION_DISABLED_FG, INTERACTION_FOCUS_RING, SURFACE_BORDER,
-    SURFACE_BORDER_MUTED, SURFACE_PANEL1,
-};
-use crate::theme::{ComponentSize, value};
+use crate::theme::{ComponentSize, neutral, use_rayx_look};
 
 /// One segment option in a [`SegmentedControl`].
 #[derive(Debug, Clone, Default, PartialEq, JsObject)]
@@ -121,7 +115,12 @@ pub fn SegmentedControl(
     props: SegmentedControlProps,
     cx: Scope<SegmentedControlEvent>,
 ) -> impl IntoElement {
-    let look = computed(move || Look::of(props.size.get(), props.disabled.get()));
+    let look = computed(move || {
+        use_rayx_look().segmented_control(SegmentedControlQuery {
+            size: props.size.get(),
+            disabled: props.disabled.get(),
+        })
+    });
 
     nsh_base::tabs()
         .test_id("segmented-control")
@@ -255,77 +254,152 @@ pub fn SegmentedControl(
         ))
 }
 
-#[derive(Debug, Clone, PartialEq)]
-struct Look {
-    track_bg: Hsla,
-    track_border: Hsla,
-    indicator_bg: Hsla,
-    indicator_border: Hsla,
-    fg: Hsla,
-    fg_selected: Hsla,
-    fg_muted: Hsla,
-    fg_disabled: Hsla,
-    border_width: f32,
-    ring: Hsla,
-    ring_width: f32,
-    height: f32,
-    inner_height: f32,
-    inner_inset: f32,
-    inset: f32,
-    content_gap: f32,
-    item_gap: f32,
-    radius: f32,
-    inner_radius: f32,
-    text: Typography,
-    text_selected: Typography,
+/// Style query passed to [`RayXLookProvider::segmented_control`](crate::theme::RayXLookProvider::segmented_control).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct SegmentedControlQuery {
+    pub size: ComponentSize,
+    pub disabled: bool,
 }
 
-impl Look {
-    fn of(size: ComponentSize, disabled: bool) -> Self {
-        let sizes = size.roles();
-        let level = sizes.level(5);
-        let track_bg = if disabled {
-            value(INTERACTION_DISABLED_BG)
+impl SegmentedControlQuery {
+    /// Total number of finite combinations (`3 sizes * 2 disabled`).
+    pub const COUNT: usize = 6;
+
+    /// Flat `O(1)` lookup table index (`0..6`).
+    pub const fn index(self) -> usize {
+        self.size.index() * 2 + self.disabled as usize
+    }
+
+    /// Reconstructs a query from its table index (`0..6`).
+    pub const fn from_index(index: usize) -> Self {
+        Self {
+            size: ComponentSize::from_index(index / 2),
+            disabled: !index.is_multiple_of(2),
+        }
+    }
+}
+
+/// Concrete visual values for a [`SegmentedControl`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct SegmentedControlLook {
+    pub track_bg: Hsla,
+    pub track_border: Hsla,
+    pub indicator_bg: Hsla,
+    pub indicator_border: Hsla,
+    pub fg: Hsla,
+    pub fg_selected: Hsla,
+    pub fg_muted: Hsla,
+    pub fg_disabled: Hsla,
+    pub border_width: f32,
+    pub ring: Hsla,
+    pub ring_width: f32,
+    pub height: f32,
+    pub inner_height: f32,
+    pub inner_inset: f32,
+    pub inset: f32,
+    pub content_gap: f32,
+    pub item_gap: f32,
+    pub radius: f32,
+    pub inner_radius: f32,
+    pub text: Typography,
+    pub text_selected: Typography,
+}
+
+impl Default for SegmentedControlLook {
+    fn default() -> Self {
+        Self::neutral_default(SegmentedControlQuery::default())
+    }
+}
+
+impl SegmentedControlLook {
+    /// Sensible neutral default look for `query` when no workspace look provider is installed.
+    pub fn neutral_default(query: SegmentedControlQuery) -> Self {
+        let (height, inner_height, inner_inset, inset, content_gap, item_gap, radius, inner_radius, text, text_selected) =
+            match query.size {
+                ComponentSize::Small => (
+                    28.0,
+                    22.0,
+                    2.0,
+                    8.0,
+                    6.0,
+                    2.0,
+                    6.0,
+                    4.0,
+                    neutral::typo(12.0, 16.0, 400.0),
+                    neutral::typo(12.0, 16.0, 600.0),
+                ),
+                ComponentSize::Default => (
+                    32.0,
+                    26.0,
+                    2.0,
+                    12.0,
+                    6.0,
+                    2.0,
+                    6.0,
+                    4.0,
+                    neutral::typo(13.0, 18.0, 400.0),
+                    neutral::typo(13.0, 18.0, 600.0),
+                ),
+                ComponentSize::Large => (
+                    36.0,
+                    30.0,
+                    2.0,
+                    14.0,
+                    8.0,
+                    4.0,
+                    8.0,
+                    6.0,
+                    neutral::typo(14.0, 20.0, 400.0),
+                    neutral::typo(14.0, 20.0, 600.0),
+                ),
+            };
+        let track_bg = if query.disabled {
+            neutral::disabled_bg()
         } else {
-            value(INTENT_NEUTRAL_BG)
+            neutral::neutral_bg()
         };
-        let track_border = if disabled {
-            value(INTERACTION_DISABLED_BORDER)
+        let track_border = if query.disabled {
+            neutral::disabled_border()
         } else {
-            value(SURFACE_BORDER_MUTED)
+            neutral::border_muted()
         };
-        let indicator_bg = if disabled {
-            value(INTENT_NEUTRAL_BG_STRONG)
+        let indicator_bg = if query.disabled {
+            neutral::neutral_bg_strong()
         } else {
-            value(SURFACE_PANEL1)
+            neutral::surface_panel1()
         };
-        let indicator_border = if disabled {
-            value(INTERACTION_DISABLED_BORDER)
+        let indicator_border = if query.disabled {
+            neutral::disabled_border()
         } else {
-            value(SURFACE_BORDER)
+            neutral::border()
         };
         Self {
             track_bg,
             track_border,
             indicator_bg,
             indicator_border,
-            fg: value(INTENT_NEUTRAL_TEXT_MUTED),
-            fg_selected: value(INTENT_NEUTRAL_TEXT),
-            fg_muted: value(INTENT_NEUTRAL_TEXT_MUTED),
-            fg_disabled: value(INTERACTION_DISABLED_FG),
-            border_width: value(BORDER_WIDTH_OUTLINE),
-            ring: value(INTERACTION_FOCUS_RING),
-            ring_width: value(BORDER_WIDTH_FOCUS_RING),
-            height: value(level.height),
-            inner_height: value(level.inner_height),
-            inner_inset: value(level.inner_inset),
-            inset: value(level.inset),
-            content_gap: value(sizes.content),
-            item_gap: value(sizes.items).min(4.0),
-            radius: value(sizes.radius),
-            inner_radius: value(sizes.radius_inner),
-            text: value(sizes.text.title1_regular),
-            text_selected: value(sizes.text.title1_bold),
+            fg: neutral::text_muted(),
+            fg_selected: neutral::text(),
+            fg_muted: neutral::text_muted(),
+            fg_disabled: neutral::disabled_fg(),
+            border_width: 1.0,
+            ring: neutral::focus_ring(),
+            ring_width: 2.0,
+            height,
+            inner_height,
+            inner_inset,
+            inset,
+            content_gap,
+            item_gap,
+            radius,
+            inner_radius,
+            text,
+            text_selected,
         }
+    }
+
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider) for these props.
+    pub fn of(size: ComponentSize, disabled: bool) -> Self {
+        use_rayx_look().segmented_control(SegmentedControlQuery { size, disabled })
     }
 }

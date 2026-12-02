@@ -1,7 +1,7 @@
 // Background dot grid, cubic Bezier wire rendering, and midpoint live-preview badges
-// for `rayx_components_nodeeditor`. Styled exclusively with RayX theme roles.
+// for `rayx_components_nodeeditor`. Styled from active theme tokens with neutral fallbacks.
 
-import { Canvas, role, Text, View, type CanvasRenderingContext2D } from "nsh";
+import { Canvas, Text, token, View, type CanvasRenderingContext2D } from "nsh";
 import {
   computeBezierPoints,
   getPortPosition,
@@ -35,9 +35,24 @@ interface ResolvedEdge {
   colorRole: keyof typeof PORT_TYPE_VISUALS extends never ? string : string;
 }
 
-function resolveColorRole(name: Parameters<typeof role>[0]): string {
-  const value = role(name);
-  return typeof value === "string" && value.length > 0 ? value : "currentColor";
+const FALLBACK_COLORS: Record<string, string> = {
+  "surface-border-muted": "rgb(113, 113, 122)",
+  "interaction-focus-ring": "rgb(59, 130, 246)",
+  "intent-danger-accent": "rgb(239, 68, 68)",
+  "intent-success-accent": "rgb(34, 197, 94)",
+  "intent-primary-accent": "rgb(59, 130, 246)",
+  "intent-alerts-warning-accent": "rgb(245, 158, 11)",
+  "intent-alerts-info-accent": "rgb(14, 165, 233)",
+  "intent-alerts-success-accent": "rgb(16, 185, 129)",
+  "intent-neutral-accent": "rgb(148, 163, 184)",
+};
+
+function resolveColorToken(name: string): string {
+  const value: unknown = token(name as never);
+  if (typeof value === "string" && value.length > 0) {
+    return value;
+  }
+  return FALLBACK_COLORS[name] ?? "rgb(148, 163, 184)";
 }
 
 function drawDotGrid(
@@ -52,7 +67,7 @@ function drawDotGrid(
   }
   const offsetX = ((viewport.panX % step) + step) % step;
   const offsetY = ((viewport.panY % step) + step) % step;
-  cx.fillStyle = resolveColorRole("surface-border-muted");
+  cx.fillStyle = resolveColorToken("surface-border-muted");
   cx.globalAlpha = 0.65;
   const radius = Math.max(0.8, Math.min(1.8, viewport.zoom * 1.15));
   for (let x = offsetX; x < width; x += step) {
@@ -92,7 +107,7 @@ function drawCubicWire(
       curve.end.x,
       curve.end.y,
     );
-    cx.strokeStyle = resolveColorRole("interaction-focus-ring");
+    cx.strokeStyle = resolveColorToken("interaction-focus-ring");
     cx.globalAlpha = 0.28;
     cx.lineWidth = lineWidth + 5;
     cx.stroke();
@@ -162,8 +177,8 @@ export function WireLayer(props: WireLayerProps) {
           for (const item of edges) {
             const isSelected = props.selectedEdgeId === item.edge.id;
             const strokeColor = isSelected
-              ? resolveColorRole("interaction-focus-ring")
-              : resolveColorRole(item.colorRole as Parameters<typeof role>[0]);
+              ? resolveColorToken("interaction-focus-ring")
+              : resolveColorToken(item.colorRole);
             drawCubicWire(
               cx,
               item.start,
@@ -182,10 +197,10 @@ export function WireLayer(props: WireLayerProps) {
             const rejected = pending.target !== null && !pending.target.valid;
             const snapped = pending.target !== null && pending.target.valid;
             const color = rejected
-              ? resolveColorRole("intent-danger-accent")
+              ? resolveColorToken("intent-danger-accent")
               : snapped
-                ? resolveColorRole("interaction-focus-ring")
-                : resolveColorRole(PORT_TYPE_VISUALS[pending.fromType].roleName);
+                ? resolveColorToken("interaction-focus-ring")
+                : resolveColorToken(PORT_TYPE_VISUALS[pending.fromType].roleName);
             drawCubicWire(cx, start, end, color, snapped ? 3 : 2.25, !snapped, snapped);
           }
         }}

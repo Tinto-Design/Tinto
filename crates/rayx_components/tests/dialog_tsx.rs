@@ -17,7 +17,7 @@ fn the_library_set_declares_dialog_props_and_events() {
     assert_eq!(set.undocumented(), Vec::<String>::new());
     let ts = declarations(&set, &[]);
     for line in [
-        "export interface DialogProps extends ComponentHostProps {",
+        "export interface DialogProps extends Omit<ComponentHostProps, \"accessibilityLabel\" | \"accessibilityDescription\" | \"role\"> {",
         "  open?: boolean;",
         "  title?: string | null;",
         "  description?: string | null;",
@@ -111,6 +111,7 @@ mount(() => (
     app.press_node(trigger);
     assert!(app.wait(|s| s.text_node("Move to trash?").is_some()));
 
+    let scrim = support::rgba(rayx_components::dialog::DialogLook::default().scrim);
     let backdrop = app
         .screen
         .events
@@ -121,7 +122,7 @@ mount(() => (
                     .screen
                     .styles
                     .get(id)
-                    .is_some_and(|st| st.background_color.0 == support::color("surface-scrim"))
+                    .is_some_and(|st| st.background_color.0 == scrim)
         })
         .map(|(id, _)| *id)
         .expect("scrim backdrop pressable");

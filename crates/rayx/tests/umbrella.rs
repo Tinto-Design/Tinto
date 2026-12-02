@@ -93,19 +93,11 @@ fn the_crates_are_reachable_by_name() {
     let _: fn(RayXAppBuilder) = StartAppBuilderExt::start;
     // The screen's (or the surface root's) provider, for Rust components.
     let _: fn() -> Result<ServiceProvider, AppError> = services;
-    // The component library and its theme: the default document (tokens named by their DTCG
-    // paths), RayX's roles and their reads.
-    assert!(
-        rayx::components::theme::DOCUMENT.contains("\"platform-density-size-default-lvl5-height\"")
-    );
-    let role = rayx::components::theme::roles::SPACING_DEFAULT_LVL5_HEIGHT;
-    assert_eq!(role.name(), "spacing-default-lvl5-height");
-    assert!(
-        rayx::components::theme::roles::all()
-            .iter()
-            .any(|r| r.name == role.name() && r.required)
-    );
-    let _: fn(nsh_core::element::Role) -> nsh_core::color::Hsla = rayx::components::theme::value;
+    // The component library and its look providers/schemas: no hardcoded roles or embedded theme.
+    let schemas = rayx::components::theme::look_schemas();
+    assert!(schemas.iter().any(|s| s.library == "rayx/components" && s.component == "Button"));
+    let _provider: std::sync::Arc<dyn rayx::components::theme::RayXLookProvider> =
+        rayx::components::theme::use_rayx_look();
     let _set: fn() -> nsh_core::element::Registry = rayx::components::set;
     assert_eq!(rayx::components::SPECIFIER, "rayx/components");
 }

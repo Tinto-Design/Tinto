@@ -7,8 +7,9 @@ use rayx_app_nsh::ts::push;
 use crate::options::ThemeOptions as Options;
 
 /// The theme service's options (`addTheme`), as Rust's configure closure sets `ThemeOptions`:
-/// the light/dark choice the app starts with, the light/dark modifier's names, and the contexts
-/// to pick at start. Each returns the object, so calls chain.
+/// the light/dark choice the app starts with, the light/dark modifier's names, the contexts
+/// to pick at start, and the `*.look.json` mapping (`lookJson` / `lookAsset`). Each returns the
+/// object, so calls chain.
 #[class]
 pub struct ThemeOptions {
     steps: Vec<ThemeStep>,
@@ -27,6 +28,8 @@ pub(crate) enum ThemeStep {
         modifier: String,
         context: String,
     },
+    LookJson(String),
+    LookAsset(String),
 }
 
 impl ThemeStep {
@@ -44,6 +47,12 @@ impl ThemeStep {
             }
             Self::Context { modifier, context } => {
                 options.context(modifier.clone(), context.clone());
+            }
+            Self::LookJson(json) => {
+                options.look_json(json.clone());
+            }
+            Self::LookAsset(asset) => {
+                options.look_asset(asset.clone());
             }
         }
     }
@@ -104,5 +113,16 @@ impl ThemeOptions {
         push(this, |o| {
             o.steps.push(ThemeStep::Context { modifier, context })
         })
+    }
+
+    /// Supplies an inline `*.look.json` document mapping workspace tokens to component looks.
+    pub fn look_json(this: Instance<Self>, json: String) -> Instance<Self> {
+        push(this, |o| o.steps.push(ThemeStep::LookJson(json)))
+    }
+
+    /// Supplies an asset path or URI (`"themes/rayx.look.json"`) pointing to a `*.look.json`
+    /// document loaded at startup.
+    pub fn look_asset(this: Instance<Self>, asset_uri: String) -> Instance<Self> {
+        push(this, |o| o.steps.push(ThemeStep::LookAsset(asset_uri)))
     }
 }

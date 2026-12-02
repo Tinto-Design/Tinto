@@ -1,28 +1,27 @@
-//! RayX's component library for [NSH](https://github.com/dXnSix/nsh) apps: the RayX design
-//! system in code, for Rust views and TSX screens alike.
+//! RayX's component library for [NSH](https://github.com/dXnSix/nsh) apps: typed component looks,
+//! look providers, machine-readable look schemas, and components on `nsh-base`'s behavior, for
+//! Rust views and TSX screens alike.
 //!
-//! - [`theme`]: the roles RayX's components read ([`theme::roles`], generated from RayX's role
-//!   list, `roles.json`), read with [`theme::value`], and RayX's default theme
-//!   ([`theme::DOCUMENT`]), an NSH theme document generated from the design system that maps
-//!   every role onto its tokens. Any other theme that maps the roles draws RayX's components
-//!   too; its modes are its modifiers, which the app picks.
-//! - The components, each the Figma component of the same name on its nsh-base base component
-//!   (behavior, focus, keyboard and accessibility from nsh-base; the look from the roles):
-//!   [`Button`](button::Button).
-//! - The layout components, Figma's auto layout and slots: [`AutoLayout`](auto_layout::AutoLayout),
-//!   RayX's container for several things, and [`Slot`](slot::Slot), the place in a component that
-//!   takes one component instance from outside.
+//! - [`theme`]: [`ComponentSize`](theme::ComponentSize), [`RayXLookProvider`](theme::RayXLookProvider),
+//!   [`DefaultRayXLookProvider`](theme::DefaultRayXLookProvider), [`use_rayx_look`](theme::use_rayx_look),
+//!   and [`look_schemas`](theme::look_schemas). Components ship sensible neutral Rust `Default`
+//!   looks and never embed a theme document or hardcoded role names; workspaces bind their own
+//!   design tokens to component looks via `*.look.json` or a custom [`RayXLookProvider`].
+//! - The components, each built on `nsh-base` primitives (behavior, focus, keyboard and
+//!   accessibility from `nsh-base`; visuals from its `*Look` struct via [`RayXLookProvider`]):
+//!   [`Button`](button::Button), [`Select`](select::Select), [`Combobox`](combobox::Combobox),
+//!   [`Dialog`](dialog::Dialog), [`HoverCard`](hover_card::HoverCard), [`Menu`](menu::Menu),
+//!   [`SegmentedControl`](segmented_control::SegmentedControl), [`Tree`](tree::Tree),
+//!   [`KeymapEditor`](keymap_editor::KeymapEditor), [`Icon`](icon::Icon).
+//! - The layout components: [`AutoLayout`](auto_layout::AutoLayout) (resolving workspace spacing
+//!   tokens directly via `nsh_core::element::token` as well as explicit point values) and
+//!   [`Slot`](slot::Slot).
 //! - [`meta`]: `ComponentMeta<C>`, `ComponentMetaExport`, `ComponentEditableMode`,
 //!   `ComponentEditable`, `ComponentScope`, `ComponentStatus`, `MetaSection<P>`, `MetaState<P>`
-//!   and `MetaServices`, the types of a component's previews, the states a design tool or a gallery
-//!   shows it in, declared in a `*.meta.tsx` file beside the component. Each of RayX's components
-//!   ships its own (`button.meta.tsx`).
+//!   and `MetaServices`, the types of a component's previews declared in a `*.meta.tsx` file.
 //!
 //! The library is a UI set of its own, [`set`], imported as [`SPECIFIER`] (`rayx/components`):
-//! the components, the meta files' types, RayX's roles (TS's `role()` is typed with them) and
-//! RayX's default theme (its tokens in theme files, classes and `token()`, its modifiers in
-//! `setModifier`). An app's set serves it (`#[rayx::native_module]` does), so every app, and the
-//! library's own meta files, import it by that one name; nothing names it in `nsh.json`:
+//! the components, the meta files' types, and the library's [`look_schemas`](theme::look_schemas).
 //!
 //! ```no_run
 //! use nsh_core::prelude::*;
@@ -59,49 +58,57 @@ pub mod tree;
 
 use nsh_core::element::Registry;
 
-/// What a RayX view uses: the components and their props' types, [`ComponentSize`](theme::ComponentSize),
-/// the role groups, the roles and [`value`](theme::value). Names that NSH's prelude also has (`Size`,
-/// `Components`, `Slot`, `SlotElement`) are not in it: `slot()` makes RayX's `Slot`, whose type is
-/// [`slot::Slot`] by its path.
+/// What a RayX view uses: the components and their props/look types, [`ComponentSize`](theme::ComponentSize),
+/// [`RayXLookProvider`](theme::RayXLookProvider), and [`use_rayx_look`](theme::use_rayx_look). Names
+/// that NSH's prelude also has (`Size`, `Components`, `Slot`, `SlotElement`) are not in it: `slot()`
+/// makes RayX's `Slot`, whose type is [`slot::Slot`] by its path.
 pub mod prelude {
     pub use crate::auto_layout::{
         AutoLayout, AutoLayoutAlign, AutoLayoutDirection, AutoLayoutElement, AutoLayoutProps,
         AutoLayoutSizing, SpacingGap, SpacingInset, auto_layout,
     };
     pub use crate::button::{
-        Button, ButtonElement, ButtonEvent, ButtonProps, ButtonVariant, button,
+        Button, ButtonElement, ButtonEvent, ButtonLook, ButtonProps, ButtonQuery, ButtonVariant,
+        button,
     };
     pub use crate::combobox::{
-        Combobox, ComboboxElement, ComboboxEvent, ComboboxItem, ComboboxProps, combobox,
+        Combobox, ComboboxElement, ComboboxEvent, ComboboxItem, ComboboxLook, ComboboxProps,
+        ComboboxQuery, combobox,
     };
-    pub use crate::dialog::{Dialog, DialogElement, DialogEvent, DialogProps, dialog};
+    pub use crate::dialog::{
+        Dialog, DialogElement, DialogEvent, DialogLook, DialogProps, dialog,
+    };
     pub use crate::hover_card::{
-        HoverCard, HoverCardElement, HoverCardEvent, HoverCardProps, hover_card,
+        HoverCard, HoverCardElement, HoverCardEvent, HoverCardLook, HoverCardProps, hover_card,
     };
     pub use crate::icon::{Icon, IconElement, IconProps, IconSize, icon};
     pub use crate::keymap_editor::{
-        KeymapEditor, KeymapEditorElement, KeymapEditorEvent, KeymapEditorProps, KeymapRecording,
-        KeymapRow, KeymapSource, KeymapSourceFilter, keymap_editor,
+        KeymapEditor, KeymapEditorElement, KeymapEditorEvent, KeymapEditorLook, KeymapEditorProps,
+        KeymapRecording, KeymapRow, KeymapSource, KeymapSourceFilter, keymap_editor,
     };
     pub use crate::menu::{
         ContextMenu, ContextMenuElement, ContextMenuEvent, ContextMenuProps, Menu, MenuElement,
-        MenuEvent, MenuItem, MenuItemElement, MenuItemEvent, MenuItemProps, MenuItemVariant,
-        MenuProps, MenuSeparator, MenuSeparatorElement, MenuSeparatorProps, OpenChangeReason,
+        MenuEvent, MenuItem, MenuItemElement, MenuItemEvent, MenuItemLook, MenuItemProps,
+        MenuItemQuery, MenuItemVariant, MenuPopupLook, MenuProps, MenuSeparator,
+        MenuSeparatorElement, MenuSeparatorLook, MenuSeparatorProps, OpenChangeReason,
         context_menu, menu, menu_item, menu_separator,
     };
     pub use crate::segmented_control::{
-        SegmentedControl, SegmentedControlElement, SegmentedControlEvent, SegmentedControlProps,
-        SegmentedItem, segmented_control,
+        SegmentedControl, SegmentedControlElement, SegmentedControlEvent, SegmentedControlLook,
+        SegmentedControlProps, SegmentedControlQuery, SegmentedItem, segmented_control,
     };
     pub use crate::select::{
-        Select, SelectElement, SelectEvent, SelectOption, SelectProps, SelectValue, select,
+        Select, SelectElement, SelectEvent, SelectLook, SelectOption, SelectProps, SelectQuery,
+        SelectValue, select,
     };
-    pub use crate::slot::{SlotProps, slot};
+    pub use crate::slot::{SlotLook, SlotProps, slot};
     pub use crate::theme::{
-        ComponentSize, IntentRoles, LevelRoles, SizeRoles, SizeTextRoles, roles, value,
+        ComponentSize, DefaultRayXLookProvider, RayXLookProvider, look_schemas, use_rayx_look,
+        use_rayx_look_provider,
     };
     pub use crate::tree::{
-        Tree, TreeApi, TreeElement, TreeEntry, TreeEvent, TreeItem, TreeProps, tree,
+        Tree, TreeApi, TreeElement, TreeEntry, TreeEvent, TreeItem, TreeLook, TreeProps, TreeQuery,
+        tree,
     };
 }
 
@@ -109,16 +116,12 @@ pub mod prelude {
 /// files: `import { Button } from "rayx/components"`.
 pub const SPECIFIER: &str = "rayx/components";
 
-/// RayX's component library as a UI set of its own, [`SPECIFIER`]: RayX's theme document,
-/// RayX's roles, the meta files' types ([`meta`]) and the components. An app's set serves it
-/// (`registry.serve(rayx_components::set())`; `#[rayx::native_module]` does), and registers none
-/// of it: its TSX imports the components from `rayx/components`, `role()` and role-named classes
-/// read RayX's roles, the default theme maps them (and nsh-base's) unless the app has a theme of
-/// its own, and NSH checks a theme's mappings against them.
+/// RayX's component library as a UI set of its own, [`SPECIFIER`]: its look schemas, the meta
+/// files' types ([`meta`]), and the components. An app's set serves it
+/// (`registry.serve(rayx_components::set())`; `#[rayx::native_module]` does).
 pub fn set() -> Registry {
     let mut set = Registry::ui_set(SPECIFIER);
-    set.theme_document(theme::DOCUMENT)
-        .roles(theme::roles::all())
+    set.look_schemas(theme::look_schemas())
         .ts_alias(meta::COMPONENT_EDITABLE_MODE)
         .ts_alias(meta::COMPONENT_EDITABLE)
         .ts_alias(meta::COMPONENT_SCOPE)

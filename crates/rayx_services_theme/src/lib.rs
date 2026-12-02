@@ -1,17 +1,15 @@
 //! RayX's theme service on NSH: RayX's implementation of
-//! [`rayx_app::services::theme::ThemeService`]. On each surface it picks the active theme
-//! document's modifier contexts (`set_context`: `accent`, `density`, `os`, …) and keeps the
-//! light/dark modifier in step with the color scheme shown, as the app's
-//! `dyn PlatformInfoService` (required, never registered: `add_platform()` from
-//! `rayx_services_platform`, or the app's own) reports it, or with the app's choice
-//! (`set_color_mode`). Its options, [`ThemeOptions`], bind from the configuration's
-//! `RayX:Services:Theme` section ([`THEME_CONFIG_PATH`]) and code: the light/dark modifier and
-//! its starting choice, and the contexts to pick at start.
+//! [`rayx_app::services::theme::ThemeService`], plus the `O(1)` `*.look.json` runtime engine and
+//! clean starter theme/look templates.
 //!
-//! NSH owns the selection: a snapshot's `selected` is what NSH shows, published once a pick took
-//! effect. Density, OS and contrast are not followed from the platform: an app picks them with
-//! `set_context`. Without the service, a theme shows its light/dark modifier's default (RayX's
-//! theme: `light`).
+//! On each surface it:
+//! - picks the active theme document's modifier contexts (`set_context`: `accent`, `density`,
+//!   `os`, …) and keeps the light/dark modifier in step with the color scheme shown;
+//! - parses workspace `*.look.json` files ([`look_json`]) and compiles `when`/`set` rules once per
+//!   token/look change into flat `O(1)` lookup tables ([`CompiledLookProvider`], [`CompiledLooks`])
+//!   for `CoreLookProvider`, `BaseLookProvider`, `RayXLookProvider`, `BlockEditorLookProvider`,
+//!   `NodeEditorLookProvider`, and any custom [`LookTableCompiler`];
+//! - supports live hot-reload via `ThemeService::set_look_json` (`setLookJson` in TS).
 //!
 //! - Rust: `RayXAppBuilder::new().add_theme(|options| { .. })` ([`ThemeAppBuilderExt`]), then
 //!   `services.required_service::<dyn ThemeService>()`.
@@ -22,10 +20,13 @@
 #![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
 
 mod builder;
+pub mod look_json;
 mod nsh;
 mod options;
 mod options_ts;
+pub mod provider;
 mod service;
+pub mod starter;
 mod theme_ts;
 
 use nsh_core::element::{Registry, TsAlias};
@@ -34,8 +35,14 @@ use rayx_app::services::theme::*;
 use rayx_app_nsh::ts::ContractRegistryExt as _;
 
 pub use builder::{ThemeAppBuilderExt, ThemeBuilder};
-pub use options::{ColorModeOptions, THEME_CONFIG_PATH, ThemeOptions};
+pub use look_json::{
+    DEFAULT_COMPONENT_LIBRARY, LookDiagnostic, LookDocument, LookRule, LookValueExpr,
+    normalize_component_key, parse_look_json, validate_look_json,
+};
+pub use options::{ColorModeOptions, LookCompilers, THEME_CONFIG_PATH, ThemeOptions};
 pub use options_ts::ThemeOptions as TsThemeOptions;
+pub use provider::{CompiledLookProvider, CompiledLooks, LookTableCompiler, compile_single};
+pub use starter::{STARTER_LOOK_JSON, STARTER_THEME_JSON};
 pub use theme_ts::ThemeService;
 
 rayx_app_nsh::contract_nsh!(rayx_app::services::theme::ThemeService as ThemeContract);

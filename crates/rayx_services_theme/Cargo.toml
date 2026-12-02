@@ -14,9 +14,15 @@ workspace = true
 [dependencies]
 rayx_app.workspace = true
 rayx_app_nsh.workspace = true
+rayx_components.workspace = true
+rayx_components_blockeditor.workspace = true
+rayx_components_nodeeditor.workspace = true
 nsh-core.workspace = true
+nsh-base.workspace = true
+nsh-theme.workspace = true
 futures = { workspace = true, features = ["std"] }
 serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
 
 [dev-dependencies]
 rayx_app_nsh = { workspace = true, features = ["testing"] }

@@ -141,7 +141,7 @@ fn the_library_set_declares_segmented_control_and_asset_prop_aliases() {
     let ts = declarations(&set, &[]);
     for line in [
         "export interface SegmentedItem {",
-        "export interface SegmentedControlProps extends ComponentHostProps {",
+        "export interface SegmentedControlProps extends Omit<ComponentHostProps, \"accessibilityLabel\"> {",
         "  onChange?: (event: { value: string }) => void;",
         "export declare const SegmentedControl: ((props: SegmentedControlProps) => JSX.Element);",
         "export type IconSrc = string;",

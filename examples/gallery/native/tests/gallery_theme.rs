@@ -22,19 +22,19 @@ use std::time::{Duration, Instant};
 use crossbeam_channel::{Receiver, Sender};
 use nsh_core::color::Rgba;
 use nsh_core::element::description::SetDescription;
-use nsh_core::element::{Registry, Token, Tokens};
+use nsh_core::element::{Registry, Tokens};
 use nsh_core::platform::ColorScheme;
 use nsh_core::{
     ApproxTextEngine, EventKind, EventMask, EventPayload, MountBatch, MountItem, NodeId,
 };
 use nsh_engine::{App, Bundle, Engine, EngineConfig, MountSink};
-use nsh_theme::{Severity, ThemeDocument, ValueType, code};
+use nsh_theme::{Severity, ThemeDocument, ValueType};
 
 /// The gallery's sample theme.
 const SAMPLE: &str = include_str!("../../themes/sample.json");
 
-/// RayX's default theme.
-const RAYX: &str = rayx::components::theme::DOCUMENT;
+/// RayX's starter theme.
+const RAYX: &str = rayx::services::theme::STARTER_THEME_JSON;
 
 /// The modifier the color mode drives.
 const COLOR_MODE: &str = "colorMode";
@@ -53,53 +53,43 @@ fn document(text: &str) -> Arc<ThemeDocument> {
     Arc::new(read.document)
 }
 
-/// The value of the color role `role` that `text` resolves under `picks` (every other modifier at
-/// its default), as the app's UI sets resolve roles, as `0xRRGGBBAA`.
-fn color(text: &str, picks: &[(&str, &str)], role: &str) -> u32 {
+/// The value of the color token `name` that `text` resolves under `picks` (every other modifier at
+/// its default), as `0xRRGGBBAA`.
+fn color(text: &str, picks: &[(&str, &str)], name: &str) -> u32 {
     let mut selection = nsh_theme::Selection::new();
     for (modifier, context) in picks {
         selection = selection.with(*modifier, *context);
     }
-    let specs = Registry::merged(&ui_sets()).role_specs().to_vec();
-    let (tokens, _) = Tokens::resolve_with_roles(document(text), selection, Vec::new(), &specs);
-    match tokens.role_by_name(role) {
-        Some(Token::Color(color)) => u32::from(Rgba::from(color)),
-        other => panic!("`{role}` is no color: {other:?}"),
+    let (tokens, _) = Tokens::resolve(document(text), selection, Vec::new());
+    match tokens.color(name) {
+        Some(color) => u32::from(Rgba::from(color)),
+        None => panic!("`{name}` is no color token"),
     }
 }
 
-/// The value of the number role `role` that `text` resolves under `picks`.
-fn number(text: &str, picks: &[(&str, &str)], role: &str) -> f32 {
+/// The value of the number token `name` that `text` resolves under `picks`.
+fn number(text: &str, picks: &[(&str, &str)], name: &str) -> f32 {
     let mut selection = nsh_theme::Selection::new();
     for (modifier, context) in picks {
         selection = selection.with(*modifier, *context);
     }
-    let specs = Registry::merged(&ui_sets()).role_specs().to_vec();
-    let (tokens, _) = Tokens::resolve_with_roles(document(text), selection, Vec::new(), &specs);
-    match tokens.role_by_name(role) {
-        Some(Token::Number(value)) => value,
-        other => panic!("`{role}` is no number: {other:?}"),
+    let (tokens, _) = Tokens::resolve(document(text), selection, Vec::new());
+    match tokens.number(name) {
+        Some(value) => value,
+        None => panic!("`{name}` is no number token"),
     }
 }
 
 // ---------------------------------------------------------------------------------------------
-// The roles a class may read.
+// The tokens a class may read.
 
-/// The roles the gallery's classes may read, with their types: RayX's (`roles.json`) and the NSH
-/// roles RayX's default theme maps (ROLE-MAP's), typed by the token each maps onto there.
-fn known_roles() -> BTreeMap<String, ValueType> {
-    let mut roles: BTreeMap<String, ValueType> = rayx::components::theme::roles::all()
-        .into_iter()
-        .map(|role| (role.name.clone(), role.value_type))
-        .collect();
+/// The tokens declared by RayX's starter theme document, keyed by token name.
+fn known_tokens() -> BTreeMap<String, ValueType> {
     let rayx = document(RAYX);
-    for (role, token) in rayx.roles.iter() {
-        if !roles.contains_key(role) {
-            let token = rayx.token(token).expect("mapped onto a token");
-            roles.insert(role.to_owned(), token.value_type);
-        }
-    }
-    roles
+    rayx.tokens
+        .iter()
+        .map(|(name, decl)| (name.to_owned(), decl.value_type))
+        .collect()
 }
 
 /// What a utility reads from the theme by its value's name.
@@ -301,10 +291,12 @@ fn reads(class: &str, roles: &BTreeMap<String, ValueType>) -> Result<Option<Stri
     };
     let found = match read {
         Reads::Color => typed(value.to_owned(), &[ValueType::Color]),
-        Reads::Namespace(prefix, ty) => typed(format!("{prefix}{value}"), &[ty]),
-        Reads::Text => typed(value.to_owned(), &[ValueType::Color])
+        Reads::Namespace(prefix, ty) => typed(value.to_owned(), &[ty])
+            .or_else(|| typed(format!("{prefix}{value}"), &[ty])),
+        Reads::Text => typed(value.to_owned(), &[ValueType::Color, ValueType::Typography])
             .or_else(|| typed(format!("text-{value}"), &[ValueType::Typography])),
         Reads::Font => typed(format!("font-{value}"), &[ValueType::Font])
+            .or_else(|| typed(value.to_owned(), &[ValueType::Font]))
             .or_else(|| typed(format!("font-weight-{value}"), &[ValueType::Number])),
     };
     // `border-outline` also reads the border width of its name.
@@ -314,10 +306,10 @@ fn reads(class: &str, roles: &BTreeMap<String, ValueType>) -> Result<Option<Stri
             .flatten()
     });
     match found {
-        Some(role) => Ok(Some(role)),
+        Some(token) => Ok(Some(token)),
         None if no_theme_value(utility, value) => Ok(None),
         None => Err(format!(
-            "`{class}` reads `{value}` from the theme by name, which is no RayX or NSH role"
+            "`{class}` reads `{value}` from the theme by name, which is no declared token"
         )),
     }
 }
@@ -379,10 +371,10 @@ fn string_words(source: &str) -> Vec<String> {
     words
 }
 
-/// The classes of the gallery's screens that read the theme by name, with the role each reads,
+/// The classes of the gallery's screens that read the theme by name, with the token each reads,
 /// and the errors of those that read none.
-fn class_roles() -> (BTreeMap<String, String>, Vec<String>) {
-    let roles = known_roles();
+fn class_tokens() -> (BTreeMap<String, String>, Vec<String>) {
+    let tokens = known_tokens();
     let mut read = BTreeMap::new();
     let mut errors = Vec::new();
     for path in screens() {
@@ -396,9 +388,9 @@ fn class_roles() -> (BTreeMap<String, String>, Vec<String>) {
             if !class_shaped {
                 continue;
             }
-            match reads(&word, &roles) {
-                Ok(Some(role)) => {
-                    read.insert(word, role);
+            match reads(&word, &tokens) {
+                Ok(Some(token)) => {
+                    read.insert(word, token);
                 }
                 Ok(None) => {}
                 Err(error) => errors.push(format!("{}: {error}", path.display())),
@@ -409,11 +401,11 @@ fn class_roles() -> (BTreeMap<String, String>, Vec<String>) {
 }
 
 #[test]
-fn every_class_that_reads_the_theme_reads_a_role() {
-    let (read, errors) = class_roles();
+fn every_class_that_reads_the_theme_reads_a_declared_token() {
+    let (read, errors) = class_tokens();
     assert_eq!(errors, Vec::<String>::new());
     // The scan found the gallery's classes: its surfaces, sizes, radii and text styles.
-    for (class, role) in [
+    for (class, token) in [
         ("bg-surface-app", "surface-app"),
         ("bg-surface-panel1", "surface-panel1"),
         ("text-surface-text-muted", "surface-text-muted"),
@@ -421,47 +413,43 @@ fn every_class_that_reads_the_theme_reads_a_role() {
             "bg-intent-neutral-bg-selected",
             "intent-neutral-bg-selected",
         ),
-        ("px-inset7", "spacing-inset7"),
-        ("gap-gap3", "spacing-gap3"),
-        ("h-default-lvl6-height", "spacing-default-lvl6-height"),
+        ("px-inset7", "inset7"),
+        ("gap-gap3", "gap3"),
+        ("h-default-lvl6-height", "default-lvl6-height"),
         ("rounded-default", "radius-default"),
         ("rounded-4", "radius-4"),
         ("rounded-full", "radius-full"),
-        ("text-h3", "text-h3"),
-        ("text-default-title1-bold", "text-default-title1-bold"),
-        ("text-default-code", "text-default-code"),
+        ("text-h3", "h3"),
+        ("text-default-title1-bold", "default-title1-bold"),
+        ("text-default-code", "default-code"),
     ] {
         assert_eq!(
             read.get(class).map(String::as_str),
-            Some(role),
+            Some(token),
             "{class}: {read:?}"
         );
     }
 }
 
 #[test]
-fn the_class_check_tells_roles_from_tokens_and_from_classes_without_a_theme_value() {
-    let roles = known_roles();
-    // Roles: RayX's and NSH's, by namespace, by color, and in a variable form.
-    for (class, role) in [
+fn the_class_check_tells_tokens_from_classes_without_a_theme_value() {
+    let tokens = known_tokens();
+    for (class, token) in [
         ("bg-surface-panel1", "surface-panel1"),
         (
             "hover:bg-intent-primary-bg-hover",
             "intent-primary-bg-hover",
         ),
-        ("bg-primary/70", "primary"),
-        ("text-muted-foreground", "muted-foreground"),
-        ("p-gap4", "spacing-gap4"),
-        ("min-w-default-lvl2-height", "spacing-default-lvl2-height"),
+        ("p-gap4", "gap4"),
+        ("min-w-default-lvl2-height", "default-lvl2-height"),
         ("rounded-small", "radius-small"),
-        ("text-small-regular", "text-small-regular"),
+        ("text-small-regular", "small-regular"),
         ("font-mono", "font-mono"),
         ("border-outline", "border-width-outline"),
         ("shadow-md", "shadow-md"),
-        ("rounded-(--radius)", "radius"),
         ("bg-(--surface-app)", "surface-app"),
     ] {
-        assert_eq!(reads(class, &roles), Ok(Some(role.to_owned())), "{class}");
+        assert_eq!(reads(class, &tokens), Ok(Some(token.to_owned())), "{class}");
     }
     // Classes that read no theme value by name.
     for class in [
@@ -478,26 +466,24 @@ fn the_class_check_tells_roles_from_tokens_and_from_classes_without_a_theme_valu
         "w-full",
         "gap-0",
     ] {
-        assert_eq!(reads(class, &roles), Ok(None), "{class}");
+        assert_eq!(reads(class, &tokens), Ok(None), "{class}");
     }
-    // Tokens of RayX's theme that are no role, the old token names, and unknown names.
+    // Unknown names are rejected.
     for class in [
-        "bg-theme-colors-surfaces-app",
+        "bg-no-such-token",
         "bg-surfaces-panel1",
         "px-insets-inset4",
         "h-size-default-lvl6-height",
         "rounded-borders-radius4",
         "bg-roles-neutral-bg-selected",
         "text-typography-h3-font-size",
-        "leading-(--spacing-typography-h3-line-height)",
         "bg-palette-red-500",
         "rounded-lg",
-        "bg-spacing-gap1",
     ] {
         assert!(
-            reads(class, &roles).is_err(),
+            reads(class, &tokens).is_err(),
             "{class}: {:?}",
-            reads(class, &roles)
+            reads(class, &tokens)
         );
     }
 }
@@ -506,14 +492,14 @@ fn the_class_check_tells_roles_from_tokens_and_from_classes_without_a_theme_valu
 // The sample theme.
 
 #[test]
-fn the_sample_theme_maps_every_role_the_gallery_reads_onto_its_semantic_tokens() {
+fn the_sample_theme_declares_every_token_the_gallery_reads_with_zero_roles() {
+    let raw: serde_json::Value = serde_json::from_str(SAMPLE).unwrap();
+    assert!(raw.get("roles").is_none(), "sample theme must have zero roles");
     let sample = document(SAMPLE);
     assert_eq!(sample.name.as_deref(), Some("sample"));
     let modifiers: Vec<&str> = sample.modifiers.keys().collect();
     assert_eq!(modifiers, ["colorMode", "brand"]);
 
-    // Every role RayX requires (Button's) maps with no error, and no required role is unmapped.
-    let specs = Registry::merged(&ui_sets()).role_specs().to_vec();
     for picks in [
         vec![],
         vec![("colorMode", "dark")],
@@ -524,54 +510,21 @@ fn the_sample_theme_maps_every_role_the_gallery_reads_onto_its_semantic_tokens()
         for (m, c) in &picks {
             selection = selection.with(*m, *c);
         }
-        let resolved = nsh_theme::resolve(&sample, &selection, &[]);
-        let said: Vec<_> = nsh_theme::check_roles(&sample, &[], &resolved, &specs, &[])
+        let (_, diagnostics) = Tokens::resolve(Arc::clone(&sample), selection, Vec::new());
+        let errors: Vec<_> = diagnostics
             .into_iter()
-            .filter(|d| d.severity == Severity::Error || d.code == code::ROLE_UNMAPPED)
+            .filter(|d| d.severity == Severity::Error)
             .collect();
-        assert_eq!(said, Vec::new(), "{picks:?}");
+        assert_eq!(errors, Vec::new(), "{picks:?}");
     }
-    // Every role a gallery class reads.
-    let (read, _) = class_roles();
-    let unmapped: BTreeSet<&String> = read
-        .values()
-        .filter(|role| !sample.roles.contains_key(role))
-        .collect();
-    assert_eq!(unmapped, BTreeSet::new());
 
-    // D-GALLERY: each role maps onto a semantic token, never the palette, and each semantic
-    // token a role maps onto references the palette, in every context.
-    let json: serde_json::Value = serde_json::from_str(SAMPLE).unwrap();
-    let palette_refs = |value: &serde_json::Value| -> bool {
-        let is_ref = |s: &str| s.starts_with("{palette-") && s.ends_with('}');
-        match value {
-            serde_json::Value::String(s) => is_ref(s),
-            serde_json::Value::Object(fields) => {
-                fields.values().all(|v| v.as_str().is_some_and(is_ref))
-            }
-            _ => false,
-        }
-    };
-    for (role, token) in sample.roles.iter() {
-        assert!(
-            !token.starts_with("palette-"),
-            "`{role}` maps onto the palette's `{token}`"
-        );
-        assert!(
-            palette_refs(&json["tokens"][token]["value"]),
-            "`{role}`'s `{token}` does not reference the palette"
-        );
-        for (modifier, m) in json["modifiers"].as_object().unwrap() {
-            for (context, values) in m["contexts"].as_object().unwrap() {
-                if let Some(value) = values.get(token) {
-                    assert!(
-                        palette_refs(value),
-                        "`{token}` in `{modifier}: {context}` does not reference the palette"
-                    );
-                }
-            }
-        }
-    }
+    // Every token a gallery class reads is declared in sample.json.
+    let (read, _) = class_tokens();
+    let missing: BTreeSet<&String> = read
+        .values()
+        .filter(|token| sample.token(token).is_none())
+        .collect();
+    assert_eq!(missing, BTreeSet::new());
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -925,7 +878,7 @@ fn the_accent_and_density_pickers_pick_rayx_s_contexts() {
     gallery.press("density-touch");
     let touch = [("accent", "blue"), ("density", "touch")];
     gallery.draws(RAYX, &touch);
-    let height = number(RAYX, &touch, "spacing-default-lvl5-height");
+    let height = number(RAYX, &touch, "default-lvl5-height");
     let playground = gallery.screen.ids["playground"];
     assert!(
         gallery.wait(|s| s.heights.get(&playground) == Some(&height)),

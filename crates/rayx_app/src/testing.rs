@@ -1686,6 +1686,7 @@ impl InputMapService for FakeInputMap {
 pub enum ThemeCall {
     SetContext { modifier: String, context: String },
     SetColorMode(ColorModeChoice),
+    SetLookJson(String),
 }
 
 /// A theme service publishing the snapshot the test gives it ([`FakeTheme::new`],
@@ -1760,6 +1761,11 @@ impl ThemeService for FakeTheme {
             true
         });
         futures::future::ready(Ok(changed)).boxed()
+    }
+
+    fn set_look_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
+        lock(&self.calls).push(ThemeCall::SetLookJson(json));
+        futures::future::ready(Ok(())).boxed()
     }
 }
 

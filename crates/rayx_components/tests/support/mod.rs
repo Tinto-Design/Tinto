@@ -6,15 +6,14 @@
 pub mod typecheck;
 
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, Sender};
 use nsh_core::ApproxTextEngine;
 use nsh_core::ViewStyle;
 use nsh_core::color::{Hsla, Rgba};
+use nsh_core::element::Registry;
 use nsh_core::element::description::SetDescription;
-use nsh_core::element::{Registry, RoleSpec, Token, Tokens};
 use nsh_core::{EventKind, EventMask, EventPayload, MountBatch, MountItem, NodeId};
 use nsh_engine::{App, Bundle, Engine, EngineConfig, LocalEngine, MountSink};
 
@@ -311,49 +310,6 @@ impl Tsx {
                 .control()
                 .dispatch_event(id, kind, EventPayload::None);
         }
-    }
-}
-
-/// RayX's theme document, read (`nsh_theme::read`), and what reading it said.
-pub fn document() -> (Arc<nsh_theme::ThemeDocument>, Vec<nsh_theme::Diagnostic>) {
-    let read = nsh_theme::read(rayx_components::theme::DOCUMENT);
-    (Arc::new(read.document), read.diagnostics)
-}
-
-/// The roles the app's UI sets ([`ui_sets`]) register, merged: nsh-base's and RayX's.
-pub fn declarations() -> Vec<RoleSpec> {
-    Registry::merged(&ui_sets()).role_specs().to_vec()
-}
-
-/// The tokens of `document` with the contexts `picks` (`("accent", "sky")`, every other modifier
-/// at its default), its roles resolved as a core serving [`ui_sets`] resolves them, with the
-/// diagnostics of resolving and of checking its roles.
-pub fn tokens_of(
-    document: &Arc<nsh_theme::ThemeDocument>,
-    picks: &[(&str, &str)],
-) -> (Tokens, Vec<nsh_theme::Diagnostic>) {
-    let mut selection = nsh_theme::Selection::new();
-    for (modifier, context) in picks {
-        selection = selection.with(*modifier, *context);
-    }
-    Tokens::resolve_with_roles(document.clone(), selection, Vec::new(), &declarations())
-}
-
-/// The value RayX's theme gives number role `role` (every modifier at its default).
-pub fn number(role: &str) -> f32 {
-    let (tokens, _) = tokens_of(&document().0, &[]);
-    match tokens.role_by_name(role) {
-        Some(Token::Number(n)) => n,
-        other => panic!("{role}: {other:?}"),
-    }
-}
-
-/// The value RayX's theme gives color role `role` (every modifier at its default), `0xRRGGBBAA`.
-pub fn color(role: &str) -> u32 {
-    let (tokens, _) = tokens_of(&document().0, &[]);
-    match tokens.role_by_name(role) {
-        Some(Token::Color(c)) => rgba(c),
-        other => panic!("{role}: {other:?}"),
     }
 }
 

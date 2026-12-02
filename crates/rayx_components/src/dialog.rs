@@ -12,12 +12,7 @@ use nsh_core::BoxShadow;
 use nsh_core::element::Typography;
 use nsh_core::prelude::*;
 
-use crate::theme::roles::{
-    BORDER_WIDTH_OUTLINE, RADIUS_DEFAULT, SHADOW_LG, SPACING_GAP2, SPACING_GAP3, SPACING_GAP4,
-    SPACING_INSET4, SURFACE_BORDER_MUTED, SURFACE_PANEL1, SURFACE_SCRIM, SURFACE_TEXT,
-    SURFACE_TEXT_MUTED, TEXT_DEFAULT_REGULAR, TEXT_DEFAULT_TITLE1_BOLD,
-};
-use crate::theme::value;
+use crate::theme::{neutral, use_rayx_look};
 
 /// The props of [`Dialog`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -214,8 +209,7 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
         ))
 }
 
-/// Resolved RayX theme values for a [`Dialog`]. Public only for crate tests.
-#[doc(hidden)]
+/// Concrete visual values for a [`Dialog`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct DialogLook {
     pub scrim: Hsla,
@@ -234,24 +228,30 @@ pub struct DialogLook {
     pub shadow: Arc<[BoxShadow]>,
 }
 
-impl DialogLook {
-    /// Reads the dialog roles in the active theme context.
-    pub fn of() -> Self {
+impl Default for DialogLook {
+    fn default() -> Self {
         Self {
-            scrim: value(SURFACE_SCRIM),
-            surface: value(SURFACE_PANEL1),
-            border: value(SURFACE_BORDER_MUTED),
-            border_width: value(BORDER_WIDTH_OUTLINE),
-            radius: value(RADIUS_DEFAULT),
-            inset: value(SPACING_INSET4),
-            header_gap: value(SPACING_GAP2),
-            body_gap: value(SPACING_GAP4),
-            footer_gap: value(SPACING_GAP3),
-            text: value(SURFACE_TEXT),
-            text_muted: value(SURFACE_TEXT_MUTED),
-            title_text: value(TEXT_DEFAULT_TITLE1_BOLD),
-            description_text: value(TEXT_DEFAULT_REGULAR),
-            shadow: value(SHADOW_LG),
+            scrim: neutral::scrim(),
+            surface: neutral::surface_panel1(),
+            border: neutral::border_muted(),
+            border_width: 1.0,
+            radius: 8.0,
+            inset: 16.0,
+            header_gap: 6.0,
+            body_gap: 14.0,
+            footer_gap: 10.0,
+            text: neutral::text(),
+            text_muted: neutral::text_muted(),
+            title_text: neutral::typo(14.0, 20.0, 600.0),
+            description_text: neutral::typo(13.0, 18.0, 400.0),
+            shadow: neutral::shadow_lg(),
         }
+    }
+}
+
+impl DialogLook {
+    /// Reads the active [`RayXLookProvider`](crate::theme::RayXLookProvider).
+    pub fn of() -> Self {
+        use_rayx_look().dialog()
     }
 }

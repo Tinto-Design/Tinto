@@ -10,9 +10,11 @@
 //!   `RayXAppBuilder`, `ServiceProvider`, the startup and options classes).
 //! - [`services`]: RayX's implementations of the services, one crate and one feature each, an
 //!   enabled crate at `rayx::services::<name>` with its builder extension in the prelude.
-//! - [`components`] ([`rayx_components`]): RayX's component library: the design system's roles
-//!   (`theme::roles`), its default theme (an NSH theme document that maps them, whose modes are
-//!   its modifiers), its components (`Button`) with their meta files, and the meta files' types
+//! - [`components`] ([`rayx_components`]): RayX's component library: typed `*Look` structs with
+//!   sensible neutral `Default`s, [`RayXLookProvider`](components::theme::RayXLookProvider),
+//!   [`look_schemas`](components::theme::look_schemas), its components (`Button`, `Select`,
+//!   `Combobox`, `Dialog`, `HoverCard`, `Menu`, `SegmentedControl`, `Tree`, `KeymapEditor`,
+//!   `AutoLayout`, `Slot`, `Icon`) with their meta files, and the meta files' types
 //!   (`ComponentMeta<C>`), for Rust views and TSX. In TSX it is the UI set `rayx/components`
 //!   ([`components::set`]), which every app's set serves.
 //! - [`devtools_protocol`] ([`rayx_devtools_protocol`]): the agent protocol of the dev tools, the
@@ -279,5 +281,8 @@ pub mod prelude {
     #[cfg(feature = "suspension")]
     pub use rayx_services_suspension::SuspensionAppBuilderExt;
     #[cfg(feature = "theme")]
-    pub use rayx_services_theme::ThemeAppBuilderExt;
+    pub use rayx_services_theme::{
+        CompiledLookProvider, LookTableCompiler, STARTER_LOOK_JSON, STARTER_THEME_JSON,
+        ThemeAppBuilderExt,
+    };
 }

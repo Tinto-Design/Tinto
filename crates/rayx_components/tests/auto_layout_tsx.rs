@@ -9,8 +9,9 @@
 mod support;
 
 use nsh_core::element::declarations;
+use rayx_components::auto_layout::{SpacingGap, SpacingInset};
 use rayx_components::slot::warned;
-use support::{Tsx, number};
+use support::Tsx;
 
 #[test]
 fn the_library_set_declares_figmas_auto_layout_props() {
@@ -21,8 +22,8 @@ fn the_library_set_declares_figmas_auto_layout_props() {
         r#"export type AutoLayoutDirection = "vertical" | "horizontal";"#,
         r#"export type AutoLayoutAlign = "topLeft" | "top" | "topRight" | "left" | "center" | "right" | "bottomLeft" | "bottom" | "bottomRight";"#,
         r#"export type AutoLayoutSizing = "hug" | "fill" | "fixed";"#,
-        r#"export type SpacingGap = "none" | "gap1" | "gap2" | "gap3" | "gap4" | "gap5" | "gap6" | "gap7" | "gap8" | number | `${number}px`;"#,
-        r#"export type SpacingInset = "none" | "inset1" | "inset2" | "inset3" | "inset4" | "inset5" | "inset6" | "inset7" | "inset8" | number | `${number}px`;"#,
+        r#"export type SpacingGap = "none" | "gap1" | "gap2" | "gap3" | "gap4" | "gap5" | "gap6" | "gap7" | "gap8" | number | `${number}px` | (string & {});"#,
+        r#"export type SpacingInset = "none" | "inset1" | "inset2" | "inset3" | "inset4" | "inset5" | "inset6" | "inset7" | "inset8" | number | `${number}px` | (string & {});"#,
         "  direction?: AutoLayoutDirection;",
         "  gap?: SpacingGap;",
         "  spaceBetween?: boolean;",
@@ -95,7 +96,7 @@ fn a_tsx_screen_lays_out_rows_with_roles_and_fills() {
         app.screen.shown()
     );
     let s = &app.screen;
-    let (gap4, inset3) = (number("spacing-gap4"), number("spacing-inset3"));
+    let (gap4, inset3) = (SpacingGap::Gap4.resolve(), SpacingInset::Inset3.resolve());
     let row = s.around("One").unwrap();
     assert_eq!(s.frames[&row], (300.0, 80.0));
     let at = |label: &str| {

@@ -251,10 +251,14 @@ fn a_rust_app_gets_the_same_patches_and_lock() {
         "#[rayx::native_module(\"hello/native\")]",
         "pub fn App() -> impl IntoElement",
         "RayXAppBuilder::new()\n        .add_platform()",
+        ".look_asset(\"themes/rayx.look.json\")",
         ".add_history()\n        .start();",
     ] {
         assert!(lib.contains(needle), "{needle}: {lib}");
     }
+    assert!(work.path("svc/assets/themes/default.theme.json").is_file());
+    assert!(work.path("svc/assets/themes/rayx.look.json").is_file());
+    assert!(work.path("svc/assets/assets.toml").is_file());
     assert!(
         std::fs::read_to_string(work.path("svc/App.test.tsx"))
             .expect("App.test.tsx")
@@ -413,6 +417,25 @@ fn a_rayx_app_depends_on_rayx_at_this_rayx_s_tag_and_holds_its_classes() {
         "{entry}"
     );
     assert!(entry.contains("new RayXAppBuilder()"), "{entry}");
+    assert!(
+        entry.contains(".addTheme((options) => options.lookAsset(\"themes/rayx.look.json\"))"),
+        "{entry}"
+    );
+    let nsh_json: serde_json::Value =
+        serde_json::from_str(&read("nsh.json")).expect("nsh.json parses");
+    assert_eq!(nsh_json["theme"], "assets/themes/default.theme.json");
+    let starter_theme: serde_json::Value =
+        serde_json::from_str(&read("assets/themes/default.theme.json")).expect("starter theme");
+    assert!(
+        starter_theme.get("roles").is_none(),
+        "starter default.theme.json must not contain roles"
+    );
+    let starter_look: serde_json::Value =
+        serde_json::from_str(&read("assets/themes/rayx.look.json")).expect("starter look");
+    assert!(starter_look["components"]["Button"].is_array());
+    let manifest_toml = read("assets/assets.toml");
+    assert!(manifest_toml.contains("themes/default.theme.json"));
+    assert!(manifest_toml.contains("themes/rayx.look.json"));
     assert!(read("App.test.tsx").contains("await app.waitFor(\"text:Ready\")"));
     let readme = read("README.md");
     assert!(readme.starts_with("# hello\n"), "{readme}");

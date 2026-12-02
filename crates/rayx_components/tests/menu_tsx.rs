@@ -20,7 +20,7 @@ fn the_library_set_declares_menu_components_and_modifier_select_signature() {
     let ts = declarations(&set, &[]);
     for line in [
         r#"export type MenuItemVariant = "default" | "danger";"#,
-        "export interface MenuProps extends ComponentHostProps {",
+        "export interface MenuProps extends Omit<ComponentHostProps, \"accessibilityLabel\"> {",
         "  open?: boolean | null;",
         "  defaultOpen?: boolean;",
         "  trigger?: JSX.Element;",
@@ -28,7 +28,7 @@ fn the_library_set_declares_menu_components_and_modifier_select_signature() {
         "export declare const Menu: ((props: MenuProps) => JSX.Element);",
         "export interface ContextMenuProps extends ComponentHostProps {",
         "export declare const ContextMenu: ((props: ContextMenuProps) => JSX.Element);",
-        "export interface MenuItemProps extends ComponentHostProps {",
+        "export interface MenuItemProps extends Omit<ComponentHostProps, \"accessibilityLabel\" | \"accessibilityDescription\" | \"role\"> {",
         "  label?: string;",
         "  shortcut?: string | null;",
         "  icon?: JSX.Element;",

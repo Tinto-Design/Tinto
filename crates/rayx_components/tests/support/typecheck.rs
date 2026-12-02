@@ -115,10 +115,6 @@ fn write_types(dir: &Path) {
             "nsh/modifiers.d.ts".to_owned(),
             nsh_bundler::modifiers_declaration(&theme.tokens),
         ),
-        (
-            "nsh/roles.d.ts".to_owned(),
-            nsh_bundler::roles_declaration(&sets).unwrap(),
-        ),
     ]);
     for (path, contents) in files {
         let path = dir.join(".nsh/types").join(path);

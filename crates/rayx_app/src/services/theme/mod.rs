@@ -85,6 +85,8 @@ pub enum ThemeError {
     /// The modifier `modifier` has no context `context` (or, for the light/dark modifier, it is
     /// neither of its configured light and dark contexts).
     UnknownContext { modifier: String, context: String },
+    /// The look document JSON could not be parsed or applied.
+    InvalidLook { reason: String },
     /// The call failed (a TS implementation threw, the engine is gone).
     Failed(ContractFailure),
 }
@@ -101,6 +103,7 @@ impl fmt::Display for ThemeError {
                     "the theme's modifier `{modifier}` has no context `{context}`"
                 )
             }
+            Self::InvalidLook { reason } => write!(f, "invalid look document: {reason}"),
             Self::Failed(failure) => failure.fmt(f),
         }
     }
@@ -134,6 +137,11 @@ pub trait ThemeService {
     /// contexts (`Light`, `Dark`); whether the choice changed.
     #[ts("(choice: ColorModeChoice): boolean")]
     async fn set_color_mode(&self, choice: ColorModeChoice) -> Result<bool, ThemeError>;
+
+    /// Applies a `*.look.json` document to the active surface's look providers immediately
+    /// (recomputing pre-baked look tables in `O(1)` for live hot-reload).
+    #[ts("(json: string): void")]
+    async fn set_look_json(&self, json: String) -> Result<(), ThemeError>;
 }
 
 impl dyn ThemeService {
