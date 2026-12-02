@@ -48,7 +48,7 @@ const FALLBACK_COLORS: Record<string, string> = {
 };
 
 function resolveColorToken(name: string): string {
-  const value = token(name as never);
+  const value: unknown = token(name as never);
   if (typeof value === "string" && value.length > 0) {
     return value;
   }
