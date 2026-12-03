@@ -658,7 +658,7 @@ export function NodeEditor(props: NodeEditorProps) {
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
-      class="flex-1 relative overflow-hidden bg-surface-app"
+      class="flex-1 relative overflow-hidden bg-(--tinto.nodeeditor.canvas.bg)"
       style={{ cursor: spaceHeld() ? "grab" : "default" }}
     >
       {/* Background interaction surface for pan, click-deselect, double-click, and right-click */}
@@ -745,7 +745,7 @@ export function NodeEditor(props: NodeEditorProps) {
       <View
         testID="node-editor-toolbar"
         style={{ position: "absolute", left: 12, top: 12, zIndex: 30 }}
-        class="flex-row items-center gap-gap1 p-inset1 rounded-default bg-surface-overlay border border-surface-border"
+        class="flex-row items-center gap-1 p-1 rounded-(--tinto.nodeeditor.radius) bg-(--tinto.nodeeditor.overlay.bg) border border-(--tinto.nodeeditor.overlay.border)"
       >
         <If when={!props.readOnly}>
           <Button
@@ -819,9 +819,9 @@ export function NodeEditor(props: NodeEditorProps) {
         <View
           testID="node-editor-notice"
           style={{ position: "absolute", right: 12, top: 12, zIndex: 35 }}
-          class="px-inset3 py-inset1 rounded-small bg-intent-alerts-error-bg border border-intent-danger-accent"
+          class="px-3 py-1 rounded-(--tinto.nodeeditor.radius-small) bg-(--tinto.nodeeditor.danger.bg) border border-(--tinto.nodeeditor.wire.danger)"
         >
-          <Text class="text-intent-alerts-error-text text-small-regular">
+          <Text class="text-(--tinto.nodeeditor.danger.text) text-xs">
             {rejectionNotice() ?? ""}
           </Text>
         </View>
@@ -834,9 +834,9 @@ export function NodeEditor(props: NodeEditorProps) {
           class="absolute inset-0 items-center justify-center"
           style={{ pointerEvents: "none" }}
         >
-          <View class="px-inset4 py-inset3 rounded-default bg-surface-panel1 border border-surface-border-muted items-center gap-gap1">
-            <Text class="text-surface-text text-small-title1-bold">Empty Graph</Text>
-            <Text class="text-surface-text-muted text-small-regular">
+          <View class="px-4 py-3 rounded-(--tinto.nodeeditor.radius) bg-(--tinto.nodeeditor.node.bg) border border-(--tinto.nodeeditor.node.border-muted) items-center gap-1">
+            <Text class="text-(--tinto.nodeeditor.text) text-xs font-semibold">Empty Graph</Text>
+            <Text class="text-(--tinto.nodeeditor.text-muted) text-xs">
               {props.readOnly
                 ? "No nodes to display."
                 : "Click + Add Node or double-click the canvas to add a node."}

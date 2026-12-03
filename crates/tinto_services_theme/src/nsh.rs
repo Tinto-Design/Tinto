@@ -1,10 +1,12 @@
 //! The theme service's bridge to NSH on its surface: everything NSH-bound. It applies the
-//! service's picks (`set_modifier`), appearances (`set_color_scheme`), and `*.look.json`
-//! updates on the engine thread, watches NSH's `modifiers()` for the published snapshot, and
-//! watches NSH's `tokens()` to recompile the surface's `O(1)` [`CompiledLookProvider`] tables
-//! once per token change. Outside an engine there is no bridge.
+//! service's picks (`set_modifier`), appearances (`set_color_scheme`), Layer 1 module defaults,
+//! and live workspace theme updates on the engine thread, watches NSH's `modifiers()` for the
+//! published snapshot, and watches NSH's `tokens()` to re-resolve the 3-layer stack and re-bake
+//! the surface's `O(1)` [`CompiledLookProvider`] tables once per change. Outside an engine there
+//! is no bridge.
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use futures::StreamExt as _;
@@ -16,9 +18,8 @@ use nsh_core::element::{
 use nsh_core::prelude::{Appearance, Owner, dark, effect, set_color_scheme, spawn, untracked};
 use tinto_app::services::theme::{ColorModeChoice, ThemeModifier};
 
-use crate::look_json::{LookDocument, parse_look_json};
 use crate::options::ThemeOptions;
-use crate::provider::CompiledLookProvider;
+use crate::provider::{CompiledLookProvider, parse_module_docs};
 use crate::service::{Action, Bridge, Provisional, TintoTheme};
 
 /// Whether this runs where an engine runs Rust code (else there is no NSH to tell).
@@ -68,21 +69,20 @@ pub(crate) fn follow_shown() {
         return;
     }
     Owner::detached().run(|| {
-        let provider = CompiledLookProvider::new(
-            Arc::new(LookDocument::default()),
-            untracked(tokens),
-            Vec::new(),
-        );
+        let provider = CompiledLookProvider::new(Vec::new(), untracked(tokens), None);
         provider.install_on_surface();
         SURFACE_PROVIDER.with_borrow_mut(|slot| *slot = Some(Arc::clone(&provider)));
         effect(move || {
+            let is_dark = dark();
             let now = Shown {
-                dark: dark(),
+                dark: is_dark,
                 modifiers: shown(modifiers()),
             };
             SHOWN.with_borrow_mut(|shown| *shown = Some(now));
             let active = tokens();
-            untracked(|| provider.update_tokens(active));
+            untracked(|| {
+                let _ = provider.sync_from_surface(active, Some(is_dark));
+            });
         });
     });
 }
@@ -124,9 +124,14 @@ pub(crate) fn provisional_pick(options: &ThemeOptions) -> Provisional {
             .iter()
             .any(|axis| axis.name == modifier && axis.has_context(context))
     };
+    let mut provisional_selection = HashMap::new();
+    for axis in &now.modifiers {
+        provisional_selection.insert(axis.name.clone(), axis.selected.clone());
+    }
     for (modifier, context) in options.valid_contexts() {
         if has(modifier, context) {
             set_modifier(modifier, context);
+            provisional_selection.insert(modifier.to_owned(), context.to_owned());
         }
     }
     let color = &options.color_mode;
@@ -143,25 +148,19 @@ pub(crate) fn provisional_pick(options: &ThemeOptions) -> Provisional {
     if !color.modifier.trim().is_empty() && has(&color.modifier, context) {
         set_modifier(&color.modifier, context);
         provisional.color_pick = Some(context.clone());
+        provisional_selection.insert(color.modifier.clone(), context.clone());
+    } else if !color.modifier.trim().is_empty() {
+        provisional_selection.insert(color.modifier.clone(), context.clone());
     }
+    let extra_docs = parse_module_docs(&options.module_tokens).unwrap_or_default();
+    let hint = options.color_mode.owned_hint();
     if let Some(provider) = SURFACE_PROVIDER.with_borrow(Clone::clone) {
-        if let Some(json) = options.look_json.as_deref()
-            && let Ok(doc) = parse_look_json(json)
-        {
-            provider.update_document(Arc::new(doc));
-        }
-        provider.ensure_compilers(&options.look_compilers.0);
+        let _ = provider.update_module_defaults(extra_docs, hint);
+        provider.update_selection(provisional_selection);
         provisional.look_provider = Some(provider);
     } else if in_engine() {
-        let doc = Arc::new(
-            options
-                .look_json
-                .as_deref()
-                .and_then(|json| parse_look_json(json).ok())
-                .unwrap_or_default(),
-        );
-        let provider =
-            CompiledLookProvider::new(doc, untracked(tokens), options.look_compilers.0.clone());
+        let provider = CompiledLookProvider::new(extra_docs, untracked(tokens), hint);
+        provider.update_selection(provisional_selection);
         provider.install_on_surface();
         provisional.look_provider = Some(provider);
     }
@@ -173,14 +172,17 @@ fn apply(action: Action, provider: &CompiledLookProvider) {
     match action {
         Action::Pick { modifier, context } => set_modifier(&modifier, &context),
         Action::Appearance(choice) => set_color_scheme(appearance(choice)),
-        Action::ApplyLook { doc, done } => {
-            provider.update_document(doc);
+        Action::ApplyModuleTokens { docs, done } => {
+            if let Some(composed) = provider.update_module_defaults(docs, None) {
+                let _ = set_theme(Some(&composed));
+            }
             if let Some(done) = done {
                 let _ = done.send(());
             }
         }
-        Action::ApplyTheme { json, done } => {
-            let _ = set_theme(Some(&json));
+        Action::ApplyTheme { doc, done } => {
+            let composed = provider.update_workspace_document(doc);
+            let _ = set_theme(Some(&composed));
             if let Some(done) = done {
                 let _ = done.send(());
             }
@@ -199,23 +201,34 @@ fn theme_now(theme: &std::sync::Weak<TintoTheme>) {
 }
 
 /// Starts `theme`'s bridge on the surface whose engine thread this is (startup's), installs and
-/// reconciles the `O(1)` [`CompiledLookProvider`] for all built-in and custom libraries, and
-/// resolves once the start picks and color mode were applied; outside an engine it does nothing.
+/// reconciles the `O(1)` [`CompiledLookProvider`] for all built-in libraries and Layer 1 module
+/// defaults, and resolves once the start picks and color mode were applied; outside an engine it
+/// does nothing.
 pub(crate) async fn start_bridge(theme: &Arc<TintoTheme>) {
     if !in_engine() {
         return;
     }
-    let (provisional_provider, look_doc, compilers) = theme.take_look_setup();
+    let (provisional_provider, module_docs, color_mode_hint) = theme.take_bridge_setup();
+    let has_extra_modules = !module_docs.is_empty();
     let provider = match provisional_provider {
         Some(existing) => {
-            existing.ensure_compilers(&compilers);
-            existing.update_document(look_doc);
-            existing.update_tokens(untracked(tokens));
+            let composed = existing.update_module_defaults(module_docs, color_mode_hint);
+            if has_extra_modules
+                && let Some(json) = composed
+            {
+                let _ = set_theme(Some(&json));
+            }
             existing.install_on_surface();
             existing
         }
         None => {
-            let created = CompiledLookProvider::new(look_doc, untracked(tokens), compilers);
+            let created =
+                CompiledLookProvider::new(module_docs, untracked(tokens), color_mode_hint);
+            if has_extra_modules
+                && let Some(json) = created.sync_from_surface(untracked(tokens), Some(untracked(dark)))
+            {
+                let _ = set_theme(Some(&json));
+            }
             created.install_on_surface();
             created
         }
@@ -229,7 +242,7 @@ pub(crate) async fn start_bridge(theme: &Arc<TintoTheme>) {
     let provider_for_actions = Arc::clone(&provider);
     let provider_for_tokens = Arc::clone(&provider);
     Owner::detached().run(move || {
-        // Picks and live look updates from any thread reach NSH on the engine's.
+        // Picks and live theme updates from any thread reach NSH on the engine's.
         drop(spawn(async move {
             while let Some(action) = taken.next().await {
                 apply(action, &provider_for_actions);
@@ -244,10 +257,19 @@ pub(crate) async fn start_bridge(theme: &Arc<TintoTheme>) {
                 untracked(move || theme.observe(shown));
             }
         });
-        // Recompile O(1) look tables once whenever NSH's active surface tokens change.
+        // Re-resolve 3-layer tokens & re-bake O(1) look tables once whenever NSH's active
+        // surface tokens or appearance change.
         effect(move || {
             let active = tokens();
-            untracked(|| provider_for_tokens.update_tokens(active));
+            let is_dark = dark();
+            untracked(|| {
+                let should_push = provider_for_tokens.should_push_composed();
+                if let Some(composed) = provider_for_tokens.sync_from_surface(active, Some(is_dark))
+                    && should_push
+                {
+                    let _ = set_theme(Some(&composed));
+                }
+            });
         });
     });
     let (done, applied) = oneshot::channel();

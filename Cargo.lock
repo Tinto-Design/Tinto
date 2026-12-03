@@ -7544,7 +7544,6 @@ dependencies = [
  "tinto_app_nsh",
  "tinto_components",
  "tinto_components_blockeditor",
- "tinto_components_nodeeditor",
  "tinto_services_platform",
 ]
 

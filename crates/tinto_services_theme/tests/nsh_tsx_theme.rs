@@ -167,8 +167,8 @@ class MyTheme {
     this.asked.push(choice);
     return false;
   }
-  async setLookJson(json) {
-    this.asked.push(`look:${json.length}`);
+  async setModuleTokens(jsons) {
+    this.asked.push(`modules:${jsons.length}`);
   }
   async setThemeJson(json) {
     this.asked.push(`theme:${json.length}`);
@@ -234,13 +234,12 @@ fn the_class_its_options_the_contract_and_add_theme_are_declared() {
         "  current(): ThemeSnapshot;",
         "  setContext(modifier: string, context: string): Promise<boolean>;",
         "  setColorMode(choice: ColorModeChoice): Promise<boolean>;",
-        "  setLookJson(json: string): Promise<void>;",
+        "  setModuleTokens(jsons: string[]): Promise<void>;",
         "  setThemeJson(json: string): Promise<void>;",
         "  onChange(listener: (snapshot: ThemeSnapshot) => void): () => void;",
         "export declare class ThemeOptions {",
         "  colorMode(choice: ColorModeChoice): ThemeOptions;",
-        "  lookJson(json: string): ThemeOptions;",
-        "  lookAsset(assetUri: string): ThemeOptions;",
+        "  moduleTokens(json: string): ThemeOptions;",
         "export interface ThemeServiceContract {",
         "export type ThemeSnapshot = ",
         "export type ThemeModifier = ",

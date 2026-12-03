@@ -1,6 +1,6 @@
 [package]
 name = "tinto_components"
-description = "Tinto's component library for NSH apps: typed component looks, look providers, look schemas, and components on nsh-base's behavior, for Rust and TSX."
+description = "Tinto's component library for NSH apps: typed component looks, O(1) token-baked look providers, default component tokens, and components on nsh-base's behavior, for Rust and TSX."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,6 +14,7 @@ workspace = true
 [dependencies]
 nsh-core.workspace = true
 nsh-base.workspace = true
+nsh-theme.workspace = true
 
 [dev-dependencies]
 # `inspect`: the design-mode tests read NSH's dev tree (`tests/button_slots_design.rs`), and the

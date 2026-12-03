@@ -4,7 +4,6 @@
 import { mount, signal } from "nsh";
 import { TintoAppBuilder, ThemeService } from "tinto-gallery/native";
 import { Gallery, type GalleryTheme, type TintoStart } from "./src/gallery";
-import tintoLook from "./themes/tinto.look.json";
 
 // Tinto's start, with the four services the host requires (platform state, suspension, assets and
 // fonts) and the theme service (`addTheme`, which follows the system's light or dark): the
@@ -18,7 +17,7 @@ new TintoAppBuilder()
   .addSuspension()
   .addAssets()
   .addFonts()
-  .addTheme((options) => options.lookJson(JSON.stringify(tintoLook)))
+  .addTheme()
   .start()
   .then((services) => {
     // The toolbar's pickers follow the theme service's snapshot.

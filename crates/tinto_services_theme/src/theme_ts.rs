@@ -13,7 +13,8 @@ use crate::options_ts::choice;
 /// The app's theme, for TSX: `services.getRequiredService(ThemeService)`, its snapshot
 /// (`current()`: the theme document's modifiers with the context each shows, the light/dark
 /// choice and a revision); `onChange` hears every change, `setContext` picks a modifier's
-/// context and `setColorMode` the light/dark choice (promises).
+/// context, `setColorMode` picks the light/dark choice, `setModuleTokens` updates Layer 1 module
+/// defaults, and `setThemeJson` hot-reloads the workspace theme in memory.
 ///
 /// It wraps whichever `dyn ThemeService` is registered (Tinto's, `addTheme`, or a TS
 /// implementation of the contract `ThemeServiceContract` registered under this class).
@@ -79,11 +80,15 @@ impl ThemeService {
             .map_err(|error| error.to_string())
     }
 
-    /// Applies a `*.look.json` document to the active surface's look providers immediately
-    /// (recomputing pre-baked `O(1)` look tables for live hot-reload).
-    pub async fn set_look_json(this: Instance<Self>, json: String) -> Result<(), String> {
+    /// Replaces the Layer 1 module default theme documents (`*.theme.json`) active on this
+    /// surface and re-resolves the 3-layer token stack and pre-baked `O(1)` look tables.
+    #[ts("(jsons: string[]): void")]
+    pub async fn set_module_tokens(
+        this: Instance<Self>,
+        jsons: Vec<String>,
+    ) -> Result<(), String> {
         service(&this)
-            .set_look_json(json)
+            .set_module_tokens(jsons)
             .await
             .map_err(|error| error.to_string())
     }

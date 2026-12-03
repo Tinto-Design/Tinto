@@ -64,15 +64,15 @@ configuration's):
   `dark`) and the choice it starts with: `System` (the default), `Light` or `Dark`.
 - `contexts` are the picks to apply at start, by modifier. A pick the active document lacks is logged once at startup
   and skipped.
-- `lookJson` / `lookAsset` binds a workspace `*.look.json` file mapping workspace tokens onto component `*Look`
-  structs (`nsh/core::Core`, `nsh/base::Base`, `tinto/components::Button`, etc.). In Rust, call
-  `options.look_json(...)` or `options.look_asset("themes/tinto.look.json")` (and `options.look_compiler(...)` for
-  external component libraries); in TS, call `options.lookJson(...)` or
-  `options.lookAsset("themes/tinto.look.json")`. At theme load and on every modifier or token update, the theme
-  service compiles `when`/`set` rules once into pre-baked `O(1)` lookup tables and registers `CoreLookProvider`,
-  `BaseLookProvider`, `TintoLookProvider`, `BlockEditorLookProvider`, and `NodeEditorLookProvider` on the surface.
+- `moduleTokens` supplies additional Layer 1 module default `*.theme.json` documents resolved beneath the workspace
+  theme via `nsh_theme::resolve_layered` (built-in `tinto.*` and `tinto.blockeditor.*` defaults plus any `nsh.lock`
+  `"tokens"` files are collected automatically). In Rust, call `options.module_tokens(...)`,
+  `options.module_tokens_from_registry(&registry)`, or `options.app_dir(...)`; in TS, call
+  `options.moduleTokens(...)`. At theme load and on every modifier or token update, the theme service resolves the
+  3-layer token stack once into pre-baked `O(1)` lookup tables and registers `CoreLookProvider`, `BaseLookProvider`,
+  `TintoLookProvider`, and `BlockEditorLookProvider` on the surface.
 - Startup refuses, naming the entry: an empty name, the same context for light and dark, a `contexts` entry for the
-  light/dark modifier (`colorMode.choice` sets it), an empty `lookAsset`, or invalid `lookJson`.
+  light/dark modifier (`colorMode.choice` sets it), or an invalid `moduleTokens` document.
 - Keys match ignoring ASCII case, `_` and `-`; the modifier and context names in `contexts` are the document's, as
   written.
 
@@ -94,8 +94,10 @@ Commands:
   `UnknownContext`) and changes nothing.
 - `set_color_mode(choice)` (TS `setColorMode`): follows the color scheme shown again (`System`) or shows one context
   (`Light`, `Dark`); whether the choice changed.
-- `set_look_json(json)` (TS `setLookJson`): parses and hot-reloads a `*.look.json` document into the active surface's
-  `O(1)` look providers immediately without restarting the app (`ThemeError::InvalidLook` on malformed JSON).
+- `set_module_tokens(jsons)` (TS `setModuleTokens`): replaces the Layer 1 module default `*.theme.json` documents
+  and re-resolves the 3-layer stack and `O(1)` look providers immediately (`ThemeError::InvalidTheme` on invalid JSON).
+- `set_theme_json(json)` (TS `setThemeJson`): hot-reloads a workspace `*.theme.json` document into the 3-layer
+  resolver and `O(1)` look providers immediately in memory (`ThemeError::InvalidTheme` on invalid JSON).
 
 `ThemeError::Failed` carries what a call's implementation threw, or that the engine is gone. Rust helpers (on
 `dyn ThemeService`), synchronous functions of the snapshot whatever the implementation: `snapshot()`,
@@ -112,9 +114,8 @@ theme.set_context("density".into(), "touch".into()).await?;
 theme.set_color_mode(ColorModeChoice::Dark).await?;
 ```
 
-Components need none of this: they read their typed `*Look` from `TintoLookProvider` (and fall back to sensible neutral
-defaults when no look mapping is installed), updating reactively in `O(1)` when tokens, modifiers, or `*.look.json`
-change.
+Components need none of this: they read their typed `*Look` from `TintoLookProvider` (baked in `O(1)` from resolved
+`tinto.*` tokens with sensible neutral defaults), updating reactively whenever tokens or modifiers change.
 
 ## On NSH
 
@@ -150,7 +151,8 @@ modifiers.
 - `current()`: the snapshot (its JSON, snake_case keys: a `ThemeSnapshot` in TS);
 - `setContext(modifier, context)` and `setColorMode(choice)`: promises of whether the pick changed, rejecting with the
   error's message;
-- `setLookJson(json)`: promise applying a `*.look.json` string for live hot-reload;
+- `setModuleTokens(jsons)`: promise replacing Layer 1 module default `*.theme.json` documents;
+- `setThemeJson(json)`: promise applying a workspace `*.theme.json` string for live hot-reload;
 - `onChange(listener)`: hears every snapshot; it returns a function that stops it.
 
 ```tsx
@@ -180,7 +182,8 @@ class MyTheme implements ThemeServiceContract {
   theme = new ContractState<ThemeSnapshot>({ modifiers: [], color_mode: "System", revision: 0 });
   async setContext(modifier: string, context: string) { /* … */ return true; }
   async setColorMode(choice: ColorModeChoice) { /* … */ return false; }
-  async setLookJson(json: string) { /* … */ }
+  async setModuleTokens(jsons: string[]) { /* … */ }
+  async setThemeJson(json: string) { /* … */ }
 }
 
 new TintoAppBuilder().addSingletonAs(ThemeService, () => new MyTheme());

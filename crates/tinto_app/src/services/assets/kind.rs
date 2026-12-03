@@ -19,8 +19,6 @@ pub enum AssetKind {
     /// Design tokens or a theme (mini-DTCG base theme or layered fragment JSON under `themes/`,
     /// or `*.dtcg.json`).
     Theme,
-    /// A component look mapping (`*.look.json`).
-    Look,
     /// Translations (JSON under `locales/` or `i18n/`).
     Locale,
     /// Test or sample data (JSON or TOML under `fixtures/`).
@@ -53,9 +51,6 @@ impl AssetKind {
             }
             if has_segment(&path, "keymaps") || has_segment(&path, "keybindings") {
                 return Self::Keymap;
-            }
-            if path.ends_with(".look.json") {
-                return Self::Look;
             }
             if has_segment(&path, "themes") || path.ends_with(".dtcg.json") {
                 return Self::Theme;
@@ -116,7 +111,7 @@ impl AssetKind {
         let allowed: Option<&[&str]> = match self {
             Self::Font => Some(&["ttf", "otf", "woff", "woff2"]),
             Self::Icon | Self::Illustration => Some(&["svg", "png", "webp"]),
-            Self::Locale | Self::Keymap | Self::Theme | Self::Look => Some(&["json"]),
+            Self::Locale | Self::Keymap | Self::Theme => Some(&["json"]),
             _ => None,
         };
         let Some(allowed) = allowed else {

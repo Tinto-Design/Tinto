@@ -251,13 +251,13 @@ fn a_rust_app_gets_the_same_patches_and_lock() {
         "#[tinto::native_module(\"hello/native\")]",
         "pub fn App() -> impl IntoElement",
         "TintoAppBuilder::new()\n        .add_platform()",
-        ".look_asset(\"themes/tinto.look.json\")",
+        ".add_theme(|_| {})",
         ".add_history()\n        .start();",
     ] {
         assert!(lib.contains(needle), "{needle}: {lib}");
     }
     assert!(work.path("svc/assets/themes/default.theme.json").is_file());
-    assert!(work.path("svc/assets/themes/tinto.look.json").is_file());
+    assert!(!work.path("svc/assets/themes/tinto.look.json").exists());
     assert!(work.path("svc/assets/assets.toml").is_file());
     assert!(
         std::fs::read_to_string(work.path("svc/App.test.tsx"))
@@ -417,10 +417,7 @@ fn a_tinto_app_depends_on_tinto_at_this_tinto_s_tag_and_holds_its_classes() {
         "{entry}"
     );
     assert!(entry.contains("new TintoAppBuilder()"), "{entry}");
-    assert!(
-        entry.contains(".addTheme((options) => options.lookAsset(\"themes/tinto.look.json\"))"),
-        "{entry}"
-    );
+    assert!(entry.contains(".addTheme()"), "{entry}");
     let nsh_json: serde_json::Value =
         serde_json::from_str(&read("nsh.json")).expect("nsh.json parses");
     assert_eq!(nsh_json["theme"], "assets/themes/default.theme.json");
@@ -430,12 +427,17 @@ fn a_tinto_app_depends_on_tinto_at_this_tinto_s_tag_and_holds_its_classes() {
         starter_theme.get("roles").is_none(),
         "starter default.theme.json must not contain roles"
     );
-    let starter_look: serde_json::Value =
-        serde_json::from_str(&read("assets/themes/tinto.look.json")).expect("starter look");
-    assert!(starter_look["components"]["Button"].is_array());
+    assert!(
+        starter_theme["tokens"]["tinto.surface.app"].is_object(),
+        "starter default.theme.json must include tinto.* component-token aliases"
+    );
+    assert!(
+        !work.path("hello/assets/themes/tinto.look.json").exists(),
+        "tinto new must not generate tinto.look.json"
+    );
     let manifest_toml = read("assets/assets.toml");
     assert!(manifest_toml.contains("themes/default.theme.json"));
-    assert!(manifest_toml.contains("themes/tinto.look.json"));
+    assert!(!manifest_toml.contains("tinto.look.json"));
     assert!(read("App.test.tsx").contains("await app.waitFor(\"text:Ready\")"));
     let readme = read("README.md");
     assert!(readme.starts_with("# hello\n"), "{readme}");

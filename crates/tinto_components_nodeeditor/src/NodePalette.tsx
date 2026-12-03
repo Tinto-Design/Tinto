@@ -63,16 +63,16 @@ export function NodePalette(props: NodePaletteProps) {
           maxHeight: 320,
           zIndex: 40,
         }}
-        class="rounded-default bg-surface-overlay border border-surface-border overflow-hidden"
+        class="rounded-(--tinto.nodeeditor.radius) bg-(--tinto.nodeeditor.overlay.bg) border border-(--tinto.nodeeditor.overlay.border) overflow-hidden"
       >
-        <View class="flex-row items-center gap-gap2 p-inset2 border-b border-surface-border-muted bg-surface-panel1">
+        <View class="flex-row items-center gap-2 p-2 border-b border-(--tinto.nodeeditor.node.border-muted) bg-(--tinto.nodeeditor.node.bg)">
           <Input
             testID="node-palette-search"
             accessibilityLabel="Search nodes"
             placeholder="Search nodes..."
             value={query()}
             onChange={(e) => query.set(e.value)}
-            class="flex-1 h-7 px-inset2 rounded-small bg-surface-panel2 border border-surface-border-muted text-surface-text text-small-regular"
+            class="flex-1 h-7 px-2 rounded-(--tinto.nodeeditor.radius-small) bg-(--tinto.nodeeditor.input.bg) border border-(--tinto.nodeeditor.node.border-muted) text-(--tinto.nodeeditor.text) text-xs"
           />
           <View
             testID="node-palette-close"
@@ -82,27 +82,27 @@ export function NodePalette(props: NodePaletteProps) {
               query.set("");
               props.onClose();
             }}
-            class="w-6 h-6 rounded-small items-center justify-center hover:bg-intent-neutral-bg-hover"
+            class="w-6 h-6 rounded-(--tinto.nodeeditor.radius-small) items-center justify-center hover:bg-(--tinto.nodeeditor.hover.bg)"
             style={{ cursor: "pointer" }}
           >
-            <Text class="text-surface-text-muted text-small-regular">×</Text>
+            <Text class="text-(--tinto.nodeeditor.text-muted) text-xs">×</Text>
           </View>
         </View>
 
-        <Scroll class="p-inset2" style={{ maxHeight: 268 }}>
+        <Scroll class="p-2" style={{ maxHeight: 268 }}>
           <If
             when={groups().length > 0}
             else={
-              <View class="py-inset4 items-center justify-center">
-                <Text class="text-surface-text-subtle text-small-regular">No matching nodes</Text>
+              <View class="py-4 items-center justify-center">
+                <Text class="text-(--tinto.nodeeditor.text-subtle) text-xs">No matching nodes</Text>
               </View>
             }
           >
-            <View class="gap-gap2">
+            <View class="gap-2">
               <Each of={groups()} key={(g) => g.category}>
                 {(group) => (
-                  <View class="gap-gap1">
-                    <Text class="px-inset2 text-surface-text-subtle text-small-title1-bold">
+                  <View class="gap-1">
+                    <Text class="px-2 text-(--tinto.nodeeditor.text-subtle) text-xs font-semibold">
                       {group().category}
                     </Text>
                     <Each of={group().items} key={(item) => item.kind}>
@@ -115,7 +115,7 @@ export function NodePalette(props: NodePaletteProps) {
                             query.set("");
                             props.onSelect(item());
                           }}
-                          class="flex-row items-center gap-gap2 px-inset2 py-inset1 rounded-small hover:bg-intent-neutral-bg-hover active:bg-intent-neutral-bg-selected"
+                          class="flex-row items-center gap-2 px-2 py-1 rounded-(--tinto.nodeeditor.radius-small) hover:bg-(--tinto.nodeeditor.hover.bg) active:bg-(--tinto.nodeeditor.selected.bg)"
                           style={{ cursor: "pointer" }}
                         >
                           <View
@@ -125,11 +125,11 @@ export function NodePalette(props: NodePaletteProps) {
                             )}`}
                           />
                           <View class="flex-1">
-                            <Text class="text-surface-text text-small-regular line-clamp-1">
+                            <Text class="text-(--tinto.nodeeditor.text) text-xs line-clamp-1">
                               {item().label}
                             </Text>
                             <If when={Boolean(item().description)}>
-                              <Text class="text-surface-text-subtle text-small-regular line-clamp-1">
+                              <Text class="text-(--tinto.nodeeditor.text-subtle) text-xs line-clamp-1">
                                 {item().description ?? ""}
                               </Text>
                             </If>

@@ -16,7 +16,6 @@ tinto_app.workspace = true
 tinto_app_nsh.workspace = true
 tinto_components.workspace = true
 tinto_components_blockeditor.workspace = true
-tinto_components_nodeeditor.workspace = true
 nsh-core.workspace = true
 nsh-base.workspace = true
 nsh-theme.workspace = true

@@ -36,15 +36,17 @@ interface ResolvedEdge {
 }
 
 const FALLBACK_COLORS: Record<string, string> = {
-  "surface-border-muted": "rgb(113, 113, 122)",
-  "interaction-focus-ring": "rgb(59, 130, 246)",
-  "intent-danger-accent": "rgb(239, 68, 68)",
-  "intent-success-accent": "rgb(34, 197, 94)",
-  "intent-primary-accent": "rgb(59, 130, 246)",
-  "intent-alerts-warning-accent": "rgb(245, 158, 11)",
-  "intent-alerts-info-accent": "rgb(14, 165, 233)",
-  "intent-alerts-success-accent": "rgb(16, 185, 129)",
-  "intent-neutral-accent": "rgb(148, 163, 184)",
+  "tinto.nodeeditor.canvas.grid": "rgb(113, 113, 122)",
+  "tinto.nodeeditor.wire.color": "rgb(148, 163, 184)",
+  "tinto.nodeeditor.wire.selected": "rgb(59, 130, 246)",
+  "tinto.nodeeditor.wire.danger": "rgb(239, 68, 68)",
+  "tinto.nodeeditor.port.string": "rgb(34, 197, 94)",
+  "tinto.nodeeditor.port.number": "rgb(59, 130, 246)",
+  "tinto.nodeeditor.port.boolean": "rgb(245, 158, 11)",
+  "tinto.nodeeditor.port.enum": "rgb(14, 165, 233)",
+  "tinto.nodeeditor.port.array": "rgb(239, 68, 68)",
+  "tinto.nodeeditor.port.object": "rgb(16, 185, 129)",
+  "tinto.nodeeditor.port.any": "rgb(148, 163, 184)",
 };
 
 function resolveColorToken(name: string): string {
@@ -67,7 +69,7 @@ function drawDotGrid(
   }
   const offsetX = ((viewport.panX % step) + step) % step;
   const offsetY = ((viewport.panY % step) + step) % step;
-  cx.fillStyle = resolveColorToken("surface-border-muted");
+  cx.fillStyle = resolveColorToken("tinto.nodeeditor.canvas.grid");
   cx.globalAlpha = 0.65;
   const radius = Math.max(0.8, Math.min(1.8, viewport.zoom * 1.15));
   for (let x = offsetX; x < width; x += step) {
@@ -107,7 +109,7 @@ function drawCubicWire(
       curve.end.x,
       curve.end.y,
     );
-    cx.strokeStyle = resolveColorToken("interaction-focus-ring");
+    cx.strokeStyle = resolveColorToken("tinto.nodeeditor.wire.selected");
     cx.globalAlpha = 0.28;
     cx.lineWidth = lineWidth + 5;
     cx.stroke();
@@ -177,7 +179,7 @@ export function WireLayer(props: WireLayerProps) {
           for (const item of edges) {
             const isSelected = props.selectedEdgeId === item.edge.id;
             const strokeColor = isSelected
-              ? resolveColorToken("interaction-focus-ring")
+              ? resolveColorToken("tinto.nodeeditor.wire.selected")
               : resolveColorToken(item.colorRole);
             drawCubicWire(
               cx,
@@ -197,9 +199,9 @@ export function WireLayer(props: WireLayerProps) {
             const rejected = pending.target !== null && !pending.target.valid;
             const snapped = pending.target !== null && pending.target.valid;
             const color = rejected
-              ? resolveColorToken("intent-danger-accent")
+              ? resolveColorToken("tinto.nodeeditor.wire.danger")
               : snapped
-                ? resolveColorToken("interaction-focus-ring")
+                ? resolveColorToken("tinto.nodeeditor.wire.selected")
                 : resolveColorToken(PORT_TYPE_VISUALS[pending.fromType].roleName);
             drawCubicWire(cx, start, end, color, snapped ? 3 : 2.25, !snapped, snapped);
           }
@@ -221,7 +223,7 @@ export function WireLayer(props: WireLayerProps) {
                   top: Math.round(item().midpoint.y - 11),
                   pointerEvents: "box-none",
                 }}
-                class="flex-row items-center gap-gap1"
+                class="flex-row items-center gap-1"
               >
                 <View
                   testID={`node-edge-${item().edge.id}`}
@@ -235,15 +237,15 @@ export function WireLayer(props: WireLayerProps) {
                   onPress={() => props.onSelectEdge(item().edge.id)}
                   class={
                     hasPreview()
-                      ? `px-inset2 py-0.5 rounded-small border ${
+                      ? `px-2 py-0.5 rounded-(--tinto.nodeeditor.radius-small) border ${
                           isSelected()
-                            ? "bg-intent-primary-bg-translucent border-interaction-focus-ring"
-                            : "bg-surface-overlay border-surface-border hover:bg-intent-neutral-bg-hover"
+                            ? "bg-(--tinto.nodeeditor.selected.bg) border-(--tinto.nodeeditor.wire.selected)"
+                            : "bg-(--tinto.nodeeditor.overlay.bg) border-(--tinto.nodeeditor.overlay.border) hover:bg-(--tinto.nodeeditor.hover.bg)"
                         }`
                       : `w-5 h-5 rounded-full items-center justify-center border ${
                           isSelected()
-                            ? "bg-intent-primary-bg border-interaction-focus-ring"
-                            : "bg-surface-overlay border-surface-border-muted opacity-75 hover:opacity-100"
+                            ? "bg-(--tinto.nodeeditor.primary.bg) border-(--tinto.nodeeditor.wire.selected)"
+                            : "bg-(--tinto.nodeeditor.overlay.bg) border-(--tinto.nodeeditor.node.border-muted) opacity-75 hover:opacity-100"
                         }`
                   }
                   style={{ cursor: "pointer" }}
@@ -253,14 +255,16 @@ export function WireLayer(props: WireLayerProps) {
                     else={
                       <View
                         class={`w-1.5 h-1.5 rounded-full ${
-                          isSelected() ? "bg-intent-primary-text" : "bg-surface-text-muted"
+                          isSelected()
+                            ? "bg-(--tinto.nodeeditor.text-on-accent)"
+                            : "bg-(--tinto.nodeeditor.text-muted)"
                         }`}
                       />
                     }
                   >
                     <Text
                       testID={`node-edge-preview-${item().edge.id}`}
-                      class="text-surface-text text-small-code line-clamp-1"
+                      class="text-(--tinto.nodeeditor.text) font-mono text-xs line-clamp-1"
                     >
                       {item().edge.livePreview ?? ""}
                     </Text>
@@ -273,10 +277,10 @@ export function WireLayer(props: WireLayerProps) {
                     role="button"
                     accessibilityLabel={`Disconnect ${item().edge.id}`}
                     onPress={() => props.onDeleteEdge?.(item().edge.id)}
-                    class="w-5 h-5 rounded-full items-center justify-center bg-intent-danger-bg border border-surface-border"
+                    class="w-5 h-5 rounded-full items-center justify-center bg-(--tinto.nodeeditor.danger.bg) border border-(--tinto.nodeeditor.overlay.border)"
                     style={{ cursor: "pointer" }}
                   >
-                    <Text class="text-intent-danger-text text-small-regular">×</Text>
+                    <Text class="text-(--tinto.nodeeditor.danger.text) text-xs">×</Text>
                   </View>
                 </If>
               </View>

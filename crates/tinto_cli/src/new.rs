@@ -37,24 +37,16 @@ use crate::setup::{Machine, SystemMachine};
 /// Where a Tinto app takes `tinto` from: Tinto's repository, at a release tag.
 pub const TINTO_GIT: &str = "https://github.com/Tinto-Design/Tinto";
 
-/// Clean starter theme document written to `assets/themes/default.theme.json` by `tinto new`.
+/// Clean 3-tier starter theme document written to `assets/themes/default.theme.json` by `tinto new`.
 pub const STARTER_THEME_JSON: &str =
     include_str!("../../tinto_services_theme/assets/default.theme.json");
 
-/// Clean starter component look mapping written to `assets/themes/tinto.look.json` by `tinto new`.
-pub const STARTER_LOOK_JSON: &str =
-    include_str!("../../tinto_services_theme/assets/tinto.look.json");
-
-/// Starter `assets/assets.toml` manifest declaring the theme and look mapping assets.
+/// Starter `assets/assets.toml` manifest declaring the theme asset.
 const STARTER_ASSETS_TOML: &str = r#"version = 1
 
 [[asset]]
 path = "themes/default.theme.json"
 kind = "theme"
-
-[[asset]]
-path = "themes/tinto.look.json"
-kind = "look"
 "#;
 
 /// Adds `"theme": "assets/themes/default.theme.json"` to `nsh.json` (preserving key order).
@@ -263,11 +255,6 @@ fn make_tinto_app(dir: &Path, template: Template, runner: &Runner) -> Result<()>
     write(
         &dir.join("assets").join("themes").join("default.theme.json"),
         STARTER_THEME_JSON,
-        runner,
-    )?;
-    write(
-        &dir.join("assets").join("themes").join("tinto.look.json"),
-        STARTER_LOOK_JSON,
         runner,
     )?;
     let files: Vec<(&str, String)> = match template {

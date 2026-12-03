@@ -94,15 +94,15 @@ export type ConnectionCheck =
   | { ok: true }
   | { ok: false; reason: ConnectionRejectionReason };
 
-/** Theme role names used by port dots, wires, and node category accents (strictly from Tinto roles). */
+/** Token names used by port dots, wires, and node category accents (`tinto.nodeeditor.*`). */
 export type PortColorRole =
-  | "intent-success-accent"
-  | "intent-primary-accent"
-  | "intent-alerts-warning-accent"
-  | "intent-alerts-info-accent"
-  | "intent-danger-accent"
-  | "intent-alerts-success-accent"
-  | "intent-neutral-accent";
+  | "tinto.nodeeditor.port.string"
+  | "tinto.nodeeditor.port.number"
+  | "tinto.nodeeditor.port.boolean"
+  | "tinto.nodeeditor.port.enum"
+  | "tinto.nodeeditor.port.array"
+  | "tinto.nodeeditor.port.object"
+  | "tinto.nodeeditor.port.any";
 
 export interface PortVisualTheme {
   roleName: PortColorRole;
@@ -113,71 +113,71 @@ export interface PortVisualTheme {
 
 export const PORT_TYPE_VISUALS: Record<PortType, PortVisualTheme> = {
   string: {
-    roleName: "intent-success-accent",
-    dotBgClass: "bg-intent-success-bg",
-    dotBorderClass: "border-intent-success-accent",
-    textClass: "text-surface-text-success",
+    roleName: "tinto.nodeeditor.port.string",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.string)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.string)",
+    textClass: "text-(--tinto.nodeeditor.port.string)",
   },
   number: {
-    roleName: "intent-primary-accent",
-    dotBgClass: "bg-intent-primary-bg",
-    dotBorderClass: "border-intent-primary-accent",
-    textClass: "text-surface-link",
+    roleName: "tinto.nodeeditor.port.number",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.number)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.number)",
+    textClass: "text-(--tinto.nodeeditor.port.number)",
   },
   boolean: {
-    roleName: "intent-alerts-warning-accent",
-    dotBgClass: "bg-intent-alerts-warning-bg",
-    dotBorderClass: "border-intent-alerts-warning-accent",
-    textClass: "text-surface-text-warning",
+    roleName: "tinto.nodeeditor.port.boolean",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.boolean)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.boolean)",
+    textClass: "text-(--tinto.nodeeditor.port.boolean)",
   },
   enum: {
-    roleName: "intent-alerts-info-accent",
-    dotBgClass: "bg-intent-alerts-info-bg",
-    dotBorderClass: "border-intent-alerts-info-accent",
-    textClass: "text-surface-text-info",
+    roleName: "tinto.nodeeditor.port.enum",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.enum)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.enum)",
+    textClass: "text-(--tinto.nodeeditor.port.enum)",
   },
   array: {
-    roleName: "intent-danger-accent",
-    dotBgClass: "bg-intent-danger-bg",
-    dotBorderClass: "border-intent-danger-accent",
-    textClass: "text-surface-text-danger",
+    roleName: "tinto.nodeeditor.port.array",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.array)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.array)",
+    textClass: "text-(--tinto.nodeeditor.port.array)",
   },
   object: {
-    roleName: "intent-alerts-success-accent",
-    dotBgClass: "bg-intent-alerts-success-bg",
-    dotBorderClass: "border-intent-alerts-success-accent",
-    textClass: "text-surface-text-success",
+    roleName: "tinto.nodeeditor.port.object",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.object)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.object)",
+    textClass: "text-(--tinto.nodeeditor.port.object)",
   },
   any: {
-    roleName: "intent-neutral-accent",
-    dotBgClass: "bg-intent-neutral-bg-strong",
-    dotBorderClass: "border-intent-neutral-accent",
-    textClass: "text-surface-text-muted",
+    roleName: "tinto.nodeeditor.port.any",
+    dotBgClass: "bg-(--tinto.nodeeditor.port.any)",
+    dotBorderClass: "border-(--tinto.nodeeditor.port.any)",
+    textClass: "text-(--tinto.nodeeditor.text-muted)",
   },
 };
 
-/** Maps a node kind or palette category to a semantic Tinto accent bar class. */
+/** Maps a node kind or palette category to a `tinto.nodeeditor.*` accent bar class. */
 export function nodeAccentClass(kind: string, category?: string): string {
   const key = (category ?? kind).toLowerCase();
   if (key.includes("input") || key.includes("prop") || key.includes("source") || key.includes("literal")) {
-    return "bg-intent-primary-bg";
+    return "bg-(--tinto.nodeeditor.port.number)";
   }
   if (key.includes("output") || key.includes("result") || key.includes("sink")) {
-    return "bg-intent-success-bg";
+    return "bg-(--tinto.nodeeditor.port.string)";
   }
   if (key.includes("logic") || key.includes("compare") || key.includes("condition") || key.includes("ternary")) {
-    return "bg-intent-alerts-warning-bg";
+    return "bg-(--tinto.nodeeditor.port.boolean)";
   }
   if (key.includes("string") || key.includes("template") || key.includes("text") || key.includes("format")) {
-    return "bg-intent-alerts-info-bg";
+    return "bg-(--tinto.nodeeditor.port.enum)";
   }
   if (key.includes("math") || key.includes("number")) {
-    return "bg-intent-primary-accent";
+    return "bg-(--tinto.nodeeditor.port.number)";
   }
   if (key.includes("error") || key.includes("coalesce") || key.includes("fallback")) {
-    return "bg-intent-danger-bg";
+    return "bg-(--tinto.nodeeditor.port.array)";
   }
-  return "bg-intent-neutral-bg-strong";
+  return "bg-(--tinto.nodeeditor.port.any)";
 }
 
 /**

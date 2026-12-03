@@ -2,6 +2,7 @@
   "name": "tinto_components_nodeeditor",
   "version": "0.13.1",
   "nsh": "^0.7",
+  "tokens": "tokens/default.theme.json",
   "exports": {
     "tinto_components_nodeeditor": "src/index.tsx"
   }

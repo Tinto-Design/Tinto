@@ -31,14 +31,14 @@ pub mod prelude {
     };
     pub use crate::schema::blocks::MentionItem;
     pub use crate::theme::{
-        BlockEditorLook, BlockEditorLookProvider, DefaultBlockEditorLookProvider, look_schemas,
-        use_block_editor_look,
+        BlockEditorLook, BlockEditorLookProvider, CompiledBlockEditorLookProvider,
+        DefaultBlockEditorLookProvider, module_tokens, use_block_editor_look,
     };
 }
 
 #[nsh_core::element::native_module("tinto/components/blockeditor")]
 fn native(registry: &mut Registry) {
     registry
-        .look_schemas(theme::look_schemas())
+        .module_tokens(theme::module_tokens())
         .register::<block_editor::BlockEditor>();
 }

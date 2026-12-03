@@ -1,16 +1,19 @@
 //! Tinto's theme service on NSH: Tinto's implementation of
-//! [`tinto_app::services::theme::ThemeService`], plus the `O(1)` `*.look.json` runtime engine and
-//! clean starter theme/look templates.
+//! [`tinto_app::services::theme::ThemeService`], 3-layer token resolution
+//! (`nsh_theme::resolve_layered`), `O(1)` token-baked look providers, and a clean 3-tier starter
+//! theme template.
 //!
 //! On each surface it:
 //! - picks the active theme document's modifier contexts (`set_context`: `accent`, `density`,
 //!   `os`, …) and keeps the light/dark modifier in step with the color scheme shown;
-//! - parses workspace `*.look.json` files ([`look_json`]) and compiles `when`/`set` rules once per
-//!   token/look change into flat `O(1)` lookup tables ([`CompiledLookProvider`], [`CompiledLooks`])
-//!   for `CoreLookProvider`, `BaseLookProvider`, `TintoLookProvider`, `BlockEditorLookProvider`,
-//!   `NodeEditorLookProvider`, and any custom [`LookTableCompiler`];
-//! - supports live hot-reload via `ThemeService::set_look_json` (`setLookJson` in TS) and
-//!   `ThemeService::set_theme_json` (`setThemeJson` in TS).
+//! - resolves Layer 1 module defaults (`tinto.*`, `tinto.blockeditor.*`, plus any `nshm`
+//!   `"tokens"` documents or [`ThemeOptions::module_tokens`]) beneath Layer 2 workspace base
+//!   tokens & overrides and Layer 3 workspace modifiers via [`nsh_theme::resolve_layered`];
+//! - bakes `O(1)` lookup tables ([`CompiledLookProvider`], [`CompiledLooks`]) for
+//!   `CoreLookProvider`, `BaseLookProvider`, `TintoLookProvider`, and `BlockEditorLookProvider`
+//!   once per theme/modifier change;
+//! - supports live hot-reload via `ThemeService::set_theme_json` (`setThemeJson` in TS) and
+//!   `ThemeService::set_module_tokens` (`setModuleTokens` in TS).
 //!
 //! - Rust: `TintoAppBuilder::new().add_theme(|options| { .. })` ([`ThemeAppBuilderExt`]), then
 //!   `services.required_service::<dyn ThemeService>()`.
@@ -21,7 +24,6 @@
 #![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
 
 mod builder;
-pub mod look_json;
 mod nsh;
 mod options;
 mod options_ts;
@@ -36,14 +38,10 @@ use tinto_app::services::theme::*;
 use tinto_app_nsh::ts::ContractRegistryExt as _;
 
 pub use builder::{ThemeAppBuilderExt, ThemeBuilder};
-pub use look_json::{
-    DEFAULT_COMPONENT_LIBRARY, LookDiagnostic, LookDocument, LookRule, LookValueExpr,
-    normalize_component_key, parse_look_json, validate_look_json,
-};
-pub use options::{ColorModeOptions, LookCompilers, THEME_CONFIG_PATH, ThemeOptions};
+pub use options::{ColorModeOptions, THEME_CONFIG_PATH, ThemeOptions};
 pub use options_ts::ThemeOptions as TsThemeOptions;
-pub use provider::{CompiledLookProvider, CompiledLooks, LookTableCompiler, compile_single};
-pub use starter::{STARTER_LOOK_JSON, STARTER_THEME_JSON};
+pub use provider::{CompiledLookProvider, CompiledLooks, builtin_module_defaults};
+pub use starter::STARTER_THEME_JSON;
 pub use theme_ts::ThemeService;
 
 tinto_app_nsh::contract_nsh!(tinto_app::services::theme::ThemeService as ThemeContract);
