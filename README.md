@@ -108,7 +108,7 @@ The [documentation index](docs/INDEX.md) lists every guide:
 
 ## Status
 
-0.x, on NSH 0.5 (the fork's `nshx-*` tags). A minor release (`0.5` → `0.6`) may break the API; [CHANGELOG.md](CHANGELOG.md) lists every release,
+0.x, on NSH 0.8 (the fork's `nshx-*` tags). A minor release (`0.5` → `0.6`) may break the API; [CHANGELOG.md](CHANGELOG.md) lists every release,
 with `Migration:` notes for each break.
 
 ## License

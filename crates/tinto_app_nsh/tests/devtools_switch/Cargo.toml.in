@@ -13,7 +13,7 @@ hooks = ["nsh-core/inspect"]
 
 [dependencies]
 tinto_app_nsh = { path = "@TINTO_APP@" }
-nsh-core = "0.7.2"
+nsh-core = "0.8.0"
 
 [workspace]
 

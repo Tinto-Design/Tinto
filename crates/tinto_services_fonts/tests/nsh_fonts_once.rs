@@ -43,7 +43,7 @@ static AT_READY: Mutex<Option<usize>> = Mutex::new(None);
 /// The app crate's files, as `assets!()` lists them for its UI set.
 static FILES: &[AssetFile] = &[AssetFile {
     uri: "asset:/@app/fonts/Pacifico-Regular.woff2",
-    source: "/nowhere/fonts/Pacifico-Regular.woff2",
+    source: Some("/nowhere/fonts/Pacifico-Regular.woff2"),
     kind: AssetKind::Font,
 }];
 

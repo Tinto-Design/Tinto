@@ -87,7 +87,7 @@ fn tinto_nsh_runs_that_binary_and_warns_naming_the_pin_it_replaces() {
         assert_eq!(
             prepared.warnings.trim(),
             format!(
-                "tinto: TINTO_NSH={} replaces the project's nsh c5e83119beb7",
+                "tinto: TINTO_NSH={} replaces the project's nsh a464c2c00a5d",
                 built.display()
             ),
             "{command}: the warning comes with every command"
@@ -113,11 +113,11 @@ fn tinto_nsh_runs_that_binary_and_warns_naming_the_pin_it_replaces() {
 fn an_empty_tinto_nsh_is_no_replacement() {
     let home = Workspace::empty();
     let app = Workspace::fixture("nsh-fork-app");
-    home.write("tinto-home/nsh/c5e83119beb7/nsh/bin/nsh", "#!");
+    home.write("tinto-home/nsh/a464c2c00a5d/nsh/bin/nsh", "#!");
     tinto_cli::nsh::store::Store::at(home.path("tinto-home/nsh"))
         .complete(&tinto_cli::nsh::store::Receipt {
             version: 1,
-            id: "c5e83119beb7".into(),
+            id: "a464c2c00a5d".into(),
             kind: tinto_cli::nsh::store::Kind::Distribution,
             url: "u".into(),
             reference: None,
@@ -134,7 +134,7 @@ fn an_empty_tinto_nsh_is_no_replacement() {
     let prepared = run_prepare(&app_args(&["build"]), &app.root, &machine);
     assert_eq!(
         prepared.launch.program,
-        home.path("tinto-home/nsh/c5e83119beb7/nsh/bin/nsh")
+        home.path("tinto-home/nsh/a464c2c00a5d/nsh/bin/nsh")
     );
     assert!(prepared.warnings.is_empty(), "{}", prepared.warnings);
     assert_eq!(prepared.nsh_step, [true]);
@@ -247,7 +247,7 @@ fn tinto_nsh_path_prints_the_replacement_with_the_warning() {
     let warning = String::from_utf8_lossy(&output.stderr);
     assert!(
         warning.contains(&format!(
-            "tinto: TINTO_NSH={} replaces the project's nsh c5e83119beb7",
+            "tinto: TINTO_NSH={} replaces the project's nsh a464c2c00a5d",
             app.path("nsh-dev").display()
         )),
         "{warning}"

@@ -13,7 +13,7 @@ use std::sync::Arc;
 use futures::FutureExt as _;
 use futures::StreamExt as _;
 use futures::channel::mpsc::unbounded;
-use nsh_core::element::{Screen, Stack, stack};
+use nsh_core::element::{NavPage, NavStack, stack};
 use nsh_core::prelude::*;
 use tinto_app::ChangeSubscription;
 use tinto_app::services::navigation::{NavigationEvent, NavigationService, Route};
@@ -77,8 +77,8 @@ fn use_pages(
 /// component's body, under the app's services (its `dyn NavigationService`).
 pub fn navigation_region(
     name: &str,
-    render: impl Fn(&Route) -> Screen + 'static,
-) -> Result<Stack, AppError> {
+    render: impl Fn(&Route) -> NavPage + 'static,
+) -> Result<NavStack, AppError> {
     let navigation = services()?.required_service::<dyn NavigationService>()?;
     let pages = use_pages(&navigation, name)?;
     let region = name.to_owned();

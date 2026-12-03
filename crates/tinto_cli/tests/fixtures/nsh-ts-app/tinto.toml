@@ -1,5 +1,5 @@
 # The nsh this app runs with: it has no Rust crates, so no Cargo.lock names it.
 [nsh]
 git = "https://github.com/dXnSix/nsh"
-tag = "nshx-0.7.2-2"
-commit = "c5e83119beb780beb743cc06c531c175ab2808b1"
+tag = "nshx-0.8.0-2"
+commit = "a464c2c00a5d2e1f4fe569dbd79f2d47b17d37c2"

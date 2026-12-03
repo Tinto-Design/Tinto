@@ -503,7 +503,7 @@ fn on_a_host_setup_cannot_install_for_the_pinned_nsh_is_still_ensured() {
     .to_string();
     let text = String::from_utf8(out).expect("UTF-8");
     assert!(text.contains("prerequisites not checked"), "{text}");
-    assert!(error.contains("nsh nshx-0.7.2-2 (c5e8311)"), "{error}");
+    assert!(error.contains("nsh nshx-0.8.0-2 (a464c2c)"), "{error}");
     assert!(
         error.contains("`tinto nshx install -C /work/app`") && !error.contains("tinto setup"),
         "the command that works on this host: {error}"
@@ -538,7 +538,7 @@ fn the_pinned_nsh_installs_without_asking_like_any_silent_step() {
     let text = String::from_utf8(out).expect("UTF-8");
     assert!(
         text.contains(
-            "tinto: installing missing prerequisites: nsh nshx-0.7.2-2 (c5e8311) (default)"
+            "tinto: installing missing prerequisites: nsh nshx-0.8.0-2 (a464c2c) (default)"
         ),
         "{text}"
     );

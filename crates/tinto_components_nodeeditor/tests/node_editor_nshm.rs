@@ -27,7 +27,7 @@ fn crate_manifest_and_nsh_json_are_valid_nshm() {
         serde_json::from_str(include_str!("../nsh.json")).expect("valid nsh.json");
     assert_eq!(nsh_json["name"], "tinto_components_nodeeditor");
     assert_eq!(nsh_json["version"], env!("CARGO_PKG_VERSION"));
-    assert_eq!(nsh_json["nsh"], "^0.7");
+    assert_eq!(nsh_json["nsh"], "^0.8");
     let entry = nsh_json["exports"]["tinto_components_nodeeditor"]
         .as_str()
         .expect("exports.tinto_components_nodeeditor");

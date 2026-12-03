@@ -20,7 +20,7 @@ use tinto_cli::nsh::store::{Kind, Receipt, Store};
 use tinto_cli::project::Pins;
 use tinto_cli::setup::{Cx, FakeMachine, PlanEnv, Set};
 
-const ID: &str = "c5e83119beb7";
+const ID: &str = "a464c2c00a5d";
 
 fn app_args(argv: &[&str]) -> AppArgs {
     let mut full = vec!["tinto", "app"];
@@ -60,10 +60,10 @@ fn installed(home: &Workspace) -> PathBuf {
             version: 1,
             id: ID.into(),
             kind: Kind::Distribution,
-            url: "https://github.com/dXnSix/nsh/releases/download/nshx-0.7.2-2/nsh-macos-arm64.tar.gz"
+            url: "https://github.com/dXnSix/nsh/releases/download/nshx-0.8.0-2/nsh-macos-arm64.tar.gz"
                 .into(),
-            reference: Some("nshx-0.7.2-2".into()),
-            commit: Some("c5e83119beb780beb743cc06c531c175ab2808b1".into()),
+            reference: Some("nshx-0.8.0-2".into()),
+            commit: Some("a464c2c00a5d2e1f4fe569dbd79f2d47b17d37c2".into()),
             nsh: "0.2.0".into(),
             cli: "nsh/bin/nsh".into(),
             installed: "2026-10-24T01:30:00Z".into(),
@@ -290,7 +290,7 @@ fn a_pin_that_is_not_installed_names_the_setup_command() {
     .expect_err("not installed")
     .to_string();
     assert!(
-        error.contains("nsh nshx-0.7.2-2 (c5e8311) is not installed"),
+        error.contains("nsh nshx-0.8.0-2 (a464c2c) is not installed"),
         "{error}"
     );
     assert!(error.contains("tinto setup"), "{error}");

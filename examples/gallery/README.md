@@ -37,7 +37,7 @@ exports (`Glyph`, Tinto's TS classes) come from `tinto-gallery/native`.
 
 ## Run it
 
-From `Tinto/`, with the `tinto` this repository builds (it runs the nsh the project pins, `nshx-0.7.2-2`,
+From `Tinto/`, with the `tinto` this repository builds (it runs the nsh the project pins, `nshx-0.8.0-2`,
 and installs it the first time):
 
 ```sh

@@ -1,7 +1,7 @@
 {
   "name": "tinto_components_nodeeditor",
   "version": "0.13.1",
-  "nsh": "^0.7",
+  "nsh": "^0.8",
   "exports": {
     "tinto_components_nodeeditor": "src/index.tsx"
   }
