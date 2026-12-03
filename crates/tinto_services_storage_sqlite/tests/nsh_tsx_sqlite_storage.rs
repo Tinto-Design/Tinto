@@ -178,7 +178,12 @@ setTimeout(async () => {{
     await history.bindTargetScope("doc", "main");
     HistoryProbe.edit(services, 7);
     lines.push(`hist-undo-${{history.canUndo("main")}}`);
-    const histKeys = await kv.keys("tinto.history");
+    // The history saves behind its changes, so the scope's key comes a moment after the edit.
+    let histKeys = await kv.keys("tinto.history");
+    for (let tries = 0; histKeys.length === 0 && tries < 200; tries++) {{
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      histKeys = await kv.keys("tinto.history");
+    }}
     lines.push(`hist-keys-${{histKeys.join(",")}}`);
   }} catch (error) {{
     lines.push(`threw ${{error}}`);
