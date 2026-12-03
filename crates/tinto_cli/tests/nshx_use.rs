@@ -692,6 +692,38 @@ fn latest_takes_the_fork_s_newest_nshx_tag_and_its_version() {
 }
 
 #[test]
+fn a_tag_moves_nsh_s_own_crates_and_leaves_the_icon_crates_their_versions() {
+    let workspace = Workspace::empty();
+    project(&workspace);
+    let manifest = MANIFEST.replace(
+        "nsh-core = \"0.5.0\"\n",
+        "nsh-core = \"0.5.0\"\nnsh-theme = \"0.5.0\"\nnsh-platform-tui = \"0.5.0\"\n\
+         nsh-icon = \"0.2\"\nnsh-icon-phosphor = { version = \"0.2.2\" }\n",
+    );
+    workspace.write("app/Cargo.toml", &manifest);
+    let mut out = Vec::new();
+    use_in(
+        &mut locking_at("nshx-0.6.0-2", workspace.path("app/Cargo.lock")),
+        &workspace.path("app"),
+        &workspace.root,
+        "nshx-0.6.0-2",
+        &mut out,
+    )
+    .expect("use the tag");
+    assert_eq!(
+        workspace.read("app/Cargo.toml"),
+        manifest
+            .replace("nshx-0.5.0-4", "nshx-0.6.0-2")
+            .replace("\"0.5.0\"", "\"0.6.0\"")
+    );
+    let said = String::from_utf8(out).expect("UTF-8");
+    assert!(
+        said.contains("moved 3 NSH version requirements to 0.6.0"),
+        "{said}"
+    );
+}
+
+#[test]
 fn the_newest_nshx_tag_orders_by_version_then_build_number() {
     assert_eq!(newest_nshx(LISTING).as_deref(), Some("nshx-0.6.0-2"));
     assert_eq!(

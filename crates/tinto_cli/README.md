@@ -363,7 +363,8 @@ relative to that file (never an absolute one), with a comment keeping what it wa
 (`nshx-0.5.0-8`) and relocks, and `tinto nshx use latest` at the fork's newest `nshx-*` tag (by NSH
 version, then build number). The project's NSH version requirements follow: one the new NSH does not
 meet moves to the checkout crate's version, or to the version the tag names (`nshx-0.6.0-2` is NSH
-0.6.0), so going back to the old tag moves it back. In Tinto's own repository a new tag also moves the
+0.6.0), so going back to the old tag moves it back. The icon crates (`nsh-icon`,
+`nsh-icon-phosphor`) are released on their own and keep theirs. In Tinto's own repository a new tag also moves the
 default pin and every tracked file that names it, the way a pin bump does (`CHANGELOG.md`,
 `.agentx/` and the command's own tests keep theirs): the tag, also percent-encoded in a lock source,
 the commit, and, for a tag of another NSH version, that version where it goes with the pin (nsh's
