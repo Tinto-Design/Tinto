@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
 use tinto_app::services::platform::ColorScheme;
 use tinto_app::services::theme::ColorModeChoice;
-use serde::{Deserialize, Serialize};
 
 use crate::provider::LookTableCompiler;
 
@@ -79,12 +79,7 @@ impl fmt::Debug for LookCompilers {
 
 impl PartialEq for LookCompilers {
     fn eq(&self, other: &Self) -> bool {
-        self.0.len() == other.0.len()
-            && self
-                .0
-                .iter()
-                .zip(&other.0)
-                .all(|(a, b)| Arc::ptr_eq(a, b))
+        self.0.len() == other.0.len() && self.0.iter().zip(&other.0).all(|(a, b)| Arc::ptr_eq(a, b))
     }
 }
 

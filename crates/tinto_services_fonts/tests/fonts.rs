@@ -9,16 +9,16 @@ use std::sync::{Arc, Mutex};
 use futures::FutureExt as _;
 use futures::executor::block_on;
 use futures::future::BoxFuture;
+use serde_json::json;
 use tinto_app::di::{ServiceValidationProblem, StartupInitializationContext};
 use tinto_app::services::assets::{AssetCatalog, AssetService};
 use tinto_app::services::fonts::{
     FontDiagnosticCode, FontService, FontServiceError, RegisteredFontFace, ResolvedFontAlias,
 };
 use tinto_app::testing::FakeAssets;
-use tinto_app::{AppBuildError, TintoAppBuilder, ServiceProvider, ServiceValidationError};
+use tinto_app::{AppBuildError, ServiceProvider, ServiceValidationError, TintoAppBuilder};
 use tinto_services_fonts::testing::{FontRegistrar, add_fonts_with};
 use tinto_services_fonts::{FontAppBuilderExt as _, FontOptions};
-use serde_json::json;
 
 /// Reads "family:<name>" data as a font of that family, and refuses anything else.
 #[derive(Default)]

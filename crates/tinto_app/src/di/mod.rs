@@ -12,10 +12,10 @@ mod thread_bound;
 mod validation;
 
 pub use key::{ErasedService, RuntimeKey, ServiceKey};
-pub use tinto_app_macros::AppService;
 pub use ready::{DIReady, DiReady};
 pub use service::AppService;
 pub use thread_bound::{LocalService, ThreadBound, release_orphaned_thread_bound_services};
+pub use tinto_app_macros::AppService;
 
 pub use lifecycle::{
     AsyncInitializable, ServiceTypeList, StartupInitializable, StartupInitializationContext,

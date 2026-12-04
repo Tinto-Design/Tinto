@@ -653,8 +653,10 @@ export default [
 
 #[test]
 fn sections_are_read_and_their_wrong_shapes_refused() {
-    let dir =
-        std::env::temp_dir().join(format!("tinto-meta-sections-refused-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "tinto-meta-sections-refused-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let head = "export default { id: \"button\", title: \"A\", group: \"B\", component: Button,";
     let refused: [(&str, &str, &[&str]); 11] = [

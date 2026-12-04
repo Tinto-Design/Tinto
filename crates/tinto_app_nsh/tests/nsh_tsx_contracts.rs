@@ -21,7 +21,7 @@ use tinto_app_nsh::di::{
     StartupInitializationResult, StartupServiceError, StartupServiceType,
 };
 use tinto_app_nsh::ts::{
-    ContractError, ContractRegistryExt as _, Exception, TintoAppBuilder, ServiceProvider,
+    ContractError, ContractRegistryExt as _, Exception, ServiceProvider, TintoAppBuilder,
 };
 
 /// Why a forecast failed.

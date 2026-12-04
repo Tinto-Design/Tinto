@@ -103,7 +103,10 @@ fn the_set_is_tinto_s_then_the_body_s_exports_and_nothing_else() {
     let own: BTreeSet<String> = exports(&set).difference(&expected).cloned().collect();
     assert_eq!(own.len(), 3, "the body's three exports: {own:?}");
     assert!(own.contains("module Greeter"), "{own:?}");
-    assert!(own.contains("method TintoAppBuilder.addGreeting"), "{own:?}");
+    assert!(
+        own.contains("method TintoAppBuilder.addGreeting"),
+        "{own:?}"
+    );
     assert!(
         own.iter()
             .any(|name| name.starts_with("component ") && name.ends_with("Badge")),

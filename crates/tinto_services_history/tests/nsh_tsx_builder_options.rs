@@ -16,7 +16,7 @@ use tinto_app::services::operations::OperationService;
 use tinto_app::services::storage::KeyValueStore;
 use tinto_app::testing::{FakeKeyValueStore, FakeOperations};
 use tinto_app_nsh::testing;
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceProvider};
+use tinto_app_nsh::ts::{ServiceProvider, TintoAppBuilder};
 use tinto_services_history::HistoryOptions;
 
 struct Fakes;

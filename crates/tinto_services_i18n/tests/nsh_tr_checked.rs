@@ -12,7 +12,7 @@ use futures::executor::block_on;
 use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, EngineConfig, LocalEngine, MountSink};
 use tinto_app::services::i18n::I18nService;
-use tinto_app_nsh::{TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services};
+use tinto_app_nsh::{ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services};
 use tinto_services_i18n::I18nAppBuilderExt as _;
 use tinto_services_i18n::checked::tr;
 

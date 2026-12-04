@@ -313,7 +313,9 @@ pub fn classify(source: &str, version: &str) -> Result<Source> {
         });
     }
     let Some(git) = source.strip_prefix("git+") else {
-        bail!("NSH comes from {source}, which tinto cannot install: only git and crates.io sources");
+        bail!(
+            "NSH comes from {source}, which tinto cannot install: only git and crates.io sources"
+        );
     };
     let (location, commit) = git
         .split_once('#')

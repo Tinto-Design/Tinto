@@ -19,11 +19,11 @@ use nsh_core::{
     prelude::*,
 };
 use nsh_engine::{App, Engine, EngineConfig, MountSink};
-use tinto_app_nsh::{
-    AppState, DevToolsOptions, TintoAppBuilder, StartAppBuilderExt as _, app_state, start_devtools,
-};
 use serde_json::json;
 use support::hub::Hub;
+use tinto_app_nsh::{
+    AppState, DevToolsOptions, StartAppBuilderExt as _, TintoAppBuilder, app_state, start_devtools,
+};
 
 static URL: Mutex<String> = Mutex::new(String::new());
 /// Whether the root mounts the layer.

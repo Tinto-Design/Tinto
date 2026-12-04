@@ -418,7 +418,8 @@ fn the_record_is_updated_right_after_the_rename_and_a_failed_create_resumes() {
         "{changes:?}"
     );
     assert!(
-        changes[0].starts_with("create --tty=false --name=tinto") && changes[0].contains("--cpus=6"),
+        changes[0].starts_with("create --tty=false --name=tinto")
+            && changes[0].contains("--cpus=6"),
         "{changes:?}"
     );
     assert_eq!(changes[1], "start --tty=false tinto");
@@ -429,7 +430,11 @@ fn the_record_is_updated_right_after_the_rename_and_a_failed_create_resumes() {
             .find("lima", "tinto")
             .is_some_and(|g| !g.retired && g.ubuntu == "24.04")
     );
-    assert!(record.find("lima", "tinto-22.04").is_some_and(|g| g.retired));
+    assert!(
+        record
+            .find("lima", "tinto-22.04")
+            .is_some_and(|g| g.retired)
+    );
 }
 
 #[test]
@@ -647,7 +652,10 @@ fn wsl_installs_the_pinned_distribution_next_to_the_old_one_and_stops_for_the_fi
         yes.asked,
         ["Create Ubuntu-24.04 with Ubuntu 24.04 next to Ubuntu-22.04?"]
     );
-    assert!(out.contains("/home/dev/Tinto"), "dirty clones listed: {out}");
+    assert!(
+        out.contains("/home/dev/Tinto"),
+        "dirty clones listed: {out}"
+    );
     let install = runner
         .lines()
         .iter()
@@ -704,7 +712,8 @@ fn wsl_continues_on_a_rerun_restores_the_clones_and_retires_the_old_entry() {
         "{clone}"
     );
     assert!(
-        scripts.contains(&"cd \"$HOME/Tinto\" && \"$HOME/.tinto/bin/tinto\" setup --web".to_string()),
+        scripts
+            .contains(&"cd \"$HOME/Tinto\" && \"$HOME/.tinto/bin/tinto\" setup --web".to_string()),
         "{scripts:?}"
     );
     assert!(out.contains("tinto wsl remove Ubuntu-22.04"), "{out}");
@@ -769,7 +778,10 @@ fn check_over_an_interrupted_migration_prints_the_plan_and_records_nothing() {
     let (result, out) = setup_lima(&request(false, true), &machine, &mut runner, None);
 
     result.expect("--check");
-    assert!(out.contains("A migration of tinto was interrupted"), "{out}");
+    assert!(
+        out.contains("A migration of tinto was interrupted"),
+        "{out}"
+    );
     assert!(!out.contains("now runs Ubuntu"), "{out}");
     assert!(
         limactl_lines(&runner)

@@ -134,14 +134,14 @@ pub fn parse_look_json(json: &str) -> Result<LookDocument, String> {
             return Err("component key in `components` must not be empty".to_owned());
         }
         let Some(rules_arr) = rules_val.as_array() else {
-            return Err(format!("component `{raw_key}` must map to an array of rules"));
+            return Err(format!(
+                "component `{raw_key}` must map to an array of rules"
+            ));
         };
         let mut parsed_rules = Vec::with_capacity(rules_arr.len());
         for (idx, rule_val) in rules_arr.iter().enumerate() {
             let Some(rule_obj) = rule_val.as_object() else {
-                return Err(format!(
-                    "rule #{idx} for `{raw_key}` must be a JSON object"
-                ));
+                return Err(format!("rule #{idx} for `{raw_key}` must be a JSON object"));
             };
             let mut when = BTreeMap::new();
             if let Some(when_val) = rule_obj.get("when") {
@@ -437,7 +437,9 @@ pub fn resolve_typography(expr: &LookValueExpr, tokens: &Tokens) -> Option<Typog
                     Member::Value(nsh_theme::LineHeight::Px(v)) => {
                         Some(LineHeight::Points(Points(*v as f32)))
                     }
-                    Member::Reference(name) => tokens.number(name).map(|v| LineHeight::Points(px(v))),
+                    Member::Reference(name) => {
+                        tokens.number(name).map(|v| LineHeight::Points(px(v)))
+                    }
                     _ => None,
                 }) {
                     out = out.with_line_height(lh);

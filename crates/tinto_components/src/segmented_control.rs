@@ -314,45 +314,55 @@ impl Default for SegmentedControlLook {
 impl SegmentedControlLook {
     /// Sensible neutral default look for `query` when no workspace look provider is installed.
     pub fn neutral_default(query: SegmentedControlQuery) -> Self {
-        let (height, inner_height, inner_inset, inset, content_gap, item_gap, radius, inner_radius, text, text_selected) =
-            match query.size {
-                ComponentSize::Small => (
-                    28.0,
-                    22.0,
-                    2.0,
-                    8.0,
-                    6.0,
-                    2.0,
-                    6.0,
-                    4.0,
-                    neutral::typo(12.0, 16.0, 400.0),
-                    neutral::typo(12.0, 16.0, 600.0),
-                ),
-                ComponentSize::Default => (
-                    32.0,
-                    26.0,
-                    2.0,
-                    12.0,
-                    6.0,
-                    2.0,
-                    6.0,
-                    4.0,
-                    neutral::typo(13.0, 18.0, 400.0),
-                    neutral::typo(13.0, 18.0, 600.0),
-                ),
-                ComponentSize::Large => (
-                    36.0,
-                    30.0,
-                    2.0,
-                    14.0,
-                    8.0,
-                    4.0,
-                    8.0,
-                    6.0,
-                    neutral::typo(14.0, 20.0, 400.0),
-                    neutral::typo(14.0, 20.0, 600.0),
-                ),
-            };
+        let (
+            height,
+            inner_height,
+            inner_inset,
+            inset,
+            content_gap,
+            item_gap,
+            radius,
+            inner_radius,
+            text,
+            text_selected,
+        ) = match query.size {
+            ComponentSize::Small => (
+                28.0,
+                22.0,
+                2.0,
+                8.0,
+                6.0,
+                2.0,
+                6.0,
+                4.0,
+                neutral::typo(12.0, 16.0, 400.0),
+                neutral::typo(12.0, 16.0, 600.0),
+            ),
+            ComponentSize::Default => (
+                32.0,
+                26.0,
+                2.0,
+                12.0,
+                6.0,
+                2.0,
+                6.0,
+                4.0,
+                neutral::typo(13.0, 18.0, 400.0),
+                neutral::typo(13.0, 18.0, 600.0),
+            ),
+            ComponentSize::Large => (
+                36.0,
+                30.0,
+                2.0,
+                14.0,
+                8.0,
+                4.0,
+                8.0,
+                6.0,
+                neutral::typo(14.0, 20.0, 400.0),
+                neutral::typo(14.0, 20.0, 600.0),
+            ),
+        };
         let track_bg = if query.disabled {
             neutral::disabled_bg()
         } else {

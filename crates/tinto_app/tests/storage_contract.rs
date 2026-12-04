@@ -7,11 +7,11 @@
 use std::sync::Arc;
 
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::ContractFailure;
 use tinto_app::services::storage::{KeyValueStore, StorageCapabilities, StorageError};
 use tinto_app::testing::FakeKeyValueStore;
 use tinto_app::{AppBuilder as _, TintoAppBuilder};
-use serde::{Deserialize, Serialize};
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 struct Theme {

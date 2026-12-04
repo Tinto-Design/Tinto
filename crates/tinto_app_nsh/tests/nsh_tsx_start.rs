@@ -18,7 +18,7 @@ use tinto_app_nsh::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState,
 };
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceProvider};
+use tinto_app_nsh::ts::{ServiceProvider, TintoAppBuilder};
 use tinto_app_nsh::{AppService, ReadyAppBuilderExt as _, ReadyError, ServiceAppBuilderExt as _};
 
 static NEXT: AtomicUsize = AtomicUsize::new(1);

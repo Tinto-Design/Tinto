@@ -2,9 +2,9 @@
 //! (ported from the GPUI-era Tinto's DI tests).
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use tinto_app::prelude::*;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
+use tinto_app::prelude::*;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

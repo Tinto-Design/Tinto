@@ -181,8 +181,10 @@ fn path_without_install_on_a_missing_pin_exits_1_with_the_setup_command() {
         .code(1)
         .stdout(predicate::str::is_empty())
         .stderr(
-            contains("nsh nshx-0.8.0-2 (a464c2c) is not installed")
-                .and(contains(format!("cd {} && tinto setup", app.root.display()))),
+            contains("nsh nshx-0.8.0-2 (a464c2c) is not installed").and(contains(format!(
+                "cd {} && tinto setup",
+                app.root.display()
+            ))),
         );
     assert!(
         !home.path("tinto-home/nsh").join(ID).exists(),

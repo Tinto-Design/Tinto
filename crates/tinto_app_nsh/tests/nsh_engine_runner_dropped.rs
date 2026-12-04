@@ -14,7 +14,7 @@ use crossbeam_channel::Sender;
 use nsh_core::{ApproxTextEngine, MountBatch, prelude::*};
 use nsh_engine::{App, Engine, EngineConfig, MountSink};
 use tinto_app_nsh::{
-    AppState, EngineRunner, TintoAppBuilder, StartAppBuilderExt as _, app_services, app_state,
+    AppState, EngineRunner, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 
 /// The surface's runner, once the app is ready.

@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use futures::FutureExt as _;
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::ContractFailure;
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationError, OperationEvent, OperationMetadata,
@@ -17,7 +18,6 @@ use tinto_app::services::operations::{
 };
 use tinto_app::testing::FakeOperations;
 use tinto_app::{AppBuilder as _, TintoAppBuilder};
-use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 struct Set(u32);

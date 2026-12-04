@@ -12,9 +12,9 @@ mod support;
 use nsh_core::element::Root;
 use nsh_core::prelude::*;
 use nsh_engine::App;
+use support::{Running, Screen};
 use tinto_components::button::button;
 use tinto_components::slot::{slot, warned};
-use support::{Running, Screen};
 
 /// A card whose footer slot shows its own default content until the app passes one.
 #[derive(Debug, Clone, PartialEq, Props)]

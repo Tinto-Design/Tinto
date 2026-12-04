@@ -4,14 +4,14 @@
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
 use futures::executor::block_on;
-use tinto_app::configuration::ConfigurationError;
-use tinto_app::di::{StartupInitializationContext, StartupInitializationError};
-use tinto_app::{
-    Configuration, Options, OptionsError, TintoAppBuilder, ServiceProvider, ServiceResolutionError,
-};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::sync::{Arc, Mutex};
+use tinto_app::configuration::ConfigurationError;
+use tinto_app::di::{StartupInitializationContext, StartupInitializationError};
+use tinto_app::{
+    Configuration, Options, OptionsError, ServiceProvider, ServiceResolutionError, TintoAppBuilder,
+};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

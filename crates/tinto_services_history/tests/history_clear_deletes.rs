@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use futures::FutureExt as _;
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::AppBuilder as _;
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::history::{HistoryScopeId, HistoryService};
@@ -17,9 +18,8 @@ use tinto_app::services::operations::{
 };
 use tinto_app::services::storage::KeyValueStore;
 use tinto_app::testing::{FakeKeyValueStore, FakeOperations};
-use tinto_app::{TintoAppBuilder, ServiceProvider};
+use tinto_app::{ServiceProvider, TintoAppBuilder};
 use tinto_services_history::{HISTORY_BUCKET, HistoryAppBuilderExt};
-use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Deserialize, Serialize)]
 struct Set(u64);

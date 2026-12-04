@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 
 use clap::Parser;
+use semver::Version;
 use tinto_cli::cli::{Cli, Command, SelfCommand};
 use tinto_cli::update::{Backend, Refresher, run_with_refresh};
-use semver::Version;
 
 fn v(text: &str) -> Version {
     Version::parse(text).expect("version")

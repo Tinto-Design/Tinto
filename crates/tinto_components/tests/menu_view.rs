@@ -15,11 +15,11 @@ use nsh_core::keymap::Modifiers;
 use nsh_core::prelude::*;
 use nsh_core::{ContextMenuEvent, EventKind, EventPayload, MountItem, NodeId, PressEvent};
 use nsh_engine::App;
+use support::{Running, rgba};
 use tinto_components::menu::{
     MenuItemLook, MenuItemQuery, MenuItemVariant, PopupLook, SeparatorLook, context_menu, menu,
     menu_item, menu_separator,
 };
-use support::{Running, rgba};
 
 #[derive(Clone)]
 struct ProbeSnapshot {

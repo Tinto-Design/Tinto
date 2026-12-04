@@ -1,8 +1,8 @@
 //! `release`: what a release is called, how releases compare and where a release's installer
 //! lives (whether a release is published is `tests/release_probe.rs`).
 
-use tinto_cli::release::{Direction, Release, installer_url_for, parse};
 use semver::Version;
+use tinto_cli::release::{Direction, Release, installer_url_for, parse};
 
 fn release(text: &str) -> Release {
     parse(text).expect("a release name")

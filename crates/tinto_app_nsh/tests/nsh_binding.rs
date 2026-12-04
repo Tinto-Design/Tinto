@@ -16,7 +16,9 @@ use dxn_reactive::{Command, Signal as VmSignal};
 use nsh_core::element::Registry;
 use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, Bundle, Engine, EngineConfig, LocalEngine, MountSink};
-use tinto_app_nsh::{Observable, ReactiveCommand, use_command, use_list, use_reactive, use_two_way};
+use tinto_app_nsh::{
+    Observable, ReactiveCommand, use_command, use_list, use_reactive, use_two_way,
+};
 
 struct ChannelSink(Sender<MountBatch>);
 

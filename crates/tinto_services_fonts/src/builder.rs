@@ -14,7 +14,7 @@ use tinto_app_nsh::ts::{TintoAppBuilder, record};
 use crate::nsh_registrar::NshFontRegistrar;
 use crate::options_ts::FontOptions as TsFontOptions;
 use crate::registrar::FontRegistrar;
-use crate::service::{TintoFonts, Registering};
+use crate::service::{Registering, TintoFonts};
 use crate::{FONT_CONFIG_PATH, FontOptions};
 
 /// What an app registering Tinto's font service without an asset service is told.

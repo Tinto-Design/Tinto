@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use tinto_cli::update::{Backend, InstallSource, Standing, classify, compare, run_with};
 use semver::Version;
+use tinto_cli::update::{Backend, InstallSource, Standing, classify, compare, run_with};
 
 fn v(text: &str) -> Version {
     Version::parse(text).expect("version")
@@ -146,7 +146,10 @@ fn a_tinto_without_a_receipt_is_told_how_to_update_and_left_alone() {
         ("/work/Tinto/target/release/tinto", "development build"),
         (r"C:\work\tinto\target\debug\tinto.exe", "development build"),
         ("/home/dev/.cargo/bin/tinto", "installed with cargo"),
-        ("/opt/tools/tinto", "not installed by the release installers"),
+        (
+            "/opt/tools/tinto",
+            "not installed by the release installers",
+        ),
     ] {
         let mut backend = Fake::new("0.2.0", false, exe);
 

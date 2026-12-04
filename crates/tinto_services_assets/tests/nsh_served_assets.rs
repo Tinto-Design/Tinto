@@ -14,7 +14,7 @@ use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, Assets, EngineConfig, LocalEngine, MountSink};
 use tinto_app::services::assets::{AssetKind, AssetService};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 use tinto_services_assets::AssetAppBuilderExt as _;
 

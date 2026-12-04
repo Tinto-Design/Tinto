@@ -6,15 +6,15 @@
 use std::sync::{Arc, Mutex};
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::input_map::*;
 use tinto_app::services::storage::KeyValueStore;
 use tinto_app::testing::{FakeInputMap, FakeKeyValueStore};
-use tinto_app::{AppBuilder as _, TintoAppBuilder, ServiceProvider};
+use tinto_app::{AppBuilder as _, ServiceProvider, TintoAppBuilder};
 use tinto_services_input_map::{
     INPUT_MAP_STORAGE_BUCKET, InputMapAppBuilderExt as _, InputMapOptions,
 };
-use serde_json::json;
 
 /// `builder` with a key-value store, which the input map requires.
 fn with_store(mut builder: TintoAppBuilder) -> TintoAppBuilder {

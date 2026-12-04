@@ -10,7 +10,9 @@ use tinto_app::services::logging::{LoggingError, LoggingService as Logging, Logg
 use tinto_app::{ChangeSubscription, StateCell};
 use tinto_app_nsh::ts::{Listeners, ServiceClass, json};
 
-tinto_app_nsh::contract_nsh!(tinto_app::services::logging::LoggingService as LoggingServiceContract);
+tinto_app_nsh::contract_nsh!(
+    tinto_app::services::logging::LoggingService as LoggingServiceContract
+);
 
 /// Log severity threshold and entry level in TS.
 pub const LOG_LEVEL: TsAlias = TsAlias {

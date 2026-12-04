@@ -29,8 +29,8 @@ use nsh_core::JsonValue;
 use nsh_core::element::desktop::{QUIT_TIMEOUT, on_app_quit};
 use nsh_core::element::reactive::create_root;
 use nsh_core::prelude::*;
-use tinto_app::{ChangeSubscription, EventStream, StateCell};
 use serde::Serialize;
+use tinto_app::{ChangeSubscription, EventStream, StateCell};
 
 /// What runs on the engine's thread for a change made on another thread.
 type Job = Box<dyn FnOnce() + Send>;

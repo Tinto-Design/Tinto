@@ -15,12 +15,12 @@ fn now<F: Future>(call: F) -> F::Output {
 mod service_contracts {
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationApplyStatus, OperationEvent,
         OperationOrigin, OperationTargetHandler, OperationTargetId, OperationTransactionMode,
     };
     use tinto_services_operations::testing::operations;
-    use serde::{Deserialize, Serialize};
 
     use super::now;
 
@@ -269,12 +269,12 @@ mod registration {
 mod published_state {
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationOrigin, OperationTargetHandler,
         OperationTargetId,
     };
     use tinto_services_operations::testing::operations;
-    use serde::{Deserialize, Serialize};
 
     use super::now;
 
@@ -335,11 +335,11 @@ mod published_state {
 mod target_handles {
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationApplyStatus, OperationOrigin,
         OperationRecord, OperationTargetHandle, OperationTargetHandler, OperationTargetId,
     };
-    use serde::{Deserialize, Serialize};
 
     #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
     struct Set(u32);

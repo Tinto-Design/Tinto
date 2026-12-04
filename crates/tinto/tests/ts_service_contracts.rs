@@ -20,6 +20,7 @@ use std::sync::{Arc, Mutex};
 use futures::executor::block_on;
 use nsh_core::JsonValue;
 use nsh_core::prelude::*;
+use serde::{Deserialize, Serialize};
 use tinto::app::services::application_configuration::{
     ApplicationConfiguration, ApplicationConfigurationService, LayoutDirection,
 };
@@ -42,7 +43,6 @@ use tinto::app::services::storage::KeyValueStore;
 use tinto::app::services::suspension::SuspensionService;
 use tinto::app_nsh::ts::ServiceProvider;
 use tinto::prelude::Registry;
-use serde::{Deserialize, Serialize};
 
 /// The font the TS asset service serves.
 const PACIFICO: &[u8] =

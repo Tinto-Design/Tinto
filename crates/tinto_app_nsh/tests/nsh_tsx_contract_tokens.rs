@@ -13,8 +13,8 @@ use std::sync::Arc;
 use futures::future::BoxFuture;
 use nsh_core::prelude::*;
 use tinto_app_nsh::ts::{
-    ContractError, ContractRegistryExt as _, Exception, TintoAppBuilder, ServiceClass,
-    ServiceProvider,
+    ContractError, ContractRegistryExt as _, Exception, ServiceClass, ServiceProvider,
+    TintoAppBuilder,
 };
 use tinto_app_nsh::{AppBuilder as _, StateCell};
 

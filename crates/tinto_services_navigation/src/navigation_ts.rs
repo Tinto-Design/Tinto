@@ -5,11 +5,11 @@ use std::sync::Arc;
 use futures::future::BoxFuture;
 use nsh_core::JsonValue;
 use nsh_core::prelude::*;
+use serde::Serialize;
 use tinto_app::services::navigation::{
     NavigationError, NavigationEvent, NavigationService as Navigation,
 };
 use tinto_app_nsh::ts::{Listeners, ServiceClass, json};
-use serde::Serialize;
 
 use crate::region_ts::NavigationRegion;
 

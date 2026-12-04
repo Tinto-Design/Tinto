@@ -17,7 +17,7 @@ use std::thread;
 use futures::executor::block_on;
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::sqlite::{SQLiteStorage, SqlError, SqlMigration, SqlStatement, SqlValue};
-use tinto_app::{TintoAppBuilder, ServiceProvider};
+use tinto_app::{ServiceProvider, TintoAppBuilder};
 use tinto_services_sqlite::{SQLiteAppBuilderExt as _, WebVfsMode};
 
 fn temp_dir(label: &str) -> PathBuf {

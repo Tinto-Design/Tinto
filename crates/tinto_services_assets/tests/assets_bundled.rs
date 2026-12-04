@@ -7,12 +7,12 @@
 use std::sync::Arc;
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::TintoAppBuilder;
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::assets::*;
 use tinto_services_assets::AssetAppBuilderExt as _;
 use tinto_services_assets::testing::{self, MemoryAssetReader};
-use serde_json::json;
 
 fn start(reader: MemoryAssetReader, bundled: &[&str], packages: &[&str]) -> Arc<dyn AssetService> {
     let mut builder = testing::add_assets_with(

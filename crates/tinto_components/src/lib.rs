@@ -68,9 +68,7 @@ pub mod prelude {
         Combobox, ComboboxElement, ComboboxEvent, ComboboxItem, ComboboxLook, ComboboxProps,
         ComboboxQuery, combobox,
     };
-    pub use crate::dialog::{
-        Dialog, DialogElement, DialogEvent, DialogLook, DialogProps, dialog,
-    };
+    pub use crate::dialog::{Dialog, DialogElement, DialogEvent, DialogLook, DialogProps, dialog};
     pub use crate::hover_card::{
         HoverCard, HoverCardElement, HoverCardEvent, HoverCardLook, HoverCardProps, hover_card,
     };

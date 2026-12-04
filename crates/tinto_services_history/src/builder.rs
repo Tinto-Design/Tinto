@@ -16,7 +16,7 @@ use crate::options_ts::{HistoryOptions as TsHistoryOptions, HistoryStep};
 
 use crate::journal_store::{HistoryJournalStore, JournalStore};
 use crate::key_value_store::KeyValueHistoryStore;
-use crate::service::{TintoHistory, Starting};
+use crate::service::{Starting, TintoHistory};
 use crate::store::HistoryStore;
 use crate::timer::{HISTORY_CONFIG_PATH, HistoryOptions, HistoryTimer};
 use tinto_app_nsh::EngineRunner;

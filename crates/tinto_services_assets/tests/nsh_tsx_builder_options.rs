@@ -69,7 +69,8 @@ fn the_options_class_and_add_assets_are_declared() {
     ] {
         assert!(ts.contains(declared), "no `{declared}` in\n{ts}");
     }
-    let method = "addAssets(configure?: ((options: AssetOptions) => void) | null): TintoAppBuilder;";
+    let method =
+        "addAssets(configure?: ((options: AssetOptions) => void) | null): TintoAppBuilder;";
     let at = ts
         .find(method)
         .unwrap_or_else(|| panic!("no `{method}` in\n{ts}"));

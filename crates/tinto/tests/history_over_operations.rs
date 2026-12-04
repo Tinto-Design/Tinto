@@ -9,15 +9,15 @@
 use std::sync::{Arc, Mutex};
 
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto::app::di::StartupInitializationContext;
 use tinto::app::services::history::{HistoryEvent, HistoryScopeId, HistoryService};
 use tinto::app::services::operations::{
     DomainOperation, OperationApplyResult, OperationOrigin, OperationService,
     OperationTargetHandler, OperationTargetId, OperationTransactionMode,
 };
-use tinto::app::{TintoAppBuilder, ServiceProvider};
+use tinto::app::{ServiceProvider, TintoAppBuilder};
 use tinto::prelude::*;
-use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 struct Set(u64);

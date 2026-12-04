@@ -20,6 +20,7 @@ use futures::executor::block_on;
 use futures::future::BoxFuture;
 use nsh_core::element::Registry;
 use nsh_core::prelude::*;
+use serde::{Deserialize, Serialize};
 use tinto::app::services::application_configuration::ApplicationConfigurationService;
 use tinto::app::services::assets::{AssetCatalog, AssetService};
 use tinto::app::services::fonts::{FontService, FontState};
@@ -45,7 +46,6 @@ use tinto::app_nsh::ts::ServiceProvider as TsServiceProvider;
 use tinto::prelude::*;
 use tinto::services::fonts::testing::{FontRegistrar, add_fonts_with};
 use tinto::services::input_map::INPUT_MAP_STORAGE_BUCKET;
-use serde::{Deserialize, Serialize};
 
 /// Whether `a` and `b` are the same object.
 fn same<T: ?Sized, U: ?Sized>(a: &Arc<T>, b: &Arc<U>) -> bool {

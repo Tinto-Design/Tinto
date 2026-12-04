@@ -413,7 +413,8 @@ fn a_tinto_app_depends_on_tinto_at_this_tinto_s_tag_and_holds_its_classes() {
     }
     let entry = read("App.tsx");
     assert!(
-        entry.contains("import { DevLayer, KeyValueStore, TintoAppBuilder } from \"hello/native\";"),
+        entry
+            .contains("import { DevLayer, KeyValueStore, TintoAppBuilder } from \"hello/native\";"),
         "{entry}"
     );
     assert!(entry.contains("new TintoAppBuilder()"), "{entry}");

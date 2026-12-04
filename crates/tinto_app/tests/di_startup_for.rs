@@ -5,10 +5,10 @@
 
 use futures::FutureExt;
 use futures::future::LocalBoxFuture;
-use tinto_app::prelude::*;
-use tinto_app::services::platform::{PlatformInfoService, PlatformSnapshot};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use tinto_app::prelude::*;
+use tinto_app::services::platform::{PlatformInfoService, PlatformSnapshot};
 
 type Log = Arc<Mutex<Vec<&'static str>>>;
 

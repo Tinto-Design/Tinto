@@ -530,10 +530,17 @@ fn the_pinned_nsh_installs_without_asking_like_any_silent_step() {
     let mut asked = Vec::new();
     let result = {
         let mut cx = Cx::new(&env, &mut runner, &machine, &mut path);
-        ensure_plan(&plan, "tinto setup", &batch(), &mut cx, &mut out, &mut |q| {
-            asked.push(q.to_string());
-            false
-        })
+        ensure_plan(
+            &plan,
+            "tinto setup",
+            &batch(),
+            &mut cx,
+            &mut out,
+            &mut |q| {
+                asked.push(q.to_string());
+                false
+            },
+        )
     };
     let text = String::from_utf8(out).expect("UTF-8");
     assert!(

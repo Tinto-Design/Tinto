@@ -23,7 +23,7 @@ use tinto_app::services::assets::{AssetCatalog, AssetService};
 use tinto_app::services::theme::{ColorModeChoice, ThemeError, ThemeService};
 use tinto_app::testing::{FakeAssets, add_host_fakes};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 use tinto_components::button::{ButtonLook, ButtonQuery, ButtonVariant, button};
 use tinto_components::theme::ComponentSize;

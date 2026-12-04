@@ -22,7 +22,9 @@ use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
 };
-use tinto_app::services::storage::{Result, SecureKeyValueStore, StorageCapabilities, StorageError};
+use tinto_app::services::storage::{
+    Result, SecureKeyValueStore, StorageCapabilities, StorageError,
+};
 use tinto_app_nsh::EngineRunner;
 use tinto_sqlite_engine::validate_database_name;
 use wasm_bindgen::JsCast as _;

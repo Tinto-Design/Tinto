@@ -8,12 +8,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::services::application_configuration::*;
 use tinto_app::services::platform::{PlatformInfoService, PlatformSnapshot};
 use tinto_app::testing::{FakeApplicationConfiguration, FakePlatform};
-use tinto_app::{AppBuilder as _, Configuration, TintoAppBuilder, ServiceProvider};
+use tinto_app::{AppBuilder as _, Configuration, ServiceProvider, TintoAppBuilder};
 use tinto_services_application_configuration::ApplicationConfigurationAppBuilderExt as _;
-use serde_json::json;
 
 fn build(
     configure: impl Fn(&mut ApplicationConfiguration) + Send + Sync + 'static,

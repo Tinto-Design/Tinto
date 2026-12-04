@@ -8,14 +8,15 @@ mod support;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use nsh_core::Color;
 use nsh_core::color::{Hsla, rgb};
 use nsh_core::element::description::SetDescription;
 use nsh_core::element::{
     Root, ScopeModifiers, provide_look_provider, scope_tokens, set_look_provider,
 };
 use nsh_core::prelude::*;
-use nsh_core::Color;
 use nsh_engine::App;
+use support::Running;
 use tinto_components::button::{ButtonLook, ButtonQuery, ButtonVariant, button};
 use tinto_components::combobox::{ComboboxLook, ComboboxQuery};
 use tinto_components::dialog::DialogLook;
@@ -29,7 +30,6 @@ use tinto_components::select::{SelectLook, SelectQuery};
 use tinto_components::slot::SlotLook;
 use tinto_components::theme::{ComponentSize, TintoLookProvider, look_schemas};
 use tinto_components::tree::{TreeLook, TreeQuery};
-use support::Running;
 
 #[test]
 fn neutral_defaults_are_legible_and_non_zero() {
@@ -48,7 +48,11 @@ fn neutral_defaults_are_legible_and_non_zero() {
                     assert_eq!(ButtonQuery::from_index(idx), q);
 
                     let look = ButtonLook::neutral_default(q);
-                    assert!(look.height >= 28.0 && look.height <= 36.0, "{q:?}: {}", look.height);
+                    assert!(
+                        look.height >= 28.0 && look.height <= 36.0,
+                        "{q:?}: {}",
+                        look.height
+                    );
                     assert!(look.radius >= 4.0, "{q:?}: {}", look.radius);
                     assert!(look.text.size.0 >= 12.0, "{q:?}: {:?}", look.text);
                 }
@@ -126,7 +130,11 @@ fn look_schemas_are_complete_and_exported_in_set_description() {
     assert_eq!(names, expected);
     for schema in &schemas {
         assert_eq!(schema.library, tinto_components::SPECIFIER);
-        assert!(!schema.fields.is_empty(), "{} has no fields", schema.component);
+        assert!(
+            !schema.fields.is_empty(),
+            "{} has no fields",
+            schema.component
+        );
     }
 
     let desc = SetDescription::from(tinto_components::set());
@@ -275,9 +283,7 @@ fn theme_scope_direct_token_resolution() {
         .theme(SCOPE_THEME)
         .look_provider::<dyn TintoLookProvider>(Arc::new(ScopeAwareProvider));
     let mut app = Running::start(App::Rust(root));
-    assert!(app.wait(|s| {
-        s.button("OuterBtn").is_some() && s.button("DarkBtn").is_some()
-    }));
+    assert!(app.wait(|s| { s.button("OuterBtn").is_some() && s.button("DarkBtn").is_some() }));
 
     let s = &app.screen;
     // Outer button reads light brand-btn (#2563eb); ThemeScope dark button reads #f59e0b.

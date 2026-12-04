@@ -1,7 +1,7 @@
 //! Tinto's navigation options.
 
-use tinto_app::services::navigation::NavigationHistoryMode;
 use serde::{Deserialize, Serialize};
+use tinto_app::services::navigation::NavigationHistoryMode;
 
 use crate::routes::RouteDefinition;
 

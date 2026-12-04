@@ -482,8 +482,9 @@ fn an_app_without_a_cargo_workspace_is_recorded_by_its_directory_and_updated() {
         text.contains("base: nsh nshx-0.8.0-2 (a464c2c) (tinto.toml)"),
         "--update reads the recorded app's pin: {text}"
     );
-    let keep = tinto_cli::nsh::kept_ids(&mut Runner::print(), &machine, &host(Os::Linux, Arch::X64))
-        .expect("pins read");
+    let keep =
+        tinto_cli::nsh::kept_ids(&mut Runner::print(), &machine, &host(Os::Linux, Arch::X64))
+            .expect("pins read");
     assert_eq!(
         keep,
         [ID],

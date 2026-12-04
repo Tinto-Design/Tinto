@@ -21,8 +21,8 @@ use tinto_app_nsh::di::{
     StartupInitializationResult, StartupInitializationState,
 };
 use tinto_app_nsh::{
-    AppError, AppService, AppState, TintoAppBuilder, ServiceAppBuilderExt as _, ServiceProvider,
-    StartAppBuilderExt as _, app_services, app_state,
+    AppError, AppService, AppState, ServiceAppBuilderExt as _, ServiceProvider,
+    StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(1);

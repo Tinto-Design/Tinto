@@ -12,10 +12,10 @@ mod support;
 
 use std::time::Duration;
 
-use tinto_devtools_protocol::{NodeLine, TreeResult, codes};
 use serde_json::{Value, json};
 use support::app::{serial, start};
 use support::hub::Hub;
+use tinto_devtools_protocol::{NodeLine, TreeResult, codes};
 
 fn tree(hub: &mut Hub, params: Value) -> TreeResult {
     serde_json::from_value(hub.ask("tree", params).unwrap()).unwrap()

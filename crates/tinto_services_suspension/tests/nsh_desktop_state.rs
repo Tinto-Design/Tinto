@@ -14,7 +14,7 @@ use nsh_engine::{App, EngineConfig, Environment, LocalEngine, MountSink};
 use tinto_app::services::suspension::{SuspensionEventKind, SuspensionService, WindowActivity};
 use tinto_app::testing::add_host_fakes;
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 use tinto_services_suspension::SuspensionAppBuilderExt as _;
 

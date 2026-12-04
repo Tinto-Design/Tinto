@@ -33,7 +33,9 @@ fn r(text: &str) -> Release {
 }
 
 fn installer(version: &str) -> String {
-    format!("https://github.com/Tinto-Design/Tinto/releases/download/v{version}/tinto-cli-installer.sh")
+    format!(
+        "https://github.com/Tinto-Design/Tinto/releases/download/v{version}/tinto-cli-installer.sh"
+    )
 }
 
 fn parse(args: &[&str]) -> Result<SetupArgs, clap::Error> {

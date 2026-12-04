@@ -20,6 +20,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use futures::FutureExt as _;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use sqlite_wasm_rs::WasmOsCallback;
+use sqlite_wasm_vfs::relaxed_idb::{RelaxedIdbCfgBuilder, install as install_relaxed_idb_vfs};
+use sqlite_wasm_vfs::sahpool::{OpfsSAHPoolCfgBuilder, install as install_opfs_sahpool_vfs};
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
@@ -29,9 +32,6 @@ use tinto_app::services::sqlite::{
     SqlStatement, SqlValue,
 };
 use tinto_sqlite_engine::validate_database_name;
-use sqlite_wasm_rs::WasmOsCallback;
-use sqlite_wasm_vfs::relaxed_idb::{RelaxedIdbCfgBuilder, install as install_relaxed_idb_vfs};
-use sqlite_wasm_vfs::sahpool::{OpfsSAHPoolCfgBuilder, install as install_opfs_sahpool_vfs};
 
 use crate::migrations::validate_migrations;
 use crate::options::{DEFAULT_DATABASE_NAME, SQLiteStorageOptions, WebVfsMode};
@@ -47,10 +47,10 @@ mod ffi {
     use std::ffi::{CStr, CString, c_char, c_int, c_void};
     use std::ptr;
 
+    use sqlite_wasm_rs as raw;
     use tinto_app::services::sqlite::{
         Result as SqlResult, SqlError, SqlExecResult, SqlRow, SqlValue,
     };
-    use sqlite_wasm_rs as raw;
 
     /// Owned SQLite database connection on `wasm32`.
     pub(super) struct WebConnection {

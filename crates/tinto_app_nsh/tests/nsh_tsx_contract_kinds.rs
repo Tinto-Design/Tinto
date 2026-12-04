@@ -10,9 +10,9 @@ mod headless;
 use std::sync::{Arc, Mutex};
 
 use nsh_core::prelude::*;
+use serde::{Deserialize, Serialize};
 use tinto_app_nsh::ts::{ContractError, ContractRegistryExt as _, Exception, ServiceProvider};
 use tinto_app_nsh::{EventStream, StateCell};
-use serde::{Deserialize, Serialize};
 
 /// Why loading a theme failed.
 #[derive(Debug)]

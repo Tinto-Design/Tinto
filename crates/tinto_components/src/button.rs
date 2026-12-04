@@ -341,7 +341,9 @@ impl ButtonLook {
         let none = Hsla::default();
         let (height, inset, gap, radius, adornment, text) = match query.size {
             ComponentSize::Small => (28.0, 10.0, 6.0, 5.0, 14.0, neutral::typo(12.0, 16.0, 600.0)),
-            ComponentSize::Default => (32.0, 12.0, 8.0, 6.0, 18.0, neutral::typo(13.0, 18.0, 600.0)),
+            ComponentSize::Default => {
+                (32.0, 12.0, 8.0, 6.0, 18.0, neutral::typo(13.0, 18.0, 600.0))
+            }
             ComponentSize::Large => (36.0, 16.0, 8.0, 8.0, 20.0, neutral::typo(14.0, 20.0, 600.0)),
         };
         let (bg, bg_hover, bg_active, fg, fg_hover) = match query.variant {

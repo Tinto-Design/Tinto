@@ -4,11 +4,11 @@
 
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, pending, poll_fn, ready};
-use tinto_app::prelude::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::Poll;
 use std::time::Duration;
+use tinto_app::prelude::*;
 
 type Log = Arc<Mutex<Vec<String>>>;
 

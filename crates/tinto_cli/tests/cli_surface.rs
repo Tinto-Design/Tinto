@@ -29,7 +29,12 @@ fn os(values: &[&str]) -> Vec<OsString> {
 
 #[test]
 fn help_lists_exactly_the_eleven_commands_with_one_line_each() {
-    let output = tinto().arg("--help").assert().success().get_output().clone();
+    let output = tinto()
+        .arg("--help")
+        .assert()
+        .success()
+        .get_output()
+        .clone();
     let help = String::from_utf8(output.stdout).expect("help is UTF-8");
 
     let entries: Vec<&str> = help

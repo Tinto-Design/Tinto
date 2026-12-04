@@ -273,8 +273,10 @@ fn flags_with_a_migration_size_the_new_vm_and_the_old_one_is_never_edited() {
 #[test]
 fn flags_that_are_not_given_keep_the_old_vms_size_and_a_writable_home_flag_is_added() {
     let config = tempfile::tempdir().expect("temp dir");
-    let machine = mac_machine(config.path(), OLD_RECORD)
-        .with_text("/x/tinto/lima.yaml", "mounts:\n- location: \"/Users/dev\"\n");
+    let machine = mac_machine(config.path(), OLD_RECORD).with_text(
+        "/x/tinto/lima.yaml",
+        "mounts:\n- location: \"/Users/dev\"\n",
+    );
     let mut runner = Lab::new(&[("tinto", "Running", "22.04")]).runner();
     let vm = VmFlags {
         home_writable: true,
@@ -374,7 +376,8 @@ fn a_first_run_that_made_the_vm_and_then_failed_leaves_it_recorded_and_removable
     // ... so `tinto lima remove tinto` knows it.
     let mut runner = lab.runner();
     let mut out = Vec::new();
-    let recorded = std::fs::read_to_string(config.path().join("tinto/guests.json")).expect("record");
+    let recorded =
+        std::fs::read_to_string(config.path().join("tinto/guests.json")).expect("record");
     let machine = mac_machine(config.path(), &recorded);
     remove_guest(
         GuestKind::Lima,

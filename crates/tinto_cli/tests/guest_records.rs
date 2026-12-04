@@ -201,7 +201,10 @@ fn a_finished_run_records_the_guests_own_ubuntu_version() {
     );
 
     let file = read_guests_at(&dir.path().join("tinto/guests.json")).expect("reads");
-    assert_eq!(file.find("lima", "tinto").expect("recorded").ubuntu, "24.04");
+    assert_eq!(
+        file.find("lima", "tinto").expect("recorded").ubuntu,
+        "24.04"
+    );
     assert_eq!(
         runner.specs()[0].program,
         "limactl",
@@ -765,7 +768,10 @@ fn an_unreadable_guest_version_keeps_what_the_record_says() {
         &mut silent,
     );
     let file = read_guests_at(&dir.path().join("tinto/guests.json")).expect("reads");
-    assert_eq!(file.find("lima", "tinto").expect("recorded").ubuntu, "22.04");
+    assert_eq!(
+        file.find("lima", "tinto").expect("recorded").ubuntu,
+        "22.04"
+    );
 }
 
 #[test]

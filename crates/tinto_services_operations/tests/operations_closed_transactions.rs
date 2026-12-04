@@ -8,13 +8,13 @@ use std::future::Future;
 use std::sync::{Arc, Mutex};
 
 use futures::FutureExt as _;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationError, OperationEvent, OperationOrigin,
     OperationRecord, OperationService, OperationTargetHandler, OperationTargetId,
     OperationTransactionMode,
 };
 use tinto_services_operations::testing::operations;
-use serde::{Deserialize, Serialize};
 
 /// What `call` answered: Tinto's operation service answers at once.
 fn now<F: Future>(call: F) -> F::Output {

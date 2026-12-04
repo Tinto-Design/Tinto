@@ -109,7 +109,9 @@ impl ContextService {
     /// up.
     pub fn enter(&self, context: String, cx: CallCx) -> Result<Stop, String> {
         if let Some(tinto) = &self.tinto {
-            let token = tinto.push_sync(context).map_err(|error| error.to_string())?;
+            let token = tinto
+                .push_sync(context)
+                .map_err(|error| error.to_string())?;
             let weak = Arc::downgrade(tinto);
             return Ok(Stop::new(move || {
                 if let Some(tinto) = weak.upgrade() {
@@ -587,7 +589,8 @@ impl CommandService {
     pub fn register(&self, descriptor: CommandDescriptorArg) -> Result<Stop, String> {
         let Some(tinto) = &self.tinto else {
             return Err(
-                "command registration requires Tinto's command service (`addCommands()`)".to_owned(),
+                "command registration requires Tinto's command service (`addCommands()`)"
+                    .to_owned(),
             );
         };
         let definition = CommandDefinition {

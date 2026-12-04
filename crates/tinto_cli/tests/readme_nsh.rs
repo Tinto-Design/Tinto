@@ -6,10 +6,10 @@
 use std::path::{Path, PathBuf};
 
 use clap::CommandFactory;
+use serde_json::json;
 use tinto_cli::cli::Cli;
 use tinto_cli::project::pins::{DEFAULTS, PinSource, Pins};
 use tinto_cli::project::{Discovery, Project};
-use serde_json::json;
 
 fn read(relative: &str) -> String {
     std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(relative))

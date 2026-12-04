@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use ::nsh_core::element::Registry;
 use ::nsh_core::prelude::*;
-use ::tinto_app_nsh::ts::{Listeners, TintoAppBuilder, ServiceClass, ServiceClassRegistryExt as _};
+use ::tinto_app_nsh::ts::{Listeners, ServiceClass, ServiceClassRegistryExt as _, TintoAppBuilder};
 use ::tinto_app_nsh::{AppBuilder as _, ChangeSubscription, StateCell};
 
 /// The greeting: a text, published as it changes.

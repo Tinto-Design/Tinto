@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use nsh_core::prelude::*;
 use tinto_app::di::ThreadBound;
-use tinto_app::{TintoAppBuilder, ReadyAppBuilderExt as _, ReadyError};
+use tinto_app::{ReadyAppBuilderExt as _, ReadyError, TintoAppBuilder};
 
 use crate::di::provider_ts::{ServiceProvider, root_of};
 

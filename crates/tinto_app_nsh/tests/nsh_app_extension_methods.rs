@@ -9,7 +9,7 @@ mod headless;
 
 use nsh_core::prelude::*;
 use tinto_app_nsh::ts::ServiceProvider;
-use tinto_app_nsh::{AppService, TintoAppBuilder, ServiceAppBuilderExt as _};
+use tinto_app_nsh::{AppService, ServiceAppBuilderExt as _, TintoAppBuilder};
 
 /// A forecast the extension registers.
 #[derive(AppService)]

@@ -11,8 +11,8 @@ mod support;
 
 use nsh_core::element::{Registry, declarations};
 use nsh_core::prelude::*;
-use tinto_components::slot::warned;
 use support::{Screen, Tsx};
+use tinto_components::slot::warned;
 
 /// A trigger the app passes, which the view makes a disclosure: presses on it flip `open`.
 #[derive(Debug, Clone, PartialEq, Props)]

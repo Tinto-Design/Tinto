@@ -2,16 +2,16 @@ use crate::journal::HistoryJournalV2;
 use crate::store::{HistoryStore, HistoryStoreError};
 use futures::FutureExt as _;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use std::collections::HashMap;
+use std::future::poll_fn;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
+use std::task::{Poll, Waker};
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
 };
 use tinto_app::services::history::HistoryScopeId;
 use tinto_app::services::storage::KeyValueStore;
-use std::collections::HashMap;
-use std::future::poll_fn;
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
-use std::task::{Poll, Waker};
 
 /// The bucket of the app's [`KeyValueStore`] that [`KeyValueHistoryStore`] keeps journals in.
 pub const HISTORY_BUCKET: &str = "tinto.history";

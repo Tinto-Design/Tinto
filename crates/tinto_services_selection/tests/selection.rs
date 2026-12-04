@@ -11,7 +11,7 @@ use tinto_app::services::selection::{
     SelectionAreaId, SelectionService, SelectionState, SelectionStatus,
 };
 use tinto_app::testing::{FakeNavigation, FakeSelection};
-use tinto_app::{AppBuildError, AppBuilder as _, TintoAppBuilder, ServiceValidationError};
+use tinto_app::{AppBuildError, AppBuilder as _, ServiceValidationError, TintoAppBuilder};
 use tinto_services_selection::SelectionAppBuilderExt as _;
 
 fn selected(characters: usize) -> SelectionStatus {

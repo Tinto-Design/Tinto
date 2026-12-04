@@ -2,9 +2,9 @@
 //! keys and key identity, alongside typed services.
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use tinto_app::prelude::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Weak};
+use tinto_app::prelude::*;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

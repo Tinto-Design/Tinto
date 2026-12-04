@@ -221,7 +221,10 @@ fn removing_the_current_guest_says_setup_creates_it_again() {
         None,
     );
     result.expect("removed");
-    assert!(out.contains("`tinto setup --wsl` creates it again"), "{out}");
+    assert!(
+        out.contains("`tinto setup --wsl` creates it again"),
+        "{out}"
+    );
 }
 
 #[test]

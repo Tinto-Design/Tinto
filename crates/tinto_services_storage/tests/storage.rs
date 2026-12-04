@@ -6,12 +6,12 @@
 use std::sync::Arc;
 
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::storage::{KeyValueStore, StorageError};
 use tinto_app::testing::FakeKeyValueStore;
 use tinto_app::{AppBuilder as _, TintoAppBuilder};
 use tinto_services_storage::{InMemoryKeyValueStore, StorageAppBuilderExt as _};
-use serde::{Deserialize, Serialize};
 
 #[derive(Debug, PartialEq, Serialize, Deserialize)]
 struct Draft {

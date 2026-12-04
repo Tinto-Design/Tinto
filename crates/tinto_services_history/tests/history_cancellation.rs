@@ -17,6 +17,7 @@ use std::time::{Duration, Instant};
 use futures::FutureExt as _;
 use futures::executor::block_on;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use serde::{Deserialize, Serialize};
 use tinto_app::AppBuilder as _;
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
@@ -29,11 +30,10 @@ use tinto_app::services::operations::{
     OperationTargetHandler, OperationTargetId,
 };
 use tinto_app::testing::FakeOperations;
-use tinto_app::{EventStream, TintoAppBuilder, StateCell};
+use tinto_app::{EventStream, StateCell, TintoAppBuilder};
 use tinto_services_history::{
     HistoryAppBuilderExt, HistoryJournalV2, HistoryStore, HistoryStoreError, InMemoryHistoryStore,
 };
-use serde::{Deserialize, Serialize};
 
 const WAIT: Duration = Duration::from_secs(5);
 

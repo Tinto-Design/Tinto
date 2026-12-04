@@ -12,7 +12,7 @@ use std::sync::Arc;
 use nsh_core::prelude::*;
 use tinto_app_nsh::AppBuilder as _;
 use tinto_app_nsh::testing;
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceClass, ServiceClassRegistryExt as _, record};
+use tinto_app_nsh::ts::{ServiceClass, ServiceClassRegistryExt as _, TintoAppBuilder, record};
 
 /// The stand-in crate's service: forecasts for its cities.
 pub struct Weather {

@@ -8,12 +8,12 @@ use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 
 use futures::FutureExt as _;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationEvent, OperationOrigin, OperationState,
     OperationTargetHandler, OperationTargetId,
 };
 use tinto_services_operations::testing::operations;
-use serde::{Deserialize, Serialize};
 
 const THREADS: usize = 8;
 const TARGETS: usize = 16;

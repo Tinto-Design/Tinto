@@ -1,8 +1,8 @@
 //! Configuration options for [`crate::SQLiteAppBuilderExt`].
 
+use serde::{Deserialize, Serialize};
 use tinto_app::services::sqlite::{SqlError, SqlMigration};
 use tinto_sqlite_engine::validate_database_name;
-use serde::{Deserialize, Serialize};
 
 use crate::migrations::validate_migrations;
 

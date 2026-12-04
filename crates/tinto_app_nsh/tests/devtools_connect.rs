@@ -15,8 +15,8 @@ use crossbeam_channel::{Receiver, Sender};
 use nsh_core::{ApproxTextEngine, MountBatch, prelude::*};
 use nsh_engine::{App, EngineConfig, LocalEngine, MountSink};
 use tinto_app_nsh::{
-    AppState, ConfigurationAppBuilderExt as _, DevToolsOptions, TintoAppBuilder,
-    StartAppBuilderExt as _, app_state, start_devtools,
+    AppState, ConfigurationAppBuilderExt as _, DevToolsOptions, StartAppBuilderExt as _,
+    TintoAppBuilder, app_state, start_devtools,
 };
 use tinto_devtools_protocol::{self as proto, Route};
 use tungstenite::Message;

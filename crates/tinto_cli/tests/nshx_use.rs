@@ -16,8 +16,8 @@ use tinto_cli::nsh::status_in;
 use tinto_cli::nsh::store::Store;
 use tinto_cli::nsh::switch::{
     PinText, Target, WAS, base_of, checkout_line, crate_version, move_default, moved_text,
-    newest_nshx, tinto_default, relative_path, rewrite_patch, rewrite_requirements, tag_line,
-    tag_version, target, use_in,
+    newest_nshx, relative_path, rewrite_patch, rewrite_requirements, tag_line, tag_version, target,
+    tinto_default, use_in,
 };
 use tinto_cli::project::pins::DEFAULTS;
 

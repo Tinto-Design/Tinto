@@ -323,9 +323,9 @@ fn off_macos_the_ios_set_reports_that_it_does_not_apply() {
         let ios: Vec<_> = plan.steps.iter().filter(|s| s.set == Set::Ios).collect();
         assert_eq!(ios.len(), 1, "one informational step on {os:?}");
         let env = env(os, false, None);
-        let mut path = UserPath::Windows(Box::new(tinto_cli::host::path_env::MemoryPathStore::new(
-            None,
-        )));
+        let mut path = UserPath::Windows(Box::new(
+            tinto_cli::host::path_env::MemoryPathStore::new(None),
+        ));
         let mut cx = Cx::new(&env, &mut runner, &machine, &mut path);
         let probed = (ios[0].probe)(&mut cx);
         assert!(

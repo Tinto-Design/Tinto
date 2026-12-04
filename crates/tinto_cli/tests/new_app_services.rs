@@ -202,7 +202,10 @@ fn tinto_features(manifest: &str) -> Vec<String> {
 
 #[test]
 fn the_dependency_line_lists_the_features_beyond_the_defaults() {
-    assert_eq!(TINTO_FEATURES, ["theme", "storage", "operations", "history"]);
+    assert_eq!(
+        TINTO_FEATURES,
+        ["theme", "storage", "operations", "history"]
+    );
     assert_eq!(
         tinto_dependency(),
         format!(

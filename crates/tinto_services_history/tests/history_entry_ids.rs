@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use futures::FutureExt as _;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use serde::{Deserialize, Serialize};
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupServiceType,
@@ -28,7 +29,6 @@ use tinto_services_history::{
     HISTORY_BUCKET, HistoryJournalV2, HistoryStore, HistoryStoreError, HistoryTimer,
     InMemoryHistoryStore, KeyValueHistoryStore,
 };
-use serde::{Deserialize, Serialize};
 
 const WAIT: Duration = Duration::from_secs(5);
 

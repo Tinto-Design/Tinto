@@ -404,7 +404,10 @@ fn the_guest_version_and_dirty_clones_are_read_from_the_guest() {
 fn status_and_compaction_read_the_neutral_and_the_legacy_clones_file() {
     let script = status_script();
     assert!(script.contains(CLONES_FILE), "{script}");
-    assert!(script.contains("$HOME/.config/tinto/wsl-clones"), "{script}");
+    assert!(
+        script.contains("$HOME/.config/tinto/wsl-clones"),
+        "{script}"
+    );
     assert_eq!(LEGACY_CLONES_FILE, "$HOME/.config/tinto/wsl-clones");
 }
 

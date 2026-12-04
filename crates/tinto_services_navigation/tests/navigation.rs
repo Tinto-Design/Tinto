@@ -24,10 +24,10 @@ mod lifecycle {
     use std::sync::{Arc, Mutex};
 
     use futures::executor::block_on;
+    use serde_json::json;
     use tinto_app::services::navigation::{
         NavigationArgs, NavigationDirection, NavigationRequest, RoutingStatus,
     };
-    use serde_json::json;
 
     use super::navigation;
 
@@ -443,11 +443,11 @@ mod service {
 }
 
 mod registration {
+    use serde_json::json;
+    use std::sync::{Arc, Mutex};
     use tinto_app::services::navigation::NavigationService;
     use tinto_app::{AppBuilder as _, TintoAppBuilder};
     use tinto_services_navigation::{NavigationAppBuilderExt, NavigationOptions, RouteDefinition};
-    use serde_json::json;
-    use std::sync::{Arc, Mutex};
 
     #[test]
     fn add_navigation_binds_the_section_then_configures_in_code()

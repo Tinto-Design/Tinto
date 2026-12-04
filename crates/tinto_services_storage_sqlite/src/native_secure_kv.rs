@@ -13,7 +13,9 @@ use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
 };
-use tinto_app::services::storage::{Result, SecureKeyValueStore, StorageCapabilities, StorageError};
+use tinto_app::services::storage::{
+    Result, SecureKeyValueStore, StorageCapabilities, StorageError,
+};
 use tinto_app_nsh::EngineRunner;
 use tinto_sqlite_engine::rusqlite::{OptionalExtension as _, params};
 use tinto_sqlite_engine::{CheckpointMode, CheckpointResult, SqliteEngine, SqliteEngineConfig};

@@ -6,12 +6,12 @@
 use std::sync::Arc;
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::TintoAppBuilder;
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::assets::*;
 use tinto_services_assets::testing::{self, AssetReader, MemoryAssetReader};
 use tinto_services_assets::{AssetByteCache, AssetOptions, AssetValidationPolicy};
-use serde_json::json;
 
 const APP_MANIFEST: &str = r#"
 files = ["fonts/Inter.woff2", "locales/en.json", "themes/dark.json"]
@@ -358,9 +358,10 @@ fn add_assets_binds_options_and_loads_the_catalog_on_start() {
 fn add_assets_replaces_another_asset_service() {
     use tinto_services_assets::AssetAppBuilderExt as _;
 
-    let builder = tinto_app::testing::add_host_fakes(TintoAppBuilder::new()).add_assets(|options| {
-        options.package("app");
-    });
+    let builder =
+        tinto_app::testing::add_host_fakes(TintoAppBuilder::new()).add_assets(|options| {
+            options.package("app");
+        });
     // The host's fakes leave the registered service alone.
     let services = tinto_app::testing::add_host_fakes(builder).build().unwrap();
     let assets = services.required_service::<dyn AssetService>().unwrap();

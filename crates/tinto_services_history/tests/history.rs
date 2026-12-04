@@ -22,12 +22,12 @@ mod service_contracts {
     use super::now;
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::history::HistoryScopeId;
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationOrigin, OperationTargetHandler,
         OperationTargetId,
     };
-    use serde::{Deserialize, Serialize};
 
     #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
     struct SetValue {
@@ -359,11 +359,14 @@ mod scope_lifecycle {
 
     use futures::FutureExt as _;
     use futures::future::{BoxFuture, LocalBoxFuture};
+    use serde::{Deserialize, Serialize};
     use tinto_app::di::{
         AsyncInitializable, StartupInitializable, StartupInitializationContext,
         StartupInitializationResult, StartupServiceType,
     };
-    use tinto_app::services::history::{HistoryError, HistoryEvent, HistoryScopeId, HistoryService};
+    use tinto_app::services::history::{
+        HistoryError, HistoryEvent, HistoryScopeId, HistoryService,
+    };
     use tinto_app::services::operations::{
         DomainOperation, MAX_OPERATION_PAYLOAD_BYTES, OperationApplyResult, OperationError,
         OperationOrigin, OperationRecord, OperationTargetHandler, OperationTargetId,
@@ -372,7 +375,6 @@ mod scope_lifecycle {
     use tinto_services_history::{
         HistoryJournalV2, HistoryStore, HistoryStoreError, InMemoryHistoryStore,
     };
-    use serde::{Deserialize, Serialize};
 
     const WAIT: Duration = Duration::from_secs(5);
 
@@ -1411,6 +1413,8 @@ mod scope_lifecycle {
 
 mod persistence {
     use super::now;
+    use serde::{Deserialize, Serialize};
+    use std::sync::{Arc, Mutex};
     use tinto_app::services::history::HistoryScopeId;
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationOrigin, OperationRecord,
@@ -1420,8 +1424,6 @@ mod persistence {
         HistoryJournalError, HistoryJournalV2, HistoryLimits, HistoryStore, InMemoryHistoryStore,
         enforce,
     };
-    use serde::{Deserialize, Serialize};
-    use std::sync::{Arc, Mutex};
 
     #[derive(Clone, Deserialize, Serialize)]
     struct Set {
@@ -1536,8 +1538,10 @@ mod persistence {
         let restarted_target = Arc::new(ValueTarget::with_value(7));
         now(restarted_operations.register_handler(target_id.clone(), restarted_target.clone()))
             .unwrap();
-        let restarted_history =
-            tinto_services_history::testing::history_with_store(restarted_operations, store.clone());
+        let restarted_history = tinto_services_history::testing::history_with_store(
+            restarted_operations,
+            store.clone(),
+        );
         now(restarted_history.bind_target_scope(target_id, scope.clone())).unwrap();
         assert!(restarted_history.can_undo(&scope));
         assert!(now(restarted_history.undo(scope.clone())).unwrap());
@@ -1549,12 +1553,12 @@ mod receipt_admission {
     use super::now;
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::history::HistoryScopeId;
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationApplyStatus, OperationOrigin,
         OperationTargetHandler, OperationTargetId, OperationTransactionMode,
     };
-    use serde::{Deserialize, Serialize};
 
     #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
     struct SetValue(i32);
@@ -1626,12 +1630,12 @@ mod fresh_replay {
     use super::now;
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::history::HistoryScopeId;
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationOrigin, OperationTargetHandler,
         OperationTargetId,
     };
-    use serde::{Deserialize, Serialize};
 
     #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
     struct SetValue(i32);
@@ -1688,12 +1692,12 @@ mod multi_window {
     use super::now;
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::services::history::HistoryScopeId;
     use tinto_app::services::operations::{
         DomainOperation, OperationApplyResult, OperationOrigin, OperationTargetHandler,
         OperationTargetId,
     };
-    use serde::{Deserialize, Serialize};
 
     #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
     struct SetValue(i32);
@@ -1807,6 +1811,7 @@ mod legacy_history_reset {
 mod registration {
     use std::sync::{Arc, Mutex};
 
+    use serde::{Deserialize, Serialize};
     use tinto_app::di::StartupInitializationContext;
     use tinto_app::services::history::{HistoryScopeId, HistoryService};
     use tinto_app::services::operations::{
@@ -1816,7 +1821,6 @@ mod registration {
     use tinto_app::testing::FakeOperations;
     use tinto_app::{AppBuilder as _, TintoAppBuilder};
     use tinto_services_history::{HistoryAppBuilderExt, HistoryStore, InMemoryHistoryStore};
-    use serde::{Deserialize, Serialize};
 
     use super::now;
 

@@ -7,14 +7,14 @@
 use std::sync::{Arc, Mutex};
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::di::{ServiceValidationProblem, StartupInitializationContext};
 use tinto_app::services::assets::{AssetCatalog, AssetService};
 use tinto_app::services::i18n::{I18nService, I18nServiceError, MessageFormatter};
 use tinto_app::services::platform::{PlatformInfoService, PlatformSnapshot, TextDirection};
 use tinto_app::testing::{FakeAssets, FakePlatform, add_host_fakes};
-use tinto_app::{AppBuildError, TintoAppBuilder, ServiceProvider, ServiceValidationError};
+use tinto_app::{AppBuildError, ServiceProvider, ServiceValidationError, TintoAppBuilder};
 use tinto_services_i18n::{Args, I18nAppBuilderExt as _, I18nOptions};
-use serde_json::json;
 
 /// The app's assets: its manifest's locale files.
 fn assets() -> Arc<dyn AssetService> {

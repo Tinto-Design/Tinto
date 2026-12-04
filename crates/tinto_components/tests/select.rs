@@ -15,9 +15,9 @@ use nsh_core::{
     ApproxTextEngine, EventKind, EventMask, EventPayload, MountBatch, MountItem, NodeId, ViewKind,
 };
 use nsh_engine::{App, EngineConfig, LocalEngine, MountSink};
+use support::Tsx;
 use tinto_components::select::{SelectOption, SelectValue, select};
 use tinto_components::theme::ComponentSize;
-use support::Tsx;
 
 struct ChannelSink(Sender<MountBatch>);
 

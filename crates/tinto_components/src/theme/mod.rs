@@ -25,9 +25,7 @@ use crate::combobox::{ComboboxLook, ComboboxQuery};
 use crate::dialog::DialogLook;
 use crate::hover_card::HoverCardLook;
 use crate::keymap_editor::KeymapEditorLook;
-use crate::menu::{
-    MenuItemLook, MenuItemQuery, MenuItemVariant, MenuPopupLook, MenuSeparatorLook,
-};
+use crate::menu::{MenuItemLook, MenuItemQuery, MenuItemVariant, MenuPopupLook, MenuSeparatorLook};
 use crate::segmented_control::{SegmentedControlLook, SegmentedControlQuery};
 use crate::select::{SelectLook, SelectQuery};
 use crate::slot::SlotLook;

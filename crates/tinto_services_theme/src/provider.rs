@@ -25,9 +25,7 @@ use tinto_components::combobox::{ComboboxLook, ComboboxQuery};
 use tinto_components::dialog::DialogLook;
 use tinto_components::hover_card::HoverCardLook;
 use tinto_components::keymap_editor::KeymapEditorLook;
-use tinto_components::menu::{
-    MenuItemLook, MenuItemQuery, MenuPopupLook, MenuSeparatorLook,
-};
+use tinto_components::menu::{MenuItemLook, MenuItemQuery, MenuPopupLook, MenuSeparatorLook};
 use tinto_components::segmented_control::{SegmentedControlLook, SegmentedControlQuery};
 use tinto_components::select::{SelectLook, SelectQuery};
 use tinto_components::slot::SlotLook;
@@ -142,13 +140,16 @@ impl ProviderState {
     fn for_scope(&mut self, scoped: &Arc<Tokens>) -> Arc<CompiledLooks> {
         let key = Arc::as_ptr(scoped) as usize;
         if let Some((weak, cached)) = self.scope_cache.get(&key)
-            && weak.upgrade().is_some_and(|existing| Arc::ptr_eq(&existing, scoped))
+            && weak
+                .upgrade()
+                .is_some_and(|existing| Arc::ptr_eq(&existing, scoped))
         {
             return Arc::clone(cached);
         }
         // Prune dead scope entries opportunistically to avoid unbounded growth.
         if self.scope_cache.len() >= 16 {
-            self.scope_cache.retain(|_, (weak, _)| weak.strong_count() > 0);
+            self.scope_cache
+                .retain(|_, (weak, _)| weak.strong_count() > 0);
         }
         let compiled = Arc::new(CompiledLooks::compile(&self.doc, scoped));
         self.scope_cache
@@ -203,10 +204,10 @@ impl CompiledLookProvider {
         set_look_provider::<dyn BaseLookProvider>(Arc::clone(self) as Arc<dyn BaseLookProvider>);
         set_look_provider::<dyn TintoLookProvider>(Arc::clone(self) as Arc<dyn TintoLookProvider>);
         set_look_provider::<dyn BlockEditorLookProvider>(
-            Arc::clone(self) as Arc<dyn BlockEditorLookProvider>,
+            Arc::clone(self) as Arc<dyn BlockEditorLookProvider>
         );
         set_look_provider::<dyn NodeEditorLookProvider>(
-            Arc::clone(self) as Arc<dyn NodeEditorLookProvider>,
+            Arc::clone(self) as Arc<dyn NodeEditorLookProvider>
         );
         self.notify_compilers();
     }
@@ -392,8 +393,10 @@ impl NodeEditorLookProvider for CompiledLookProvider {
 
 fn compile_core(doc: &LookDocument, tokens: &Tokens) -> CoreLook {
     let mut look = CoreLook::from_tokens(tokens);
-    eval_rules(doc.rules_for("nsh/core::Core"), &[], |field, expr| {
-        match field {
+    eval_rules(
+        doc.rules_for("nsh/core::Core"),
+        &[],
+        |field, expr| match field {
             "popover" => {
                 if let Some(c) = resolve_color(expr, tokens) {
                     look.popover = c;
@@ -445,15 +448,17 @@ fn compile_core(doc: &LookDocument, tokens: &Tokens) -> CoreLook {
                 }
             }
             _ => {}
-        }
-    });
+        },
+    );
     look
 }
 
 fn compile_base(doc: &LookDocument, tokens: &Tokens) -> BaseLook {
     let mut look = BaseLook::from_tokens(tokens);
-    eval_rules(doc.rules_for("nsh/base::Base"), &[], |field, expr| {
-        match field {
+    eval_rules(
+        doc.rules_for("nsh/base::Base"),
+        &[],
+        |field, expr| match field {
             "background" => {
                 if let Some(c) = resolve_color(expr, tokens) {
                     look.background = c;
@@ -695,8 +700,8 @@ fn compile_base(doc: &LookDocument, tokens: &Tokens) -> BaseLook {
                 }
             }
             _ => {}
-        }
-    });
+        },
+    );
     look
 }
 
@@ -905,10 +910,7 @@ fn compile_selects(doc: &LookDocument, tokens: &Tokens) -> [SelectLook; SelectQu
     })
 }
 
-fn compile_comboboxes(
-    doc: &LookDocument,
-    tokens: &Tokens,
-) -> [ComboboxLook; ComboboxQuery::COUNT] {
+fn compile_comboboxes(doc: &LookDocument, tokens: &Tokens) -> [ComboboxLook; ComboboxQuery::COUNT] {
     let rules = doc.rules_for("tinto/components::Combobox");
     std::array::from_fn(|idx| {
         let q = ComboboxQuery::from_index(idx);
@@ -1012,8 +1014,11 @@ fn compile_comboboxes(
 }
 
 fn compile_dialog(doc: &LookDocument, tokens: &Tokens) -> DialogLook {
-    compile_single(doc, "tinto/components::Dialog", DialogLook::default(), |look, field, expr| {
-        match field {
+    compile_single(
+        doc,
+        "tinto/components::Dialog",
+        DialogLook::default(),
+        |look, field, expr| match field {
             "scrim" => {
                 if let Some(c) = resolve_color(expr, tokens) {
                     look.scrim = c;
@@ -1085,8 +1090,8 @@ fn compile_dialog(doc: &LookDocument, tokens: &Tokens) -> DialogLook {
                 }
             }
             _ => {}
-        }
-    })
+        },
+    )
 }
 
 fn compile_hover_card(doc: &LookDocument, tokens: &Tokens) -> HoverCardLook {
@@ -1176,10 +1181,7 @@ fn compile_menu(doc: &LookDocument, tokens: &Tokens) -> MenuPopupLook {
     )
 }
 
-fn compile_menu_items(
-    doc: &LookDocument,
-    tokens: &Tokens,
-) -> [MenuItemLook; MenuItemQuery::COUNT] {
+fn compile_menu_items(doc: &LookDocument, tokens: &Tokens) -> [MenuItemLook; MenuItemQuery::COUNT] {
     let rules = doc.rules_for("tinto/components::MenuItem");
     std::array::from_fn(|idx| {
         let q = MenuItemQuery::from_index(idx);

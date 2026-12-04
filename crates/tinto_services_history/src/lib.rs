@@ -50,7 +50,9 @@ pub use options_ts::HistoryOptions as TsHistoryOptions;
 pub use store::{HistoryStore, HistoryStoreError, InMemoryHistoryStore};
 pub use timer::{HISTORY_CONFIG_PATH, HistoryOptions, HistoryTimer};
 
-tinto_app_nsh::contract_nsh!(tinto_app::services::history::HistoryService as HistoryServiceContract);
+tinto_app_nsh::contract_nsh!(
+    tinto_app::services::history::HistoryService as HistoryServiceContract
+);
 
 /// The history's state in TS.
 pub const HISTORY_STATE: TsAlias = TsAlias {
@@ -148,7 +150,8 @@ pub mod testing {
         store: Option<Arc<dyn HistoryStore>>,
     ) -> (Arc<dyn HistoryService>, Box<dyn Fn() + Send + Sync>) {
         let stored = store.is_some();
-        let history = crate::service::TintoHistory::new(operations, store, stored, None, None, true);
+        let history =
+            crate::service::TintoHistory::new(operations, store, stored, None, None, true);
         let poisoned = Arc::clone(&history);
         let poison = move || {
             let history = Arc::clone(&poisoned);

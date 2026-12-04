@@ -436,7 +436,10 @@ fn tinto_cli_s_graph_and_the_lockfile_resolve_to_allowed_sources() {
         let package = packages[id.as_str()];
         let name = package["name"].as_str().unwrap_or("?");
         if package["source"].is_null() {
-            assert_eq!(name, "tinto-cli", "only tinto-cli is built from a local path");
+            assert_eq!(
+                name, "tinto-cli",
+                "only tinto-cli is built from a local path"
+            );
             continue;
         }
         let source = package["source"].as_str().unwrap_or("");

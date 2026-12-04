@@ -25,8 +25,9 @@ struct Targets {
     /// The open transactions' receipts, with the handler that applied each.
     pending: BTreeMap<u64, Vec<(OperationReceipt, OperationTargetHandle)>>,
     #[cfg(feature = "diagnostics")]
-    recent_transactions:
-        std::collections::VecDeque<tinto_app::services::operations::OperationTransactionDiagnostics>,
+    recent_transactions: std::collections::VecDeque<
+        tinto_app::services::operations::OperationTransactionDiagnostics,
+    >,
     #[cfg(feature = "diagnostics")]
     recent_failure_codes: std::collections::VecDeque<String>,
 }

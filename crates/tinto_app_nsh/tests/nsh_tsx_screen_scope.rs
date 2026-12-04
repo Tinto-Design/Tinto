@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use nsh_core::prelude::*;
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceProvider};
+use tinto_app_nsh::ts::{ServiceProvider, TintoAppBuilder};
 use tinto_app_nsh::{
     ActivatableViewModel, AppService, ServiceAppBuilderExt, ViewModelActivator, services,
     use_screen_scope,
