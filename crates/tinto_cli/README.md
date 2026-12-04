@@ -238,7 +238,7 @@ for every retired guest.
 Reports every requirement of the selected sets as present, missing or the wrong version, with the
 version found and the exact fix, plus the desktop session (`interactiveDesktop`) and, from Windows,
 the size of each WSL virtual disk. It shows every pin with its source, the project's nsh among them
-(`nsh  nshx-0.7.2-2 (c5e8311)  project  installed  3.1 GiB`). On macOS it reports Lima (the
+(`nsh  nshx-0.8.0-2 (a464c2c)  project  installed  3.1 GiB`). On macOS it reports Lima (the
 `limactl` version, or missing with `tinto setup --lima`), and on macOS and Windows every guest
 `tinto` manages: state (running, stopped, missing), CPUs, memory and disk, whether the home is
 read-only or writable, the Ubuntu version, whether the guest is current, outdated or retired, and
@@ -319,21 +319,21 @@ in the directory it runs nsh in:
 1. **`Cargo.lock`:** in the project's Cargo workspace (`cargo locate-project --workspace`, or the
    crates `nsh.json` lists under `"rust"` when there is none), every NSH package (NSH's own crates,
    not an app's `nsh-app-*`) has one and the same `source`. Without a lock, `cargo metadata` writes it first, and two sources stop with both
-   named. A git source with a tag (`git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#c5e8311…`)
+   named. A git source with a tag (`git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-2#a464c2c…`)
    installs from that tag's release, a branch or bare commit from source, crates.io's `0.2.0` from
    upstream's `v0.2.0` release, and a path dependency runs that checkout (see below).
 2. **`tinto.toml`:** an app without Rust crates names its nsh in the `[nsh]` table of `tinto.toml`
    beside its `nsh.json` (`git`, `tag` and `commit`, or `version = "0.2.0"` for an upstream
    release). The commit is checked against what the tag gives. An app with both is refused: its
    pin is `Cargo.lock`'s, so remove the table.
-3. **The default:** with neither, `tinto` uses the nsh this release was tested with (`nshx-0.7.2-2`
-   at `c5e8311`) and says so in an app, with the three lines that pin it.
+3. **The default:** with neither, `tinto` uses the nsh this release was tested with (`nshx-0.8.0-2`
+   at `a464c2c`) and says so in an app, with the three lines that pin it.
 
 The project contract (the pins, their sources and the `tinto.toml` table) is in
 [Projects](../../docs/cli/projects.md).
 
 **The store.** Each pin is installed once per machine, in `$TINTO_HOME/nsh/<id>` (`~/.tinto/nsh`):
-the id is the commit's first 12 hex digits (`c5e83119beb7`), or `v0.2.0` for an upstream release.
+the id is the commit's first 12 hex digits (`a464c2c00a5d`), or `v0.2.0` for an upstream release.
 An install downloads the release's `nsh-<platform>.tar.gz` (`.zip` on Windows) and its `.sha256`,
 checks the digest and unpacks it. A pin with no release archive for this host is built from source:
 a shallow checkout of the commit, its own Rust toolchain, and
@@ -363,7 +363,8 @@ relative to that file (never an absolute one), with a comment keeping what it wa
 (`nshx-0.5.0-8`) and relocks, and `tinto nshx use latest` at the fork's newest `nshx-*` tag (by NSH
 version, then build number). The project's NSH version requirements follow: one the new NSH does not
 meet moves to the checkout crate's version, or to the version the tag names (`nshx-0.6.0-2` is NSH
-0.6.0), so going back to the old tag moves it back. In Tinto's own repository a new tag also moves the
+0.6.0), so going back to the old tag moves it back. The icon crates (`nsh-icon`,
+`nsh-icon-phosphor`) are released on their own and keep theirs. In Tinto's own repository a new tag also moves the
 default pin and every tracked file that names it, the way a pin bump does (`CHANGELOG.md`,
 `.agentx/` and the command's own tests keep theirs): the tag, also percent-encoded in a lock source,
 the commit, and, for a tag of another NSH version, that version where it goes with the pin (nsh's
@@ -371,7 +372,7 @@ the commit, and, for a tag of another NSH version, that version where it goes wi
 Rust values of files that name the pin), never Tinto's own versions. While the lines point at a checkout, commit neither them nor
 `Cargo.lock`: `tests/nsh_pin_tinto.rs` fails until the tag is back. A checkout Cargo cannot lock, or
 that lacks a patched crate, is refused with every file as it was. `TINTO_NSH=<path>` runs that binary instead of the pin's, with a warning on
-every command: `tinto: TINTO_NSH=<path> replaces the project's nsh c5e83119beb7`. A relative path is
+every command: `tinto: TINTO_NSH=<path> replaces the project's nsh a464c2c00a5d`. A relative path is
 read against the directory `tinto` started in (never searched on `PATH`), and `tinto nshx path` prints
 it too, for scripts that need the binary.
 
@@ -466,7 +467,7 @@ built-in default. `tinto doctor` shows each pin with its source, `project` or `d
 
 | Pin | Default | Project key |
 | --- | --- | --- |
-| nsh | `nshx-0.7.2-2` at `c5e8311` | none: the NSH crates' source in `Cargo.lock`, or `tinto.toml` |
+| nsh | `nshx-0.8.0-2` at `a464c2c` | none: the NSH crates' source in `Cargo.lock`, or `tinto.toml` |
 | Rust toolchain | stable | none: `rust-toolchain.toml` |
 | wasm-bindgen | none | none: `Cargo.lock` |
 | Node.js | 22 | `node` |

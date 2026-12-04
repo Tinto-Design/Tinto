@@ -249,7 +249,11 @@ fn a_name_that_is_not_a_recorded_current_guest_is_refused_with_the_recorded_name
     ]);
     for unknown in ["gpux", "app-22.04", "Ubuntu-24.04"] {
         let mut runner = mac(
-            &[("tinto", "Running"), ("app", "Running"), ("gpux", "Running")],
+            &[
+                ("tinto", "Running"),
+                ("app", "Running"),
+                ("gpux", "Running"),
+            ],
             true,
         );
 

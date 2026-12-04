@@ -8,6 +8,7 @@
 use std::sync::{Arc, Mutex};
 
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::di::DiReady;
 use tinto_app::services::application_configuration::{
     ApplicationConfigurationService, ApplicationConfigurationSnapshot, LayoutDirection,
@@ -34,7 +35,6 @@ use tinto_app::testing::{
     FakeSelection, FakeSuspension, I18nCall, SelectionCall,
 };
 use tinto_app::{ChangeSubscription, ServiceProvider, StateCell};
-use serde::{Deserialize, Serialize};
 
 /// `service` registered as `T` in a plain provider, and resolved by it.
 fn resolved<T: DiReady + ?Sized>(service: Arc<T>) -> Arc<T> {

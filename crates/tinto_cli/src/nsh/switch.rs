@@ -16,7 +16,8 @@
 //! The project's NSH version requirements follow (`nsh-core = "0.5.0"`, in `[workspace.dependencies]`
 //! or a member's dependencies): one the new NSH does not meet moves to its version, the checkout
 //! crate's own, or the one a fork tag names (`nshx-0.6.0-2` is NSH 0.6.0). Going back to the old tag
-//! therefore moves them back.
+//! therefore moves them back. The icon crates (`nsh-icon`, `nsh-icon-phosphor`) are not NSH's own and
+//! keep their requirements.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -788,6 +789,13 @@ fn plain_eq(a: &Path, b: &Path) -> bool {
     canonical(a) == canonical(b)
 }
 
+/// Whether `name` is a crate of the NSH repository, which has the version an NSH tag names. The
+/// icon crates (`nsh-icon`, `nsh-icon-phosphor`) have a repository and versions of their own.
+fn released_with_nsh(name: &str) -> bool {
+    let default = &crate::project::pins::DEFAULTS.nsh;
+    pin::is_nsh_crate(name) || default.crates.contains(&name) || default.generated.contains(&name)
+}
+
 fn use_tag(runner: &mut Runner, root: &Path, tag: &str, out: &mut dyn Write) -> Result<u8> {
     let version = tag_version(tag);
     let Plan {
@@ -797,7 +805,7 @@ fn use_tag(runner: &mut Runner, root: &Path, tag: &str, out: &mut dyn Write) -> 
     } = plan(
         &project_files(root),
         |line, _| tag_line(line, tag),
-        |_| version.clone(),
+        |name| version.clone().filter(|_| released_with_nsh(name)),
     );
     if patched == 0 {
         bail!(

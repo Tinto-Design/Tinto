@@ -19,6 +19,7 @@ use futures::future::BoxFuture;
 use nsh_core::storage::{StorageBackend, StorageChange};
 use nsh_core::{ApproxTextEngine, MountBatch, prelude::*};
 use nsh_engine::{App, Engine, EngineConfig, MountSink};
+use serde::{Deserialize, Serialize};
 use tinto_app::AppBuilder;
 use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::history::{HistoryScopeId, HistoryService};
@@ -29,15 +30,14 @@ use tinto_app::services::operations::{
 use tinto_app::services::storage::{KeyValueStore, StorageCapabilities, StorageError};
 use tinto_app::testing::{FakeKeyValueStore, FakeOperations, add_host_fakes};
 use tinto_app_nsh::{
-    AppState, EngineRunner, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services,
-    app_state,
+    AppState, EngineRunner, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder,
+    app_services, app_state,
 };
 use tinto_services_history::{
     HISTORY_BUCKET, HistoryAppBuilderExt as _, HistoryJournalV2, HistoryStore, HistoryStoreError,
     KeyValueHistoryStore,
 };
 use tinto_services_storage::{STORAGE_PREFIX, StorageAppBuilderExt as _};
-use serde::{Deserialize, Serialize};
 
 /// Pending once, then ready: the store's turn to answer comes after the other caller's.
 #[derive(Default)]

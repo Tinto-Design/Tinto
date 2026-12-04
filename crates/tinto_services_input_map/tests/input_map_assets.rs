@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use futures::FutureExt as _;
 use futures::executor::block_on;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use serde_json::json;
 use tinto_app::StateCell;
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
@@ -24,7 +25,6 @@ use tinto_app::{AppBuilder as _, TintoAppBuilder};
 use tinto_services_input_map::{
     INPUT_MAP_STORAGE_BUCKET, INPUT_MAP_USER_DOCUMENT_KEY, InputMapAppBuilderExt as _,
 };
-use serde_json::json;
 
 fn key(sequence: &str) -> InputBinding {
     InputBinding::Keyboard(sequence.into())

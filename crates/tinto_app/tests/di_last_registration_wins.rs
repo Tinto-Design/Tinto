@@ -6,9 +6,9 @@
 
 use futures::FutureExt;
 use futures::future::LocalBoxFuture;
-use tinto_app::prelude::*;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use tinto_app::prelude::*;
 
 /// What the app resolves; Tinto's implementation loads at startup, the app's does not.
 trait Translator: Send + Sync {
@@ -140,7 +140,11 @@ fn di_last_registration_wins_every_plain_registration_removes_the_earlier_startu
             "{name}: Tinto's startup service is gone"
         );
         run(&provider).unwrap_or_else(|error| panic!("{name}: startup runs: {error}"));
-        assert_eq!(tinto.loads(), 0, "{name}: Tinto's implementation never loads");
+        assert_eq!(
+            tinto.loads(),
+            0,
+            "{name}: Tinto's implementation never loads"
+        );
         assert_eq!(
             provider
                 .required_service::<dyn Translator>()

@@ -18,7 +18,7 @@ use futures::future::BoxFuture;
 use tinto_app::services::history::{HistoryEntry, HistoryError, HistoryScopeId};
 
 use crate::journal::HistoryJournalV2;
-use crate::service::{TintoHistory, ScopeHistory, Scopes};
+use crate::service::{ScopeHistory, Scopes, TintoHistory};
 use crate::store::{HistoryStore, HistoryStoreError};
 
 /// How many times a save that meets another journal merges with it and saves again.

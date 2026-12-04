@@ -27,11 +27,15 @@ fn crate_manifest_and_nsh_json_are_valid_nshm() {
         serde_json::from_str(include_str!("../nsh.json")).expect("valid nsh.json");
     assert_eq!(nsh_json["name"], "tinto_components_nodeeditor");
     assert_eq!(nsh_json["version"], env!("CARGO_PKG_VERSION"));
-    assert_eq!(nsh_json["nsh"], "^0.7");
-    let tokens_path = nsh_json["tokens"].as_str().expect("tokens path in nsh.json");
+    assert_eq!(nsh_json["nsh"], "^0.8");
+    let tokens_path = nsh_json["tokens"]
+        .as_str()
+        .expect("tokens path in nsh.json");
     assert_eq!(tokens_path, "tokens/default.theme.json");
     assert!(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join(tokens_path).is_file(),
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(tokens_path)
+            .is_file(),
         "declared tokens/default.theme.json must exist"
     );
     let parsed_tokens = nsh_theme::read(tinto_components_nodeeditor::DEFAULT_THEME_JSON);
@@ -41,7 +45,10 @@ fn crate_manifest_and_nsh_json_are_valid_nshm() {
         parsed_tokens.diagnostics
     );
     for (name, tok) in parsed_tokens.document.tokens.iter() {
-        assert!(name.starts_with("tinto.nodeeditor."), "unexpected token `{name}`");
+        assert!(
+            name.starts_with("tinto.nodeeditor."),
+            "unexpected token `{name}`"
+        );
         assert!(tok.hidden, "module token `{name}` must be hidden");
     }
     let entry = nsh_json["exports"]["tinto_components_nodeeditor"]

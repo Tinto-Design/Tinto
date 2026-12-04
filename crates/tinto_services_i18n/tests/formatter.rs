@@ -17,7 +17,7 @@ use tinto_app::services::i18n::{
     I18nService, I18nServiceError, I18nState, MessageBundle, MessageFormatter,
 };
 use tinto_app::testing::add_host_fakes;
-use tinto_app::{TintoAppBuilder, ServiceProvider, StateCell};
+use tinto_app::{ServiceProvider, StateCell, TintoAppBuilder};
 use tinto_services_i18n::{Args, I18nAppBuilderExt as _, I18nOptions, MissingMessagePolicy};
 
 /// Tinto's service and formatter with `configure`'s options and messages in `en` and `hr`.

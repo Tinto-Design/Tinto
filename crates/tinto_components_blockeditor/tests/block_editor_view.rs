@@ -13,9 +13,9 @@ use nsh_core::geometry::{point, px};
 use nsh_core::prelude::*;
 use nsh_core::{Color, EventKind, TouchPhase};
 use nsh_engine::App;
-use tinto_components_blockeditor::prelude::*;
 use serde_json::json;
 use support::Running;
+use tinto_components_blockeditor::prelude::*;
 
 #[component]
 fn JsonAndApiScreen() -> impl IntoElement {

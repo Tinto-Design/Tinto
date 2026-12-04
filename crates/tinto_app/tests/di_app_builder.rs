@@ -3,12 +3,12 @@
 //! services reading them when they are made.
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use tinto_app::prelude::{AppService, TintoAppBuilder, ServiceProvider};
-use tinto_app::services::app::{AppBuilder, ConfigurationAppBuilderExt, ServiceAppBuilderExt};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
+use tinto_app::prelude::{AppService, ServiceProvider, TintoAppBuilder};
+use tinto_app::services::app::{AppBuilder, ConfigurationAppBuilderExt, ServiceAppBuilderExt};
 
 // --- abstractions crate ----------------------------------------------------
 

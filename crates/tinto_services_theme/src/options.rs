@@ -154,7 +154,10 @@ impl ThemeOptions {
     }
 
     /// Loads any `"tokens"` files declared in `<app_dir>/nsh.lock` into Layer 1 immediately.
-    pub fn module_tokens_from_nsh_lock(&mut self, app_dir: impl AsRef<Path>) -> Result<&mut Self, String> {
+    pub fn module_tokens_from_nsh_lock(
+        &mut self,
+        app_dir: impl AsRef<Path>,
+    ) -> Result<&mut Self, String> {
         for json in read_lock_module_tokens(app_dir.as_ref())? {
             self.module_tokens.push(json);
         }

@@ -2,12 +2,12 @@
 //! made them only and never dropped on another thread.
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use tinto_app::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
+use tinto_app::prelude::*;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

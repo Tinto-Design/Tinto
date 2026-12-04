@@ -18,7 +18,7 @@ use tinto_app::services::platform::*;
 use tinto_app::testing::{FakePlatform, add_host_fakes};
 use tinto_app::{AppBuilder as _, TintoAppBuilder};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder as NshAppBuilder, ServiceProvider, StartAppBuilderExt as _,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder as NshAppBuilder,
     app_services, app_state,
 };
 use tinto_services_platform::PlatformAppBuilderExt as _;

@@ -139,10 +139,7 @@ fn read(file: &str) -> Content {
 }
 
 /// Tinto's meta files, by their path under the crate.
-const FILES: [&str; 2] = [
-    "src/button.meta.tsx",
-    "src/slot.meta.tsx",
-];
+const FILES: [&str; 2] = ["src/button.meta.tsx", "src/slot.meta.tsx"];
 
 fn contents() -> Vec<(&'static str, Content)> {
     FILES.iter().map(|file| (*file, read(file))).collect()

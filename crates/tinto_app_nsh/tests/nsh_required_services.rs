@@ -20,7 +20,7 @@ use tinto_app::services::fonts::{FontService, FontState};
 use tinto_app::services::platform::{PlatformInfoService, PlatformSnapshot};
 use tinto_app::services::suspension::SuspensionService;
 use tinto_app::testing::{FakeAssets, FakeFonts, FakePlatform, FakeSuspension};
-use tinto_app_nsh::{AppBuilder as _, TintoAppBuilder, StartAppBuilderExt as _};
+use tinto_app_nsh::{AppBuilder as _, StartAppBuilderExt as _, TintoAppBuilder};
 
 /// The four, by the names the messages give them.
 const PLATFORM: &str = "dyn tinto_app::services::platform::PlatformInfoService";
@@ -118,7 +118,9 @@ fn rust_line(needed: &str) -> String {
         SUSPENSION => {
             "add_suspension() from tinto_services_suspension, or register your own dyn SuspensionService"
         }
-        ASSETS => "add_assets(..) from tinto_services_assets, or register your own dyn AssetService",
+        ASSETS => {
+            "add_assets(..) from tinto_services_assets, or register your own dyn AssetService"
+        }
         _ => "add_fonts(..) from tinto_services_fonts, or register your own dyn FontService",
     };
     format!("- the app needs `{needed}`, which is not registered: {hint}")

@@ -6,8 +6,8 @@
 use std::net::{TcpListener, TcpStream};
 use std::time::{Duration, Instant};
 
-use tinto_devtools_protocol::{self as proto, Id, Route, RpcError};
 use serde_json::Value;
+use tinto_devtools_protocol::{self as proto, Id, Route, RpcError};
 use tungstenite::{Message, WebSocket};
 
 /// A hub listening on a port of its own.

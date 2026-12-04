@@ -4,8 +4,8 @@
 
 use futures::FutureExt;
 use futures::future::LocalBoxFuture;
-use tinto_app::prelude::*;
 use std::sync::{Arc, Mutex};
+use tinto_app::prelude::*;
 
 type Log = Arc<Mutex<Vec<&'static str>>>;
 

@@ -3,13 +3,13 @@
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
 use futures::executor::block_on;
-use tinto_app::configuration::{
-    ConfigurationBuilder, ConfigurationError, ConfigurationSource, SourceLoad, Value,
-};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
+use tinto_app::configuration::{
+    ConfigurationBuilder, ConfigurationError, ConfigurationSource, SourceLoad, Value,
+};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

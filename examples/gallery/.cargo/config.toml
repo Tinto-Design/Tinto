@@ -1,35 +1,35 @@
 # The NSH this app is built with: tinto's default pin when the app was created
-# (nshx-0.7.2-2 at c5e8311). Cargo.lock records its commit, which is the app's nsh pin;
+# (nshx-0.8.0-2 at a464c2c). Cargo.lock records its commit, which is the app's nsh pin;
 # move every line together to change it. It patches Tinto's NSH crates and those of
 # the hosts and runners nsh generates for the app, which a build that does not use
 # them names in a warning.
 
 [patch.crates-io]
-nsh-base = { path = "../../../../dXn/nsh/nsh/crates/nsh-base" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-bundler = { path = "../../../../dXn/nsh/nsh/crates/nsh-bundler" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-core = { path = "../../../../dXn/nsh/nsh/crates/nsh-core" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-engine = { path = "../../../../dXn/nsh/nsh/crates/nsh-engine" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-gpui-host = { path = "../../../../dXn/nsh/nsh/crates/gpui/nsh-gpui-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-ios-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-ios-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-ios-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-ios-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-js = { path = "../../../../dXn/nsh/nsh/crates/nsh-js" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-linux-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-linux-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-linux-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-linux-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-macos-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-macos-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-macos-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-macos-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-macros = { path = "../../../../dXn/nsh/nsh/crates/nsh-macros" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-package = { path = "../../../../dXn/nsh/nsh/crates/nsh-package" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-android = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-android" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-gpui = { path = "../../../../dXn/nsh/nsh/crates/gpui/nsh-platform-gpui" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-ios = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-ios" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-linux = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-linux" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-macos = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-macos" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-tizen = { path = "../../../../dXn/nsh/nsh/crates/gpui/nsh-platform-tizen" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-tui = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-tui" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-web = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-web" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-platform-windows = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-windows" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-testing = { path = "../../../../dXn/nsh/nsh/crates/nsh-testing" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-theme = { path = "../../../../dXn/nsh/nsh/crates/nsh-theme" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-tui-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-tui-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-windows-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-windows-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
-nsh-windows-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-windows-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.7.2-2" }
+nsh-base = { path = "../../../../dXn/nsh/nsh/crates/nsh-base" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-bundler = { path = "../../../../dXn/nsh/nsh/crates/nsh-bundler" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-core = { path = "../../../../dXn/nsh/nsh/crates/nsh-core" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-engine = { path = "../../../../dXn/nsh/nsh/crates/nsh-engine" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-gpui-host = { path = "../../../../dXn/nsh/nsh/crates/gpui/nsh-gpui-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-ios-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-ios-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-ios-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-ios-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-js = { path = "../../../../dXn/nsh/nsh/crates/nsh-js" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-linux-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-linux-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-linux-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-linux-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-macos-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-macos-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-macos-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-macos-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-macros = { path = "../../../../dXn/nsh/nsh/crates/nsh-macros" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-package = { path = "../../../../dXn/nsh/nsh/crates/nsh-package" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-android = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-android" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-gpui = { path = "../../../../dXn/nsh/nsh/crates/gpui/nsh-platform-gpui" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-ios = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-ios" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-linux = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-linux" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-macos = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-macos" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-tizen = { path = "../../../../dXn/nsh/nsh/crates/gpui/nsh-platform-tizen" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-tui = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-tui" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-web = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-web" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-platform-windows = { path = "../../../../dXn/nsh/nsh/crates/nsh-platform-windows" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-testing = { path = "../../../../dXn/nsh/nsh/crates/nsh-testing" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-theme = { path = "../../../../dXn/nsh/nsh/crates/nsh-theme" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-tui-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-tui-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-windows-app = { path = "../../../../dXn/nsh/nsh/crates/nsh-windows-app" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }
+nsh-windows-host = { path = "../../../../dXn/nsh/nsh/crates/nsh-windows-host" } # tinto nshx use, was { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-2" }

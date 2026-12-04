@@ -308,7 +308,10 @@ fn a_vm_name_is_one_to_forty_lowercase_letters_digits_and_hyphens_starting_with_
         Some(name("app")),
         "the entry names its VM"
     );
-    assert_eq!(VmName::of_retired("tinto-app-22.04"), Some(name("tinto-app")));
+    assert_eq!(
+        VmName::of_retired("tinto-app-22.04"),
+        Some(name("tinto-app"))
+    );
     for not_retired in ["app", "app-22", "app-22.", "app-x.y", "-22.04", "App-22.04"] {
         assert_eq!(VmName::of_retired(not_retired), None, "{not_retired}");
     }

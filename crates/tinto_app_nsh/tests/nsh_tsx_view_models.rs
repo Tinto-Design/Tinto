@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use dxn_reactive::{DisposeBag, Subscription};
 use nsh_core::prelude::*;
 use tinto_app_nsh::ts::{
-    TintoAppBuilder, ServiceClass, ServiceClassRegistryExt as _, ServiceProvider,
+    ServiceClass, ServiceClassRegistryExt as _, ServiceProvider, TintoAppBuilder,
 };
 use tinto_app_nsh::{ActivatableViewModel, AppService, ServiceAppBuilderExt, ViewModelActivator};
 

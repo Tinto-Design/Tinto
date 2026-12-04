@@ -9,10 +9,10 @@ mod support;
 use nsh_core::element::Root;
 use nsh_core::prelude::*;
 use nsh_engine::App;
+use support::Running;
 use tinto_components::keymap_editor::{
     KeymapRecording, KeymapRow, KeymapSource, KeymapSourceFilter, keymap_editor,
 };
-use support::Running;
 
 fn sample_rows() -> Vec<KeymapRow> {
     let mut grid = KeymapRow::new(

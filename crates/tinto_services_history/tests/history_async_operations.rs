@@ -13,6 +13,7 @@ use std::task::{Context, Poll, Waker};
 use futures::FutureExt as _;
 use futures::executor::block_on;
 use futures::future::BoxFuture;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::history::{HistoryScopeId, HistoryService};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationError, OperationEvent, OperationOrigin,
@@ -21,7 +22,6 @@ use tinto_app::services::operations::{
 };
 use tinto_app::testing::FakeOperations;
 use tinto_app::{EventStream, StateCell};
-use serde::{Deserialize, Serialize};
 
 /// What `call` answered: the call answers at once.
 fn now<F: Future>(call: F) -> F::Output {

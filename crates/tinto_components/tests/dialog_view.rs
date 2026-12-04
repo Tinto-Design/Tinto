@@ -12,9 +12,9 @@ use nsh_core::element::Root;
 use nsh_core::prelude::*;
 use nsh_core::{EventKind, EventPayload};
 use nsh_engine::App;
+use support::{Running, rgba};
 use tinto_components::button::{ButtonVariant, button};
 use tinto_components::dialog::{DialogEvent, DialogLook, OpenChangeReason, dialog};
-use support::{Running, rgba};
 
 thread_local! {
     static LOOK: RefCell<Option<DialogLook>> = const { RefCell::new(None) };

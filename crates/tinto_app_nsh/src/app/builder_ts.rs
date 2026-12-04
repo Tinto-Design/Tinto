@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use nsh_core::prelude::*;
 use tinto_app::{
-    ConfigurationAppBuilderExt as _, TintoAppBuilder as AppBuilder, ServiceAppBuilderExt as _,
+    ConfigurationAppBuilderExt as _, ServiceAppBuilderExt as _, TintoAppBuilder as AppBuilder,
 };
 
 use crate::configuration::options_ts::record;

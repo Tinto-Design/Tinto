@@ -19,7 +19,7 @@ use tinto_app_nsh::di::{
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
 };
 use tinto_app_nsh::{
-    AppService, AppState, TintoAppBuilder, ServiceAppBuilderExt as _, StartAppBuilderExt as _,
+    AppService, AppState, ServiceAppBuilderExt as _, StartAppBuilderExt as _, TintoAppBuilder,
     app_state,
 };
 use tinto_services_platform::PlatformAppBuilderExt as _;

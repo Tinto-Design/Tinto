@@ -18,9 +18,9 @@ pub trait OperationsAppBuilderExt: AppBuilder {
     /// made.
     fn add_operations(mut self) -> Self {
         self.services_mut()
-            .replace_service_factory_as::<dyn OperationService>(
-                |_| Arc::new(TintoOperations::new()),
-            );
+            .replace_service_factory_as::<dyn OperationService>(|_| {
+                Arc::new(TintoOperations::new())
+            });
         self
     }
 }

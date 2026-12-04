@@ -9,11 +9,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::storage::{
     KeyValueStore, StorageCapabilities, StorageError, StorageSecurityLevel,
 };
 use tinto_services_storage_sqlite::{CheckpointMode, SQLiteKeyValueOptions, SQLiteKeyValueStore};
-use serde::{Deserialize, Serialize};
 
 fn temp_db_path(label: &str) -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(1);

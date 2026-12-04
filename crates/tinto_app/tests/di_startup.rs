@@ -4,10 +4,10 @@
 
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, poll_fn};
-use tinto_app::prelude::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::Poll;
+use tinto_app::prelude::*;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

@@ -354,7 +354,7 @@ fn resolved_sources_are_registry_or_tagged_public_git() {
     assert_eq!(
         source_violation(
             "g",
-            "git+https://github.com/dXnSix/nsh?tag=nshx-0.7.2-2#6e14d3507b61e9f0a1b2c3d4e5f60718293a4b5c"
+            "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-2#6e14d3507b61e9f0a1b2c3d4e5f60718293a4b5c"
         ),
         None
     );
@@ -436,7 +436,10 @@ fn tinto_cli_s_graph_and_the_lockfile_resolve_to_allowed_sources() {
         let package = packages[id.as_str()];
         let name = package["name"].as_str().unwrap_or("?");
         if package["source"].is_null() {
-            assert_eq!(name, "tinto-cli", "only tinto-cli is built from a local path");
+            assert_eq!(
+                name, "tinto-cli",
+                "only tinto-cli is built from a local path"
+            );
             continue;
         }
         let source = package["source"].as_str().unwrap_or("");

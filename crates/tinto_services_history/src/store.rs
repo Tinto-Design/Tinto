@@ -3,15 +3,15 @@ use futures::{
     FutureExt as _,
     future::{BoxFuture, LocalBoxFuture},
 };
+use std::{
+    collections::BTreeMap,
+    sync::{Arc, Mutex},
+};
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupInitializationState, StartupServiceType,
 };
 use tinto_app::services::history::{HistoryError, HistoryScopeId};
-use std::{
-    collections::BTreeMap,
-    sync::{Arc, Mutex},
-};
 
 #[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 pub enum HistoryStoreError {

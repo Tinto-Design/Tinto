@@ -12,7 +12,7 @@ use tinto_app::services::navigation::{
     NavigationArgs, NavigationDirection, NavigationHistoryMode, NavigationService, Result,
     RoutingStatus,
 };
-use tinto_app::{TintoAppBuilder, ServiceProvider};
+use tinto_app::{ServiceProvider, TintoAppBuilder};
 use tinto_services_navigation::testing::{NavigationLocationSynchronizer, add_navigation_with};
 use tinto_services_navigation::{NavigationOptions, RouteDefinition};
 

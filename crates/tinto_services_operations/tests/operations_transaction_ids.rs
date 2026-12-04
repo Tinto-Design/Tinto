@@ -9,12 +9,12 @@ use std::future::Future;
 use std::sync::{Arc, Mutex};
 
 use futures::FutureExt as _;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationOrigin, OperationService,
     OperationTargetHandler, OperationTargetId,
 };
 use tinto_services_operations::testing::operations;
-use serde::{Deserialize, Serialize};
 
 fn now<F: Future>(call: F) -> F::Output {
     call.now_or_never().expect("answers at once")

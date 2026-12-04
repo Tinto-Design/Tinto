@@ -15,7 +15,7 @@ use tinto_app::services::input_map::{
 };
 use tinto_app::testing::FakeInputMap;
 use tinto_app_nsh::testing;
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceProvider};
+use tinto_app_nsh::ts::{ServiceProvider, TintoAppBuilder};
 
 /// `builder.addFakeInputMap()`: registers a fake `dyn InputMapService` with sample bindings.
 struct FakeInputMapBuilder;

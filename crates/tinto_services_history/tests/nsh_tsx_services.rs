@@ -9,6 +9,7 @@
 use std::sync::{Arc, Mutex};
 
 use nsh_core::prelude::*;
+use serde::{Deserialize, Serialize};
 use tinto_app::AppBuilder as _;
 use tinto_app::services::history::HistoryService;
 use tinto_app::services::operations::{
@@ -18,9 +19,8 @@ use tinto_app::services::operations::{
 use tinto_app::services::storage::KeyValueStore;
 use tinto_app::testing::{FakeKeyValueStore, FakeOperations};
 use tinto_app_nsh::testing;
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceProvider};
+use tinto_app_nsh::ts::{ServiceProvider, TintoAppBuilder};
 use tinto_services_history::HistoryStore;
-use serde::{Deserialize, Serialize};
 
 /// `builder.addFakeOperations()` and `builder.addFakeStorage()`: fakes of what history needs.
 struct Fakes;

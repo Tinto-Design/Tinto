@@ -288,80 +288,228 @@ impl BlockEditorLook {
     /// falling back cleanly to [`BlockEditorLook::default()`] for any absent token.
     pub fn from_tokens(tokens: &Tokens) -> Self {
         let mut look = Self::default();
-        if let Some(c) = tokens.color("tinto.blockeditor.surface-app") { look.surface_app = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.surface-panel") { look.surface_panel = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.surface-panel-alt") { look.surface_panel_alt = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.surface-overlay") { look.surface_overlay = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.border") { look.border = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.border-muted") { look.border_muted = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text") { look.text = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text-muted") { look.text_muted = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text-subtle") { look.text_subtle = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.link") { look.link = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.link-hover") { look.link_hover = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text-danger") { look.text_danger = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text-warning") { look.text_warning = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text-success") { look.text_success = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.text-info") { look.text_info = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg") { look.neutral_bg = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-hover") { look.neutral_bg_hover = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-active") { look.neutral_bg_active = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-selected") { look.neutral_bg_selected = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-translucent") { look.neutral_bg_translucent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.neutral-text") { look.neutral_text = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg") { look.primary_bg = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg-hover") { look.primary_bg_hover = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg-translucent") { look.primary_bg_translucent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.primary-text") { look.primary_text = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.primary-accent") { look.primary_accent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg") { look.danger_bg = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg-hover") { look.danger_bg_hover = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg-translucent") { look.danger_bg_translucent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.danger-text") { look.danger_text = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.success-bg-translucent") { look.success_bg_translucent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.success-accent") { look.success_accent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.info-bg-translucent") { look.info_bg_translucent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.info-accent") { look.info_accent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.warning-bg-translucent") { look.warning_bg_translucent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.warning-accent") { look.warning_accent = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.focus-ring") { look.focus_ring = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.drag-border") { look.drag_border = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.drop-target") { look.drop_target = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.caret") { look.caret = c; }
-        if let Some(c) = tokens.color("tinto.blockeditor.selection-bg") { look.selection_bg = c; }
-        if let Some(n) = tokens.number("tinto.blockeditor.gap1") { look.gap1 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.gap2") { look.gap2 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.gap3") { look.gap3 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.gap4") { look.gap4 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.gap5") { look.gap5 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.gap6") { look.gap6 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.inset1") { look.inset1 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.inset2") { look.inset2 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.inset3") { look.inset3 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.inset4") { look.inset4 = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.control-height-sm") { look.control_height_sm = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.control-height") { look.control_height = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.row-height") { look.row_height = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.adornment-sm") { look.adornment_sm = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.adornment") { look.adornment = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.radius-small") { look.radius_small = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.radius-default") { look.radius_default = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.radius-large") { look.radius_large = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.radius-inner") { look.radius_inner = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.radius-popup") { look.radius_popup = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.radius-full") { look.radius_full = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.border-width-outline") { look.border_width_outline = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.border-width-separator") { look.border_width_separator = n; }
-        if let Some(n) = tokens.number("tinto.blockeditor.border-width-focus-ring") { look.border_width_focus_ring = n; }
-        if let Some(s) = tokens.shadow("tinto.blockeditor.shadow-popup") { look.shadow_popup = Arc::clone(s); }
-        if let Some(s) = tokens.shadow("tinto.blockeditor.shadow-sm") { look.shadow_sm = Arc::clone(s); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-body") { look.text_body = t.clone(); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-body-small") { look.text_body_small = t.clone(); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-regular") { look.text_regular = t.clone(); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-small") { look.text_small = t.clone(); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-label-bold") { look.text_label_bold = t.clone(); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-title-bold") { look.text_title_bold = t.clone(); }
-        if let Some(t) = tokens.typography("tinto.blockeditor.text-code") { look.text_code = t.clone(); }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-app") {
+            look.surface_app = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-panel") {
+            look.surface_panel = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-panel-alt") {
+            look.surface_panel_alt = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-overlay") {
+            look.surface_overlay = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.border") {
+            look.border = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.border-muted") {
+            look.border_muted = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text") {
+            look.text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-muted") {
+            look.text_muted = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-subtle") {
+            look.text_subtle = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.link") {
+            look.link = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.link-hover") {
+            look.link_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-danger") {
+            look.text_danger = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-warning") {
+            look.text_warning = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-success") {
+            look.text_success = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-info") {
+            look.text_info = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg") {
+            look.neutral_bg = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-hover") {
+            look.neutral_bg_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-active") {
+            look.neutral_bg_active = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-selected") {
+            look.neutral_bg_selected = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-translucent") {
+            look.neutral_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-text") {
+            look.neutral_text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg") {
+            look.primary_bg = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg-hover") {
+            look.primary_bg_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg-translucent") {
+            look.primary_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-text") {
+            look.primary_text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-accent") {
+            look.primary_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg") {
+            look.danger_bg = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg-hover") {
+            look.danger_bg_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg-translucent") {
+            look.danger_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-text") {
+            look.danger_text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.success-bg-translucent") {
+            look.success_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.success-accent") {
+            look.success_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.info-bg-translucent") {
+            look.info_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.info-accent") {
+            look.info_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.warning-bg-translucent") {
+            look.warning_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.warning-accent") {
+            look.warning_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.focus-ring") {
+            look.focus_ring = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.drag-border") {
+            look.drag_border = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.drop-target") {
+            look.drop_target = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.caret") {
+            look.caret = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.selection-bg") {
+            look.selection_bg = c;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap1") {
+            look.gap1 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap2") {
+            look.gap2 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap3") {
+            look.gap3 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap4") {
+            look.gap4 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap5") {
+            look.gap5 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap6") {
+            look.gap6 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset1") {
+            look.inset1 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset2") {
+            look.inset2 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset3") {
+            look.inset3 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset4") {
+            look.inset4 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.control-height-sm") {
+            look.control_height_sm = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.control-height") {
+            look.control_height = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.row-height") {
+            look.row_height = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.adornment-sm") {
+            look.adornment_sm = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.adornment") {
+            look.adornment = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-small") {
+            look.radius_small = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-default") {
+            look.radius_default = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-large") {
+            look.radius_large = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-inner") {
+            look.radius_inner = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-popup") {
+            look.radius_popup = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-full") {
+            look.radius_full = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.border-width-outline") {
+            look.border_width_outline = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.border-width-separator") {
+            look.border_width_separator = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.border-width-focus-ring") {
+            look.border_width_focus_ring = n;
+        }
+        if let Some(s) = tokens.shadow("tinto.blockeditor.shadow-popup") {
+            look.shadow_popup = Arc::clone(s);
+        }
+        if let Some(s) = tokens.shadow("tinto.blockeditor.shadow-sm") {
+            look.shadow_sm = Arc::clone(s);
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-body") {
+            look.text_body = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-body-small") {
+            look.text_body_small = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-regular") {
+            look.text_regular = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-small") {
+            look.text_small = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-label-bold") {
+            look.text_label_bold = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-title-bold") {
+            look.text_title_bold = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-code") {
+            look.text_code = t.clone();
+        }
         look
     }
 }
@@ -473,23 +621,51 @@ fn build_default_theme_document() -> ThemeDocument {
         ("tinto.blockeditor.neutral-bg", "#e2e8f0", "#2b313d"),
         ("tinto.blockeditor.neutral-bg-hover", "#cbd5e1", "#363e4d"),
         ("tinto.blockeditor.neutral-bg-active", "#94a3b8", "#222732"),
-        ("tinto.blockeditor.neutral-bg-selected", "#2563eb24", "#3b82f62e"),
-        ("tinto.blockeditor.neutral-bg-translucent", "#0000000d", "#ffffff12"),
+        (
+            "tinto.blockeditor.neutral-bg-selected",
+            "#2563eb24",
+            "#3b82f62e",
+        ),
+        (
+            "tinto.blockeditor.neutral-bg-translucent",
+            "#0000000d",
+            "#ffffff12",
+        ),
         ("tinto.blockeditor.neutral-text", "#0f172a", "#f3f4f6"),
         ("tinto.blockeditor.primary-bg", "#2563eb", "#3b82f6"),
         ("tinto.blockeditor.primary-bg-hover", "#1d4ed8", "#2563eb"),
-        ("tinto.blockeditor.primary-bg-translucent", "#2563eb1f", "#3b82f62e"),
+        (
+            "tinto.blockeditor.primary-bg-translucent",
+            "#2563eb1f",
+            "#3b82f62e",
+        ),
         ("tinto.blockeditor.primary-text", "#ffffff", "#ffffff"),
         ("tinto.blockeditor.primary-accent", "#2563eb", "#3b82f6"),
         ("tinto.blockeditor.danger-bg", "#dc2626", "#dc2626"),
         ("tinto.blockeditor.danger-bg-hover", "#b91c1c", "#b91c1c"),
-        ("tinto.blockeditor.danger-bg-translucent", "#dc26261f", "#ef444429"),
+        (
+            "tinto.blockeditor.danger-bg-translucent",
+            "#dc26261f",
+            "#ef444429",
+        ),
         ("tinto.blockeditor.danger-text", "#ffffff", "#ffffff"),
-        ("tinto.blockeditor.success-bg-translucent", "#16a34a1f", "#22c55e29"),
+        (
+            "tinto.blockeditor.success-bg-translucent",
+            "#16a34a1f",
+            "#22c55e29",
+        ),
         ("tinto.blockeditor.success-accent", "#16a34a", "#22c55e"),
-        ("tinto.blockeditor.info-bg-translucent", "#0284c71f", "#38bdf829"),
+        (
+            "tinto.blockeditor.info-bg-translucent",
+            "#0284c71f",
+            "#38bdf829",
+        ),
         ("tinto.blockeditor.info-accent", "#0284c7", "#38bdf8"),
-        ("tinto.blockeditor.warning-bg-translucent", "#d977061f", "#f59e0b29"),
+        (
+            "tinto.blockeditor.warning-bg-translucent",
+            "#d977061f",
+            "#f59e0b29",
+        ),
         ("tinto.blockeditor.warning-accent", "#d97706", "#f59e0b"),
         ("tinto.blockeditor.focus-ring", "#2563eb", "#3b82f6"),
         ("tinto.blockeditor.drag-border", "#2563eb", "#3b82f6"),

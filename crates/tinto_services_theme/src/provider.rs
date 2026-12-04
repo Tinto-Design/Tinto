@@ -29,9 +29,7 @@ use tinto_components::combobox::{ComboboxLook, ComboboxQuery};
 use tinto_components::dialog::DialogLook;
 use tinto_components::hover_card::HoverCardLook;
 use tinto_components::keymap_editor::KeymapEditorLook;
-use tinto_components::menu::{
-    MenuItemLook, MenuItemQuery, MenuPopupLook, MenuSeparatorLook,
-};
+use tinto_components::menu::{MenuItemLook, MenuItemQuery, MenuPopupLook, MenuSeparatorLook};
 use tinto_components::segmented_control::{SegmentedControlLook, SegmentedControlQuery};
 use tinto_components::select::{SelectLook, SelectQuery};
 use tinto_components::slot::SlotLook;
@@ -209,7 +207,8 @@ impl ProviderState {
             return Arc::clone(cached);
         }
         if self.scope_cache.len() >= 16 {
-            self.scope_cache.retain(|_, (weak, _)| weak.strong_count() > 0);
+            self.scope_cache
+                .retain(|_, (weak, _)| weak.strong_count() > 0);
         }
         let compiled = if let Some(doc) = scoped.document() {
             let ws_doc: &ThemeDocument = if self
@@ -223,8 +222,7 @@ impl ProviderState {
             };
             let sel = selection_from_tokens(scoped);
             let refs: Vec<&ThemeDocument> = self.module_defaults.iter().map(Arc::as_ref).collect();
-            let (layered, _) =
-                Tokens::resolve_layered(&refs, ws_doc, &sel, self.hint_refs());
+            let (layered, _) = Tokens::resolve_layered(&refs, ws_doc, &sel, self.hint_refs());
             Arc::new(CompiledLooks::from_tokens(&layered))
         } else {
             Arc::new(CompiledLooks::from_tokens(scoped))
@@ -311,7 +309,7 @@ impl CompiledLookProvider {
         set_look_provider::<dyn BaseLookProvider>(Arc::clone(self) as Arc<dyn BaseLookProvider>);
         set_look_provider::<dyn TintoLookProvider>(Arc::clone(self) as Arc<dyn TintoLookProvider>);
         set_look_provider::<dyn BlockEditorLookProvider>(
-            Arc::clone(self) as Arc<dyn BlockEditorLookProvider>,
+            Arc::clone(self) as Arc<dyn BlockEditorLookProvider>
         );
     }
 

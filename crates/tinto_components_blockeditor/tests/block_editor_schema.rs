@@ -18,6 +18,7 @@ use nsh_base::rich_editor::{
 };
 use nsh_core::StyleKey;
 use nsh_core::element::{Runtime, create_root};
+use serde_json::{Value, json};
 use tinto_components_blockeditor::{
     controller::{BlockEditorController, ColumnDivider, LinkMode},
     icons::EditorIcon,
@@ -42,7 +43,6 @@ use tinto_components_blockeditor::{
         MIN_STYLE_COLUMN_WIDTH, rich_editor_classes, rich_editor_styles,
     },
 };
-use serde_json::{Value, json};
 
 /// Runs `f` inside a fresh headless NSH reactive runtime root.
 fn with_reactive_root<R>(f: impl FnOnce() -> R) -> R {

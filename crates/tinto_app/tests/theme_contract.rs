@@ -8,13 +8,13 @@
 use std::sync::{Arc, Mutex};
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::services::ContractFailure;
 use tinto_app::services::theme::{
     ColorModeChoice, ThemeError, ThemeModifier, ThemeService, ThemeSnapshot,
 };
 use tinto_app::testing::{FakeTheme, ThemeCall};
 use tinto_app::{AppBuilder as _, TintoAppBuilder};
-use serde_json::json;
 
 fn modifier(name: &str, contexts: &[&str], selected: &str) -> ThemeModifier {
     ThemeModifier {

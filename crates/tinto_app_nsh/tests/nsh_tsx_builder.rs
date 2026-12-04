@@ -17,7 +17,7 @@ use nsh_core::prelude::*;
 use nsh_engine::Assets;
 use tinto_app::services::storage::KeyValueStore;
 use tinto_app_nsh::ts::ServiceProvider;
-use tinto_app_nsh::{Configuration, TintoAppBuilder, ServiceProvider as Services};
+use tinto_app_nsh::{Configuration, ServiceProvider as Services, TintoAppBuilder};
 
 /// Registers a key-value store in memory, which persistent history needs.
 #[tinto_app_nsh::app_extension]

@@ -103,9 +103,9 @@ pub use dxn_reactive::{ActivatableViewModel, ActivationToken, ViewModelActivator
 pub use tinto_app::{
     AppBuilder, AppService, ChangeSubscription, Configuration, ConfigurationAppBuilderExt,
     ConfigurationBuilder, ConfigurationError, EventStream, Options, OptionsBuilder, OptionsError,
-    OptionsMonitor, OptionsSnapshot, TintoAppBuilder, ReadyAppBuilderExt, ReadyContext, ReadyError,
-    ReadyHooks, ReadyResult, ServiceAppBuilderExt, ServiceLifetime, ServiceProvider,
-    ServiceResolutionError, StartupRegistry, StateCell, options, prelude,
+    OptionsMonitor, OptionsSnapshot, ReadyAppBuilderExt, ReadyContext, ReadyError, ReadyHooks,
+    ReadyResult, ServiceAppBuilderExt, ServiceLifetime, ServiceProvider, ServiceResolutionError,
+    StartupRegistry, StateCell, TintoAppBuilder, options, prelude,
 };
 
 pub use app::surface::{

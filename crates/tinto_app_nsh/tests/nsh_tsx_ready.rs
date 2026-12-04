@@ -10,7 +10,7 @@ mod headless;
 use std::cell::RefCell;
 
 use nsh_core::prelude::*;
-use tinto_app_nsh::{TintoAppBuilder, ReadyAppBuilderExt as _};
+use tinto_app_nsh::{ReadyAppBuilderExt as _, TintoAppBuilder};
 
 thread_local! {
     /// What ran, on the engine's thread (each test has its own engine).

@@ -14,6 +14,7 @@ use futures::executor::block_on;
 use nsh_core::storage::{StorageBackend, StorageChange};
 use nsh_core::{ApproxTextEngine, MountBatch, prelude::*};
 use nsh_engine::{App, Engine, EngineConfig, MountSink};
+use serde::{Deserialize, Serialize};
 use tinto_app::AppBuilder as _;
 use tinto_app::services::history::{HistoryScopeId, HistoryService};
 use tinto_app::services::operations::{
@@ -22,11 +23,10 @@ use tinto_app::services::operations::{
 };
 use tinto_app::testing::{FakeOperations, add_host_fakes};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 use tinto_services_history::{HISTORY_BUCKET, HistoryAppBuilderExt as _, HistoryJournalV2};
 use tinto_services_storage::{STORAGE_PREFIX, StorageAppBuilderExt as _};
-use serde::{Deserialize, Serialize};
 
 /// The ready roots of the surfaces, as each engine's thread starts its app.
 static ROOTS: Mutex<Vec<ServiceProvider>> = Mutex::new(Vec::new());

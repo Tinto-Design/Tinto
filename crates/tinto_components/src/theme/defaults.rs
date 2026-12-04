@@ -20,9 +20,7 @@ use crate::combobox::{ComboboxLook, ComboboxQuery};
 use crate::dialog::DialogLook;
 use crate::hover_card::HoverCardLook;
 use crate::keymap_editor::KeymapEditorLook;
-use crate::menu::{
-    MenuItemLook, MenuItemQuery, MenuItemVariant, MenuPopupLook, MenuSeparatorLook,
-};
+use crate::menu::{MenuItemLook, MenuItemQuery, MenuItemVariant, MenuPopupLook, MenuSeparatorLook};
 use crate::segmented_control::{SegmentedControlLook, SegmentedControlQuery};
 use crate::select::{SelectLook, SelectQuery};
 use crate::slot::SlotLook;
@@ -109,8 +107,20 @@ fn build_default_theme_document() -> ThemeDocument {
     // Shared Tinto foundation tokens (feed CoreLook, BaseLook & components)
 
     // Surfaces
-    insert_color_pair(&mut doc, &mut dark, "tinto.surface.app", "#f8fafc", "#14171d");
-    insert_color_pair(&mut doc, &mut dark, "tinto.surface.panel", "#ffffff", "#1c2028");
+    insert_color_pair(
+        &mut doc,
+        &mut dark,
+        "tinto.surface.app",
+        "#f8fafc",
+        "#14171d",
+    );
+    insert_color_pair(
+        &mut doc,
+        &mut dark,
+        "tinto.surface.panel",
+        "#ffffff",
+        "#1c2028",
+    );
     insert_color_pair(
         &mut doc,
         &mut dark,
@@ -153,7 +163,13 @@ fn build_default_theme_document() -> ThemeDocument {
         "#e2e8f0",
         "#2d3340",
     );
-    insert_color_pair(&mut doc, &mut dark, "tinto.surface.text", "#0f172a", "#f3f4f6");
+    insert_color_pair(
+        &mut doc,
+        &mut dark,
+        "tinto.surface.text",
+        "#0f172a",
+        "#f3f4f6",
+    );
     insert_color_pair(
         &mut doc,
         &mut dark,
@@ -168,7 +184,13 @@ fn build_default_theme_document() -> ThemeDocument {
         "#64748b",
         "#7c8594",
     );
-    insert_color_pair(&mut doc, &mut dark, "tinto.surface.link", "#2563eb", "#60a5fa");
+    insert_color_pair(
+        &mut doc,
+        &mut dark,
+        "tinto.surface.link",
+        "#2563eb",
+        "#60a5fa",
+    );
     insert_color_pair(
         &mut doc,
         &mut dark,
@@ -500,17 +522,83 @@ fn build_default_theme_document() -> ThemeDocument {
 
     // Typography foundation
     for (name, size, lh, weight, font) in [
-        ("tinto.typography.small-subtitle", 11.0, 14.0, 400.0, "tinto.font.sans"),
-        ("tinto.typography.small-regular", 12.0, 16.0, 400.0, "tinto.font.sans"),
-        ("tinto.typography.small-title", 12.0, 16.0, 400.0, "tinto.font.sans"),
-        ("tinto.typography.small-title-bold", 12.0, 16.0, 600.0, "tinto.font.sans"),
-        ("tinto.typography.small-code", 11.0, 16.0, 400.0, "tinto.font.mono"),
-        ("tinto.typography.default-regular", 13.0, 18.0, 400.0, "tinto.font.sans"),
-        ("tinto.typography.default-title", 13.0, 18.0, 400.0, "tinto.font.sans"),
-        ("tinto.typography.default-title-bold", 13.0, 18.0, 600.0, "tinto.font.sans"),
-        ("tinto.typography.default-code", 13.0, 18.0, 400.0, "tinto.font.mono"),
-        ("tinto.typography.large-title", 14.0, 20.0, 400.0, "tinto.font.sans"),
-        ("tinto.typography.large-title-bold", 14.0, 20.0, 600.0, "tinto.font.sans"),
+        (
+            "tinto.typography.small-subtitle",
+            11.0,
+            14.0,
+            400.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.small-regular",
+            12.0,
+            16.0,
+            400.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.small-title",
+            12.0,
+            16.0,
+            400.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.small-title-bold",
+            12.0,
+            16.0,
+            600.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.small-code",
+            11.0,
+            16.0,
+            400.0,
+            "tinto.font.mono",
+        ),
+        (
+            "tinto.typography.default-regular",
+            13.0,
+            18.0,
+            400.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.default-title",
+            13.0,
+            18.0,
+            400.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.default-title-bold",
+            13.0,
+            18.0,
+            600.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.default-code",
+            13.0,
+            18.0,
+            400.0,
+            "tinto.font.mono",
+        ),
+        (
+            "tinto.typography.large-title",
+            14.0,
+            20.0,
+            400.0,
+            "tinto.font.sans",
+        ),
+        (
+            "tinto.typography.large-title-bold",
+            14.0,
+            20.0,
+            600.0,
+            "tinto.font.sans",
+        ),
     ] {
         insert_hidden(
             &mut doc,
@@ -522,15 +610,30 @@ fn build_default_theme_document() -> ThemeDocument {
 
     // -----------------------------------------------------------------------
     // Component: tinto.button.*
-    insert_ref(&mut doc, "tinto.button.border", ValueType::Color, "tinto.surface.border");
-    insert_hidden(&mut doc, "tinto.button.border-width", ValueType::Number, Value::Number(0.0));
+    insert_ref(
+        &mut doc,
+        "tinto.button.border",
+        ValueType::Color,
+        "tinto.surface.border",
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.button.border-width",
+        ValueType::Number,
+        Value::Number(0.0),
+    );
     insert_ref(
         &mut doc,
         "tinto.button.outlined.border-width",
         ValueType::Number,
         "tinto.border-width.outline",
     );
-    insert_ref(&mut doc, "tinto.button.ring", ValueType::Color, "tinto.interaction.focus-ring");
+    insert_ref(
+        &mut doc,
+        "tinto.button.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring",
+    );
     insert_ref(
         &mut doc,
         "tinto.button.ring-width",
@@ -539,305 +642,1577 @@ fn build_default_theme_document() -> ThemeDocument {
     );
 
     // Button variants
-    insert_ref(&mut doc, "tinto.button.neutral.bg", ValueType::Color, "tinto.intent.neutral.bg");
-    insert_ref(&mut doc, "tinto.button.neutral.bg-hover", ValueType::Color, "tinto.intent.neutral.bg-hover");
-    insert_ref(&mut doc, "tinto.button.neutral.bg-active", ValueType::Color, "tinto.intent.neutral.bg-active");
-    insert_ref(&mut doc, "tinto.button.neutral.fg", ValueType::Color, "tinto.intent.neutral.fg");
-    insert_ref(&mut doc, "tinto.button.neutral.fg-hover", ValueType::Color, "tinto.intent.neutral.fg");
+    insert_ref(
+        &mut doc,
+        "tinto.button.neutral.bg",
+        ValueType::Color,
+        "tinto.intent.neutral.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.neutral.bg-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.neutral.bg-active",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.neutral.fg",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.neutral.fg-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
 
-    insert_ref(&mut doc, "tinto.button.primary.bg", ValueType::Color, "tinto.intent.primary.bg");
-    insert_ref(&mut doc, "tinto.button.primary.bg-hover", ValueType::Color, "tinto.intent.primary.bg-hover");
-    insert_ref(&mut doc, "tinto.button.primary.bg-active", ValueType::Color, "tinto.intent.primary.bg-active");
-    insert_ref(&mut doc, "tinto.button.primary.fg", ValueType::Color, "tinto.intent.primary.fg");
-    insert_ref(&mut doc, "tinto.button.primary.fg-hover", ValueType::Color, "tinto.intent.primary.fg");
+    insert_ref(
+        &mut doc,
+        "tinto.button.primary.bg",
+        ValueType::Color,
+        "tinto.intent.primary.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.primary.bg-hover",
+        ValueType::Color,
+        "tinto.intent.primary.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.primary.bg-active",
+        ValueType::Color,
+        "tinto.intent.primary.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.primary.fg",
+        ValueType::Color,
+        "tinto.intent.primary.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.primary.fg-hover",
+        ValueType::Color,
+        "tinto.intent.primary.fg",
+    );
 
-    insert_ref(&mut doc, "tinto.button.danger.bg", ValueType::Color, "tinto.intent.danger.bg");
-    insert_ref(&mut doc, "tinto.button.danger.bg-hover", ValueType::Color, "tinto.intent.danger.bg-hover");
-    insert_ref(&mut doc, "tinto.button.danger.bg-active", ValueType::Color, "tinto.intent.danger.bg-active");
-    insert_ref(&mut doc, "tinto.button.danger.fg", ValueType::Color, "tinto.intent.danger.fg");
-    insert_ref(&mut doc, "tinto.button.danger.fg-hover", ValueType::Color, "tinto.intent.danger.fg");
-    insert_ref(&mut doc, "tinto.button.danger.ring", ValueType::Color, "tinto.interaction.focus-ring-danger");
+    insert_ref(
+        &mut doc,
+        "tinto.button.danger.bg",
+        ValueType::Color,
+        "tinto.intent.danger.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.danger.bg-hover",
+        ValueType::Color,
+        "tinto.intent.danger.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.danger.bg-active",
+        ValueType::Color,
+        "tinto.intent.danger.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.danger.fg",
+        ValueType::Color,
+        "tinto.intent.danger.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.danger.fg-hover",
+        ValueType::Color,
+        "tinto.intent.danger.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.danger.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring-danger",
+    );
 
-    insert_ref(&mut doc, "tinto.button.success.bg", ValueType::Color, "tinto.intent.success.bg");
-    insert_ref(&mut doc, "tinto.button.success.bg-hover", ValueType::Color, "tinto.intent.success.bg-hover");
-    insert_ref(&mut doc, "tinto.button.success.bg-active", ValueType::Color, "tinto.intent.success.bg-active");
-    insert_ref(&mut doc, "tinto.button.success.fg", ValueType::Color, "tinto.intent.success.fg");
-    insert_ref(&mut doc, "tinto.button.success.fg-hover", ValueType::Color, "tinto.intent.success.fg");
-    insert_ref(&mut doc, "tinto.button.success.ring", ValueType::Color, "tinto.interaction.focus-ring-success");
+    insert_ref(
+        &mut doc,
+        "tinto.button.success.bg",
+        ValueType::Color,
+        "tinto.intent.success.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.success.bg-hover",
+        ValueType::Color,
+        "tinto.intent.success.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.success.bg-active",
+        ValueType::Color,
+        "tinto.intent.success.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.success.fg",
+        ValueType::Color,
+        "tinto.intent.success.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.success.fg-hover",
+        ValueType::Color,
+        "tinto.intent.success.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.success.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring-success",
+    );
 
-    insert_hidden(&mut doc, "tinto.button.ghost.bg", ValueType::Color, color("#00000000"));
-    insert_ref(&mut doc, "tinto.button.ghost.bg-hover", ValueType::Color, "tinto.intent.neutral.bg-hover");
-    insert_ref(&mut doc, "tinto.button.ghost.bg-active", ValueType::Color, "tinto.intent.neutral.bg-active");
-    insert_ref(&mut doc, "tinto.button.ghost.fg", ValueType::Color, "tinto.intent.neutral.fg");
-    insert_ref(&mut doc, "tinto.button.ghost.fg-hover", ValueType::Color, "tinto.intent.neutral.fg");
+    insert_hidden(
+        &mut doc,
+        "tinto.button.ghost.bg",
+        ValueType::Color,
+        color("#00000000"),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.ghost.bg-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.ghost.bg-active",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.ghost.fg",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.ghost.fg-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
 
-    insert_hidden(&mut doc, "tinto.button.link.bg", ValueType::Color, color("#00000000"));
-    insert_hidden(&mut doc, "tinto.button.link.bg-hover", ValueType::Color, color("#00000000"));
-    insert_hidden(&mut doc, "tinto.button.link.bg-active", ValueType::Color, color("#00000000"));
-    insert_ref(&mut doc, "tinto.button.link.fg", ValueType::Color, "tinto.surface.link");
-    insert_ref(&mut doc, "tinto.button.link.fg-hover", ValueType::Color, "tinto.surface.link-hover");
+    insert_hidden(
+        &mut doc,
+        "tinto.button.link.bg",
+        ValueType::Color,
+        color("#00000000"),
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.button.link.bg-hover",
+        ValueType::Color,
+        color("#00000000"),
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.button.link.bg-active",
+        ValueType::Color,
+        color("#00000000"),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.link.fg",
+        ValueType::Color,
+        "tinto.surface.link",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.link.fg-hover",
+        ValueType::Color,
+        "tinto.surface.link-hover",
+    );
 
-    insert_ref(&mut doc, "tinto.button.disabled.bg", ValueType::Color, "tinto.interaction.disabled.bg");
-    insert_ref(&mut doc, "tinto.button.disabled.fg", ValueType::Color, "tinto.interaction.disabled.fg");
-    insert_ref(&mut doc, "tinto.button.disabled.border", ValueType::Color, "tinto.interaction.disabled.border");
+    insert_ref(
+        &mut doc,
+        "tinto.button.disabled.bg",
+        ValueType::Color,
+        "tinto.interaction.disabled.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.disabled.fg",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.button.disabled.border",
+        ValueType::Color,
+        "tinto.interaction.disabled.border",
+    );
 
     // Button sizes
     for (sz, h, inset, gap, rad_ref, adorn, txt_ref) in [
-        ("small", 28.0, 10.0, 6.0, "tinto.radius.small", 14.0, "tinto.typography.small-title-bold"),
-        ("default", 32.0, 12.0, 8.0, "tinto.radius.default", 16.0, "tinto.typography.default-title-bold"),
-        ("large", 36.0, 16.0, 8.0, "tinto.radius.large", 18.0, "tinto.typography.large-title-bold"),
+        (
+            "small",
+            28.0,
+            10.0,
+            6.0,
+            "tinto.radius.small",
+            14.0,
+            "tinto.typography.small-title-bold",
+        ),
+        (
+            "default",
+            32.0,
+            12.0,
+            8.0,
+            "tinto.radius.default",
+            16.0,
+            "tinto.typography.default-title-bold",
+        ),
+        (
+            "large",
+            36.0,
+            16.0,
+            8.0,
+            "tinto.radius.large",
+            18.0,
+            "tinto.typography.large-title-bold",
+        ),
     ] {
-        insert_hidden(&mut doc, &format!("tinto.button.{sz}.height"), ValueType::Number, Value::Number(h));
-        insert_hidden(&mut doc, &format!("tinto.button.{sz}.inset"), ValueType::Number, Value::Number(inset));
-        insert_hidden(&mut doc, &format!("tinto.button.{sz}.gap"), ValueType::Number, Value::Number(gap));
-        insert_ref(&mut doc, &format!("tinto.button.{sz}.radius"), ValueType::Number, rad_ref);
-        insert_hidden(&mut doc, &format!("tinto.button.{sz}.adornment"), ValueType::Number, Value::Number(adorn));
-        insert_ref(&mut doc, &format!("tinto.button.{sz}.text"), ValueType::Typography, txt_ref);
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.button.{sz}.height"),
+            ValueType::Number,
+            Value::Number(h),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.button.{sz}.inset"),
+            ValueType::Number,
+            Value::Number(inset),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.button.{sz}.gap"),
+            ValueType::Number,
+            Value::Number(gap),
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.button.{sz}.radius"),
+            ValueType::Number,
+            rad_ref,
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.button.{sz}.adornment"),
+            ValueType::Number,
+            Value::Number(adorn),
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.button.{sz}.text"),
+            ValueType::Typography,
+            txt_ref,
+        );
     }
 
     // -----------------------------------------------------------------------
     // Component: tinto.select.*
-    insert_ref(&mut doc, "tinto.select.bg", ValueType::Color, "tinto.intent.neutral.bg");
-    insert_ref(&mut doc, "tinto.select.bg-hover", ValueType::Color, "tinto.intent.neutral.bg-hover");
-    insert_ref(&mut doc, "tinto.select.border", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.select.popup-bg", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.select.popup-border", ValueType::Color, "tinto.surface.border");
-    insert_ref(&mut doc, "tinto.select.fg", ValueType::Color, "tinto.intent.neutral.fg");
-    insert_ref(&mut doc, "tinto.select.fg-muted", ValueType::Color, "tinto.intent.neutral.fg-muted");
-    insert_ref(&mut doc, "tinto.select.fg-disabled", ValueType::Color, "tinto.interaction.disabled.fg");
-    insert_ref(&mut doc, "tinto.select.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.select.ring", ValueType::Color, "tinto.interaction.focus-ring");
-    insert_ref(&mut doc, "tinto.select.ring-width", ValueType::Number, "tinto.border-width.focus-ring");
-    insert_ref(&mut doc, "tinto.select.disabled.bg", ValueType::Color, "tinto.interaction.disabled.bg");
-    insert_ref(&mut doc, "tinto.select.disabled.border", ValueType::Color, "tinto.interaction.disabled.border");
-    insert_ref(&mut doc, "tinto.select.disabled.fg", ValueType::Color, "tinto.interaction.disabled.fg");
+    insert_ref(
+        &mut doc,
+        "tinto.select.bg",
+        ValueType::Color,
+        "tinto.intent.neutral.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.bg-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.border",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.popup-bg",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.popup-border",
+        ValueType::Color,
+        "tinto.surface.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.fg",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.fg-muted",
+        ValueType::Color,
+        "tinto.intent.neutral.fg-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.fg-disabled",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.ring-width",
+        ValueType::Number,
+        "tinto.border-width.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.disabled.bg",
+        ValueType::Color,
+        "tinto.interaction.disabled.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.disabled.border",
+        ValueType::Color,
+        "tinto.interaction.disabled.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.select.disabled.fg",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
     for (sz, h, inset, item_py, gap, rad, inner_rad, txt, grp) in [
-        ("small", 28.0, 10.0, 4.0, 6.0, "tinto.radius.small", "tinto.radius.small-inner", "tinto.typography.small-title", "tinto.typography.small-title-bold"),
-        ("default", 32.0, 12.0, 6.0, 8.0, "tinto.radius.default", "tinto.radius.default-inner", "tinto.typography.default-title", "tinto.typography.default-title-bold"),
-        ("large", 36.0, 14.0, 8.0, 8.0, "tinto.radius.large", "tinto.radius.large-inner", "tinto.typography.large-title", "tinto.typography.large-title-bold"),
+        (
+            "small",
+            28.0,
+            10.0,
+            4.0,
+            6.0,
+            "tinto.radius.small",
+            "tinto.radius.small-inner",
+            "tinto.typography.small-title",
+            "tinto.typography.small-title-bold",
+        ),
+        (
+            "default",
+            32.0,
+            12.0,
+            6.0,
+            8.0,
+            "tinto.radius.default",
+            "tinto.radius.default-inner",
+            "tinto.typography.default-title",
+            "tinto.typography.default-title-bold",
+        ),
+        (
+            "large",
+            36.0,
+            14.0,
+            8.0,
+            8.0,
+            "tinto.radius.large",
+            "tinto.radius.large-inner",
+            "tinto.typography.large-title",
+            "tinto.typography.large-title-bold",
+        ),
     ] {
-        insert_hidden(&mut doc, &format!("tinto.select.{sz}.height"), ValueType::Number, Value::Number(h));
-        insert_hidden(&mut doc, &format!("tinto.select.{sz}.inset"), ValueType::Number, Value::Number(inset));
-        insert_hidden(&mut doc, &format!("tinto.select.{sz}.item-py"), ValueType::Number, Value::Number(item_py));
-        insert_hidden(&mut doc, &format!("tinto.select.{sz}.gap"), ValueType::Number, Value::Number(gap));
-        insert_ref(&mut doc, &format!("tinto.select.{sz}.radius"), ValueType::Number, rad);
-        insert_ref(&mut doc, &format!("tinto.select.{sz}.inner-radius"), ValueType::Number, inner_rad);
-        insert_ref(&mut doc, &format!("tinto.select.{sz}.text"), ValueType::Typography, txt);
-        insert_ref(&mut doc, &format!("tinto.select.{sz}.text-group"), ValueType::Typography, grp);
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.select.{sz}.height"),
+            ValueType::Number,
+            Value::Number(h),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.select.{sz}.inset"),
+            ValueType::Number,
+            Value::Number(inset),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.select.{sz}.item-py"),
+            ValueType::Number,
+            Value::Number(item_py),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.select.{sz}.gap"),
+            ValueType::Number,
+            Value::Number(gap),
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.select.{sz}.radius"),
+            ValueType::Number,
+            rad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.select.{sz}.inner-radius"),
+            ValueType::Number,
+            inner_rad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.select.{sz}.text"),
+            ValueType::Typography,
+            txt,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.select.{sz}.text-group"),
+            ValueType::Typography,
+            grp,
+        );
     }
 
     // -----------------------------------------------------------------------
     // Component: tinto.combobox.*
-    insert_ref(&mut doc, "tinto.combobox.bg", ValueType::Color, "tinto.intent.neutral.bg");
-    insert_ref(&mut doc, "tinto.combobox.border", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.combobox.popup-bg", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.combobox.popup-border", ValueType::Color, "tinto.surface.border");
-    insert_ref(&mut doc, "tinto.combobox.fg", ValueType::Color, "tinto.intent.neutral.fg");
-    insert_ref(&mut doc, "tinto.combobox.fg-muted", ValueType::Color, "tinto.intent.neutral.fg-muted");
-    insert_ref(&mut doc, "tinto.combobox.fg-disabled", ValueType::Color, "tinto.interaction.disabled.fg");
-    insert_ref(&mut doc, "tinto.combobox.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.combobox.ring", ValueType::Color, "tinto.interaction.focus-ring");
-    insert_ref(&mut doc, "tinto.combobox.ring-width", ValueType::Number, "tinto.border-width.focus-ring");
-    insert_ref(&mut doc, "tinto.combobox.disabled.bg", ValueType::Color, "tinto.interaction.disabled.bg");
-    insert_ref(&mut doc, "tinto.combobox.disabled.border", ValueType::Color, "tinto.interaction.disabled.border");
-    insert_ref(&mut doc, "tinto.combobox.disabled.fg", ValueType::Color, "tinto.interaction.disabled.fg");
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.bg",
+        ValueType::Color,
+        "tinto.intent.neutral.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.border",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.popup-bg",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.popup-border",
+        ValueType::Color,
+        "tinto.surface.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.fg",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.fg-muted",
+        ValueType::Color,
+        "tinto.intent.neutral.fg-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.fg-disabled",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.ring-width",
+        ValueType::Number,
+        "tinto.border-width.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.disabled.bg",
+        ValueType::Color,
+        "tinto.interaction.disabled.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.disabled.border",
+        ValueType::Color,
+        "tinto.interaction.disabled.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.combobox.disabled.fg",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
     for (sz, h, inset, item_py, gap, rad, inner_rad, txt, grp) in [
-        ("small", 28.0, 10.0, 4.0, 6.0, "tinto.radius.small", "tinto.radius.small-inner", "tinto.typography.small-title", "tinto.typography.small-title-bold"),
-        ("default", 32.0, 12.0, 6.0, 8.0, "tinto.radius.default", "tinto.radius.default-inner", "tinto.typography.default-title", "tinto.typography.default-title-bold"),
-        ("large", 36.0, 14.0, 8.0, 8.0, "tinto.radius.large", "tinto.radius.large-inner", "tinto.typography.large-title", "tinto.typography.large-title-bold"),
+        (
+            "small",
+            28.0,
+            10.0,
+            4.0,
+            6.0,
+            "tinto.radius.small",
+            "tinto.radius.small-inner",
+            "tinto.typography.small-title",
+            "tinto.typography.small-title-bold",
+        ),
+        (
+            "default",
+            32.0,
+            12.0,
+            6.0,
+            8.0,
+            "tinto.radius.default",
+            "tinto.radius.default-inner",
+            "tinto.typography.default-title",
+            "tinto.typography.default-title-bold",
+        ),
+        (
+            "large",
+            36.0,
+            14.0,
+            8.0,
+            8.0,
+            "tinto.radius.large",
+            "tinto.radius.large-inner",
+            "tinto.typography.large-title",
+            "tinto.typography.large-title-bold",
+        ),
     ] {
-        insert_hidden(&mut doc, &format!("tinto.combobox.{sz}.height"), ValueType::Number, Value::Number(h));
-        insert_hidden(&mut doc, &format!("tinto.combobox.{sz}.inset"), ValueType::Number, Value::Number(inset));
-        insert_hidden(&mut doc, &format!("tinto.combobox.{sz}.item-py"), ValueType::Number, Value::Number(item_py));
-        insert_hidden(&mut doc, &format!("tinto.combobox.{sz}.gap"), ValueType::Number, Value::Number(gap));
-        insert_ref(&mut doc, &format!("tinto.combobox.{sz}.radius"), ValueType::Number, rad);
-        insert_ref(&mut doc, &format!("tinto.combobox.{sz}.inner-radius"), ValueType::Number, inner_rad);
-        insert_ref(&mut doc, &format!("tinto.combobox.{sz}.text"), ValueType::Typography, txt);
-        insert_ref(&mut doc, &format!("tinto.combobox.{sz}.text-group"), ValueType::Typography, grp);
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.height"),
+            ValueType::Number,
+            Value::Number(h),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.inset"),
+            ValueType::Number,
+            Value::Number(inset),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.item-py"),
+            ValueType::Number,
+            Value::Number(item_py),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.gap"),
+            ValueType::Number,
+            Value::Number(gap),
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.radius"),
+            ValueType::Number,
+            rad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.inner-radius"),
+            ValueType::Number,
+            inner_rad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.text"),
+            ValueType::Typography,
+            txt,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.combobox.{sz}.text-group"),
+            ValueType::Typography,
+            grp,
+        );
     }
 
     // -----------------------------------------------------------------------
     // Component: tinto.dialog.*
-    insert_ref(&mut doc, "tinto.dialog.scrim", ValueType::Color, "tinto.surface.scrim");
-    insert_ref(&mut doc, "tinto.dialog.surface", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.dialog.border", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.dialog.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.dialog.radius", ValueType::Number, "tinto.radius.default");
-    insert_ref(&mut doc, "tinto.dialog.inset", ValueType::Number, "tinto.inset.4");
-    insert_ref(&mut doc, "tinto.dialog.header-gap", ValueType::Number, "tinto.gap.2");
-    insert_ref(&mut doc, "tinto.dialog.body-gap", ValueType::Number, "tinto.gap.4");
-    insert_ref(&mut doc, "tinto.dialog.footer-gap", ValueType::Number, "tinto.gap.3");
-    insert_ref(&mut doc, "tinto.dialog.text", ValueType::Color, "tinto.surface.text");
-    insert_ref(&mut doc, "tinto.dialog.text-muted", ValueType::Color, "tinto.surface.text-muted");
-    insert_ref(&mut doc, "tinto.dialog.title-text", ValueType::Typography, "tinto.typography.default-title-bold");
-    insert_ref(&mut doc, "tinto.dialog.description-text", ValueType::Typography, "tinto.typography.default-regular");
-    insert_ref(&mut doc, "tinto.dialog.shadow", ValueType::Shadow, "tinto.shadow.lg");
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.scrim",
+        ValueType::Color,
+        "tinto.surface.scrim",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.surface",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.border",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.radius",
+        ValueType::Number,
+        "tinto.radius.default",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.inset",
+        ValueType::Number,
+        "tinto.inset.4",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.header-gap",
+        ValueType::Number,
+        "tinto.gap.2",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.body-gap",
+        ValueType::Number,
+        "tinto.gap.4",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.footer-gap",
+        ValueType::Number,
+        "tinto.gap.3",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.text",
+        ValueType::Color,
+        "tinto.surface.text",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.text-muted",
+        ValueType::Color,
+        "tinto.surface.text-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.title-text",
+        ValueType::Typography,
+        "tinto.typography.default-title-bold",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.description-text",
+        ValueType::Typography,
+        "tinto.typography.default-regular",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.dialog.shadow",
+        ValueType::Shadow,
+        "tinto.shadow.lg",
+    );
 
     // -----------------------------------------------------------------------
     // Component: tinto.hover-card.*
-    insert_ref(&mut doc, "tinto.hover-card.bg", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.hover-card.border", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.hover-card.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.hover-card.radius", ValueType::Number, "tinto.radius.default");
-    insert_ref(&mut doc, "tinto.hover-card.inset", ValueType::Number, "tinto.inset.3");
-    insert_ref(&mut doc, "tinto.hover-card.shadow", ValueType::Shadow, "tinto.shadow.lg");
+    insert_ref(
+        &mut doc,
+        "tinto.hover-card.bg",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.hover-card.border",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.hover-card.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.hover-card.radius",
+        ValueType::Number,
+        "tinto.radius.default",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.hover-card.inset",
+        ValueType::Number,
+        "tinto.inset.3",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.hover-card.shadow",
+        ValueType::Shadow,
+        "tinto.shadow.lg",
+    );
 
     // -----------------------------------------------------------------------
     // Component: tinto.menu.*
-    insert_ref(&mut doc, "tinto.menu.bg", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.menu.border", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.menu.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.menu.radius", ValueType::Number, "tinto.radius.default");
-    insert_ref(&mut doc, "tinto.menu.inset-y", ValueType::Number, "tinto.inset.1");
-    insert_ref(&mut doc, "tinto.menu.scrim", ValueType::Color, "tinto.surface.scrim");
-    insert_ref(&mut doc, "tinto.menu.shadow", ValueType::Shadow, "tinto.shadow.md");
+    insert_ref(
+        &mut doc,
+        "tinto.menu.bg",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu.border",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu.radius",
+        ValueType::Number,
+        "tinto.radius.default",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu.inset-y",
+        ValueType::Number,
+        "tinto.inset.1",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu.scrim",
+        ValueType::Color,
+        "tinto.surface.scrim",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu.shadow",
+        ValueType::Shadow,
+        "tinto.shadow.md",
+    );
 
     // -----------------------------------------------------------------------
     // Component: tinto.menu-item.*
-    insert_hidden(&mut doc, "tinto.menu-item.bg", ValueType::Color, color("#00000000"));
-    insert_ref(&mut doc, "tinto.menu-item.ring-width", ValueType::Number, "tinto.border-width.focus-ring");
-    insert_hidden(&mut doc, "tinto.menu-item.height", ValueType::Number, Value::Number(28.0));
-    insert_ref(&mut doc, "tinto.menu-item.outer-inset", ValueType::Number, "tinto.inset.1");
-    insert_ref(&mut doc, "tinto.menu-item.inset-x", ValueType::Number, "tinto.inset.3");
-    insert_ref(&mut doc, "tinto.menu-item.gap", ValueType::Number, "tinto.gap.2");
-    insert_ref(&mut doc, "tinto.menu-item.radius", ValueType::Number, "tinto.radius.small");
-    insert_hidden(&mut doc, "tinto.menu-item.adornment", ValueType::Number, Value::Number(14.0));
-    insert_ref(&mut doc, "tinto.menu-item.text", ValueType::Typography, "tinto.typography.small-regular");
-    insert_ref(&mut doc, "tinto.menu-item.shortcut-text", ValueType::Typography, "tinto.typography.small-subtitle");
+    insert_hidden(
+        &mut doc,
+        "tinto.menu-item.bg",
+        ValueType::Color,
+        color("#00000000"),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.ring-width",
+        ValueType::Number,
+        "tinto.border-width.focus-ring",
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.menu-item.height",
+        ValueType::Number,
+        Value::Number(28.0),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.outer-inset",
+        ValueType::Number,
+        "tinto.inset.1",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.inset-x",
+        ValueType::Number,
+        "tinto.inset.3",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.gap",
+        ValueType::Number,
+        "tinto.gap.2",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.radius",
+        ValueType::Number,
+        "tinto.radius.small",
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.menu-item.adornment",
+        ValueType::Number,
+        Value::Number(14.0),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.text",
+        ValueType::Typography,
+        "tinto.typography.small-regular",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.shortcut-text",
+        ValueType::Typography,
+        "tinto.typography.small-subtitle",
+    );
 
-    insert_ref(&mut doc, "tinto.menu-item.default.fg", ValueType::Color, "tinto.surface.text");
-    insert_ref(&mut doc, "tinto.menu-item.default.bg-hover", ValueType::Color, "tinto.intent.primary.bg");
-    insert_ref(&mut doc, "tinto.menu-item.default.bg-active", ValueType::Color, "tinto.intent.primary.bg-active");
-    insert_ref(&mut doc, "tinto.menu-item.default.fg-hover", ValueType::Color, "tinto.intent.primary.fg");
-    insert_ref(&mut doc, "tinto.menu-item.default.shortcut-fg", ValueType::Color, "tinto.surface.text-subtle");
-    insert_ref(&mut doc, "tinto.menu-item.default.ring", ValueType::Color, "tinto.interaction.focus-ring");
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.default.fg",
+        ValueType::Color,
+        "tinto.surface.text",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.default.bg-hover",
+        ValueType::Color,
+        "tinto.intent.primary.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.default.bg-active",
+        ValueType::Color,
+        "tinto.intent.primary.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.default.fg-hover",
+        ValueType::Color,
+        "tinto.intent.primary.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.default.shortcut-fg",
+        ValueType::Color,
+        "tinto.surface.text-subtle",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.default.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring",
+    );
 
-    insert_ref(&mut doc, "tinto.menu-item.danger.fg", ValueType::Color, "tinto.surface.text-danger");
-    insert_ref(&mut doc, "tinto.menu-item.danger.bg-hover", ValueType::Color, "tinto.intent.danger.bg");
-    insert_ref(&mut doc, "tinto.menu-item.danger.bg-active", ValueType::Color, "tinto.intent.danger.bg-active");
-    insert_ref(&mut doc, "tinto.menu-item.danger.fg-hover", ValueType::Color, "tinto.intent.danger.fg");
-    insert_ref(&mut doc, "tinto.menu-item.danger.shortcut-fg", ValueType::Color, "tinto.surface.text-danger");
-    insert_ref(&mut doc, "tinto.menu-item.danger.ring", ValueType::Color, "tinto.interaction.focus-ring-danger");
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.danger.fg",
+        ValueType::Color,
+        "tinto.surface.text-danger",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.danger.bg-hover",
+        ValueType::Color,
+        "tinto.intent.danger.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.danger.bg-active",
+        ValueType::Color,
+        "tinto.intent.danger.bg-active",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.danger.fg-hover",
+        ValueType::Color,
+        "tinto.intent.danger.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.danger.shortcut-fg",
+        ValueType::Color,
+        "tinto.surface.text-danger",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.danger.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring-danger",
+    );
 
-    insert_ref(&mut doc, "tinto.menu-item.disabled.fg", ValueType::Color, "tinto.interaction.disabled.fg");
+    insert_ref(
+        &mut doc,
+        "tinto.menu-item.disabled.fg",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
 
     // -----------------------------------------------------------------------
     // Component: tinto.menu-separator.*
-    insert_ref(&mut doc, "tinto.menu-separator.color", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.menu-separator.thickness", ValueType::Number, "tinto.border-width.separator");
-    insert_ref(&mut doc, "tinto.menu-separator.margin-y", ValueType::Number, "tinto.inset.1");
+    insert_ref(
+        &mut doc,
+        "tinto.menu-separator.color",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-separator.thickness",
+        ValueType::Number,
+        "tinto.border-width.separator",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.menu-separator.margin-y",
+        ValueType::Number,
+        "tinto.inset.1",
+    );
 
     // -----------------------------------------------------------------------
     // Component: tinto.segmented-control.*
-    insert_ref(&mut doc, "tinto.segmented-control.track-bg", ValueType::Color, "tinto.intent.neutral.bg");
-    insert_ref(&mut doc, "tinto.segmented-control.track-border", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.segmented-control.indicator-bg", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.segmented-control.indicator-border", ValueType::Color, "tinto.surface.border");
-    insert_ref(&mut doc, "tinto.segmented-control.fg", ValueType::Color, "tinto.intent.neutral.fg-muted");
-    insert_ref(&mut doc, "tinto.segmented-control.fg-selected", ValueType::Color, "tinto.intent.neutral.fg");
-    insert_ref(&mut doc, "tinto.segmented-control.fg-muted", ValueType::Color, "tinto.intent.neutral.fg-muted");
-    insert_ref(&mut doc, "tinto.segmented-control.fg-disabled", ValueType::Color, "tinto.interaction.disabled.fg");
-    insert_ref(&mut doc, "tinto.segmented-control.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.segmented-control.ring", ValueType::Color, "tinto.interaction.focus-ring");
-    insert_ref(&mut doc, "tinto.segmented-control.ring-width", ValueType::Number, "tinto.border-width.focus-ring");
-    insert_ref(&mut doc, "tinto.segmented-control.disabled.track-bg", ValueType::Color, "tinto.interaction.disabled.bg");
-    insert_ref(&mut doc, "tinto.segmented-control.disabled.track-border", ValueType::Color, "tinto.interaction.disabled.border");
-    insert_ref(&mut doc, "tinto.segmented-control.disabled.indicator-bg", ValueType::Color, "tinto.intent.neutral.bg-strong");
-    insert_ref(&mut doc, "tinto.segmented-control.disabled.indicator-border", ValueType::Color, "tinto.interaction.disabled.border");
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.track-bg",
+        ValueType::Color,
+        "tinto.intent.neutral.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.track-border",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.indicator-bg",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.indicator-border",
+        ValueType::Color,
+        "tinto.surface.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.fg",
+        ValueType::Color,
+        "tinto.intent.neutral.fg-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.fg-selected",
+        ValueType::Color,
+        "tinto.intent.neutral.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.fg-muted",
+        ValueType::Color,
+        "tinto.intent.neutral.fg-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.fg-disabled",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.ring-width",
+        ValueType::Number,
+        "tinto.border-width.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.disabled.track-bg",
+        ValueType::Color,
+        "tinto.interaction.disabled.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.disabled.track-border",
+        ValueType::Color,
+        "tinto.interaction.disabled.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.disabled.indicator-bg",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-strong",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.segmented-control.disabled.indicator-border",
+        ValueType::Color,
+        "tinto.interaction.disabled.border",
+    );
     for (sz, h, ih, ii, inset, cg, ig, rad, irad, txt, txtsel) in [
-        ("small", 28.0, 22.0, 3.0, 8.0, 6.0, 2.0, "tinto.radius.small", "tinto.radius.small-inner", "tinto.typography.small-title", "tinto.typography.small-title-bold"),
-        ("default", 32.0, 26.0, 3.0, 10.0, 8.0, 2.0, "tinto.radius.default", "tinto.radius.default-inner", "tinto.typography.default-title", "tinto.typography.default-title-bold"),
-        ("large", 36.0, 30.0, 3.0, 12.0, 8.0, 4.0, "tinto.radius.large", "tinto.radius.large-inner", "tinto.typography.large-title", "tinto.typography.large-title-bold"),
+        (
+            "small",
+            28.0,
+            22.0,
+            3.0,
+            8.0,
+            6.0,
+            2.0,
+            "tinto.radius.small",
+            "tinto.radius.small-inner",
+            "tinto.typography.small-title",
+            "tinto.typography.small-title-bold",
+        ),
+        (
+            "default",
+            32.0,
+            26.0,
+            3.0,
+            10.0,
+            8.0,
+            2.0,
+            "tinto.radius.default",
+            "tinto.radius.default-inner",
+            "tinto.typography.default-title",
+            "tinto.typography.default-title-bold",
+        ),
+        (
+            "large",
+            36.0,
+            30.0,
+            3.0,
+            12.0,
+            8.0,
+            4.0,
+            "tinto.radius.large",
+            "tinto.radius.large-inner",
+            "tinto.typography.large-title",
+            "tinto.typography.large-title-bold",
+        ),
     ] {
-        insert_hidden(&mut doc, &format!("tinto.segmented-control.{sz}.height"), ValueType::Number, Value::Number(h));
-        insert_hidden(&mut doc, &format!("tinto.segmented-control.{sz}.inner-height"), ValueType::Number, Value::Number(ih));
-        insert_hidden(&mut doc, &format!("tinto.segmented-control.{sz}.inner-inset"), ValueType::Number, Value::Number(ii));
-        insert_hidden(&mut doc, &format!("tinto.segmented-control.{sz}.inset"), ValueType::Number, Value::Number(inset));
-        insert_hidden(&mut doc, &format!("tinto.segmented-control.{sz}.content-gap"), ValueType::Number, Value::Number(cg));
-        insert_hidden(&mut doc, &format!("tinto.segmented-control.{sz}.item-gap"), ValueType::Number, Value::Number(ig));
-        insert_ref(&mut doc, &format!("tinto.segmented-control.{sz}.radius"), ValueType::Number, rad);
-        insert_ref(&mut doc, &format!("tinto.segmented-control.{sz}.inner-radius"), ValueType::Number, irad);
-        insert_ref(&mut doc, &format!("tinto.segmented-control.{sz}.text"), ValueType::Typography, txt);
-        insert_ref(&mut doc, &format!("tinto.segmented-control.{sz}.text-selected"), ValueType::Typography, txtsel);
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.height"),
+            ValueType::Number,
+            Value::Number(h),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.inner-height"),
+            ValueType::Number,
+            Value::Number(ih),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.inner-inset"),
+            ValueType::Number,
+            Value::Number(ii),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.inset"),
+            ValueType::Number,
+            Value::Number(inset),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.content-gap"),
+            ValueType::Number,
+            Value::Number(cg),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.item-gap"),
+            ValueType::Number,
+            Value::Number(ig),
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.radius"),
+            ValueType::Number,
+            rad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.inner-radius"),
+            ValueType::Number,
+            irad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.text"),
+            ValueType::Typography,
+            txt,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.segmented-control.{sz}.text-selected"),
+            ValueType::Typography,
+            txtsel,
+        );
     }
 
     // -----------------------------------------------------------------------
     // Component: tinto.tree.*
-    insert_ref(&mut doc, "tinto.tree.fg", ValueType::Color, "tinto.surface.text");
-    insert_ref(&mut doc, "tinto.tree.fg-muted", ValueType::Color, "tinto.surface.text-muted");
-    insert_ref(&mut doc, "tinto.tree.fg-disabled", ValueType::Color, "tinto.interaction.disabled.fg");
-    insert_ref(&mut doc, "tinto.tree.bg-hover", ValueType::Color, "tinto.intent.neutral.bg-hover");
-    insert_ref(&mut doc, "tinto.tree.bg-selected", ValueType::Color, "tinto.intent.primary.selected");
-    insert_ref(&mut doc, "tinto.tree.bg-selected-hover", ValueType::Color, "tinto.intent.primary.selected-hover");
-    insert_ref(&mut doc, "tinto.tree.ring", ValueType::Color, "tinto.interaction.focus-ring");
-    insert_ref(&mut doc, "tinto.tree.ring-width", ValueType::Number, "tinto.border-width.focus-ring");
+    insert_ref(
+        &mut doc,
+        "tinto.tree.fg",
+        ValueType::Color,
+        "tinto.surface.text",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.fg-muted",
+        ValueType::Color,
+        "tinto.surface.text-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.fg-disabled",
+        ValueType::Color,
+        "tinto.interaction.disabled.fg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.bg-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.bg-selected",
+        ValueType::Color,
+        "tinto.intent.primary.selected",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.bg-selected-hover",
+        ValueType::Color,
+        "tinto.intent.primary.selected-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.ring",
+        ValueType::Color,
+        "tinto.interaction.focus-ring",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.tree.ring-width",
+        ValueType::Number,
+        "tinto.border-width.focus-ring",
+    );
     for (sz, rh, ix, gap, indent, chev, rad, txt) in [
-        ("small", 26.0, 8.0, 6.0, 14.0, 18.0, "tinto.radius.small-inner", "tinto.typography.small-title"),
-        ("default", 30.0, 10.0, 8.0, 16.0, 20.0, "tinto.radius.default-inner", "tinto.typography.default-title"),
-        ("large", 36.0, 12.0, 8.0, 20.0, 24.0, "tinto.radius.large-inner", "tinto.typography.large-title"),
+        (
+            "small",
+            26.0,
+            8.0,
+            6.0,
+            14.0,
+            18.0,
+            "tinto.radius.small-inner",
+            "tinto.typography.small-title",
+        ),
+        (
+            "default",
+            30.0,
+            10.0,
+            8.0,
+            16.0,
+            20.0,
+            "tinto.radius.default-inner",
+            "tinto.typography.default-title",
+        ),
+        (
+            "large",
+            36.0,
+            12.0,
+            8.0,
+            20.0,
+            24.0,
+            "tinto.radius.large-inner",
+            "tinto.typography.large-title",
+        ),
     ] {
-        insert_hidden(&mut doc, &format!("tinto.tree.{sz}.row-height"), ValueType::Number, Value::Number(rh));
-        insert_hidden(&mut doc, &format!("tinto.tree.{sz}.inset-x"), ValueType::Number, Value::Number(ix));
-        insert_hidden(&mut doc, &format!("tinto.tree.{sz}.gap"), ValueType::Number, Value::Number(gap));
-        insert_hidden(&mut doc, &format!("tinto.tree.{sz}.indent"), ValueType::Number, Value::Number(indent));
-        insert_hidden(&mut doc, &format!("tinto.tree.{sz}.chevron-size"), ValueType::Number, Value::Number(chev));
-        insert_ref(&mut doc, &format!("tinto.tree.{sz}.radius"), ValueType::Number, rad);
-        insert_ref(&mut doc, &format!("tinto.tree.{sz}.text"), ValueType::Typography, txt);
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.tree.{sz}.row-height"),
+            ValueType::Number,
+            Value::Number(rh),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.tree.{sz}.inset-x"),
+            ValueType::Number,
+            Value::Number(ix),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.tree.{sz}.gap"),
+            ValueType::Number,
+            Value::Number(gap),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.tree.{sz}.indent"),
+            ValueType::Number,
+            Value::Number(indent),
+        );
+        insert_hidden(
+            &mut doc,
+            &format!("tinto.tree.{sz}.chevron-size"),
+            ValueType::Number,
+            Value::Number(chev),
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.tree.{sz}.radius"),
+            ValueType::Number,
+            rad,
+        );
+        insert_ref(
+            &mut doc,
+            &format!("tinto.tree.{sz}.text"),
+            ValueType::Typography,
+            txt,
+        );
     }
 
     // -----------------------------------------------------------------------
     // Component: tinto.slot.*
-    insert_ref(&mut doc, "tinto.slot.fill", ValueType::Color, "tinto.intent.primary.translucent");
-    insert_ref(&mut doc, "tinto.slot.border", ValueType::Color, "tinto.intent.primary.accent");
-    insert_ref(&mut doc, "tinto.slot.border-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.slot.radius", ValueType::Number, "tinto.radius.default");
-    insert_hidden(&mut doc, "tinto.slot.size", ValueType::Number, Value::Number(32.0));
-    insert_ref(&mut doc, "tinto.slot.inset", ValueType::Number, "tinto.inset.2");
-    insert_ref(&mut doc, "tinto.slot.text", ValueType::Typography, "tinto.typography.small-regular");
-    insert_ref(&mut doc, "tinto.slot.label", ValueType::Color, "tinto.surface.text-subtle");
+    insert_ref(
+        &mut doc,
+        "tinto.slot.fill",
+        ValueType::Color,
+        "tinto.intent.primary.translucent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.slot.border",
+        ValueType::Color,
+        "tinto.intent.primary.accent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.slot.border-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.slot.radius",
+        ValueType::Number,
+        "tinto.radius.default",
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.slot.size",
+        ValueType::Number,
+        Value::Number(32.0),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.slot.inset",
+        ValueType::Number,
+        "tinto.inset.2",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.slot.text",
+        ValueType::Typography,
+        "tinto.typography.small-regular",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.slot.label",
+        ValueType::Color,
+        "tinto.surface.text-subtle",
+    );
 
     // -----------------------------------------------------------------------
     // Component: tinto.keymap-editor.*
-    insert_ref(&mut doc, "tinto.keymap-editor.surface-app", ValueType::Color, "tinto.surface.app");
-    insert_ref(&mut doc, "tinto.keymap-editor.surface-panel1", ValueType::Color, "tinto.surface.panel");
-    insert_ref(&mut doc, "tinto.keymap-editor.surface-panel2", ValueType::Color, "tinto.surface.panel-alt");
-    insert_ref(&mut doc, "tinto.keymap-editor.surface-overlay", ValueType::Color, "tinto.surface.overlay");
-    insert_ref(&mut doc, "tinto.keymap-editor.alternate-row", ValueType::Color, "tinto.surface.alternate-row");
-    insert_ref(&mut doc, "tinto.keymap-editor.scrim", ValueType::Color, "tinto.surface.scrim");
-    insert_ref(&mut doc, "tinto.keymap-editor.border", ValueType::Color, "tinto.surface.border");
-    insert_ref(&mut doc, "tinto.keymap-editor.border-muted", ValueType::Color, "tinto.surface.border-muted");
-    insert_ref(&mut doc, "tinto.keymap-editor.outline-width", ValueType::Number, "tinto.border-width.outline");
-    insert_ref(&mut doc, "tinto.keymap-editor.text", ValueType::Color, "tinto.surface.text");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-muted", ValueType::Color, "tinto.surface.text-muted");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-subtle", ValueType::Color, "tinto.surface.text-subtle");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-danger", ValueType::Color, "tinto.surface.text-danger");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-warning", ValueType::Color, "tinto.surface.text-warning");
-    insert_ref(&mut doc, "tinto.keymap-editor.neutral-bg", ValueType::Color, "tinto.intent.neutral.bg");
-    insert_ref(&mut doc, "tinto.keymap-editor.neutral-hover", ValueType::Color, "tinto.intent.neutral.bg-hover");
-    insert_ref(&mut doc, "tinto.keymap-editor.primary-accent", ValueType::Color, "tinto.intent.primary.accent");
-    insert_ref(&mut doc, "tinto.keymap-editor.primary-translucent", ValueType::Color, "tinto.intent.primary.translucent");
-    insert_ref(&mut doc, "tinto.keymap-editor.danger-bg", ValueType::Color, "tinto.intent.danger.bg");
-    insert_ref(&mut doc, "tinto.keymap-editor.danger-translucent", ValueType::Color, "tinto.intent.danger.translucent");
-    insert_ref(&mut doc, "tinto.keymap-editor.warning-accent", ValueType::Color, "tinto.intent.warning.accent");
-    insert_ref(&mut doc, "tinto.keymap-editor.warning-translucent", ValueType::Color, "tinto.intent.warning.translucent");
-    insert_ref(&mut doc, "tinto.keymap-editor.gap1", ValueType::Number, "tinto.gap.1");
-    insert_ref(&mut doc, "tinto.keymap-editor.gap2", ValueType::Number, "tinto.gap.2");
-    insert_ref(&mut doc, "tinto.keymap-editor.gap3", ValueType::Number, "tinto.gap.3");
-    insert_ref(&mut doc, "tinto.keymap-editor.inset1", ValueType::Number, "tinto.inset.1");
-    insert_ref(&mut doc, "tinto.keymap-editor.inset2", ValueType::Number, "tinto.inset.2");
-    insert_ref(&mut doc, "tinto.keymap-editor.inset3", ValueType::Number, "tinto.inset.3");
-    insert_ref(&mut doc, "tinto.keymap-editor.inset4", ValueType::Number, "tinto.inset.4");
-    insert_ref(&mut doc, "tinto.keymap-editor.inset6", ValueType::Number, "tinto.inset.6");
-    insert_hidden(&mut doc, "tinto.keymap-editor.control-height", ValueType::Number, Value::Number(28.0));
-    insert_hidden(&mut doc, "tinto.keymap-editor.row-height", ValueType::Number, Value::Number(32.0));
-    insert_ref(&mut doc, "tinto.keymap-editor.radius-small", ValueType::Number, "tinto.radius.small");
-    insert_ref(&mut doc, "tinto.keymap-editor.radius-small-inner", ValueType::Number, "tinto.radius.small-inner");
-    insert_ref(&mut doc, "tinto.keymap-editor.radius-default", ValueType::Number, "tinto.radius.default");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-small", ValueType::Typography, "tinto.typography.small-regular");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-small-bold", ValueType::Typography, "tinto.typography.small-title-bold");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-small-code", ValueType::Typography, "tinto.typography.small-code");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-default-bold", ValueType::Typography, "tinto.typography.default-title-bold");
-    insert_ref(&mut doc, "tinto.keymap-editor.text-default-code", ValueType::Typography, "tinto.typography.default-code");
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.surface-app",
+        ValueType::Color,
+        "tinto.surface.app",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.surface-panel1",
+        ValueType::Color,
+        "tinto.surface.panel",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.surface-panel2",
+        ValueType::Color,
+        "tinto.surface.panel-alt",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.surface-overlay",
+        ValueType::Color,
+        "tinto.surface.overlay",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.alternate-row",
+        ValueType::Color,
+        "tinto.surface.alternate-row",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.scrim",
+        ValueType::Color,
+        "tinto.surface.scrim",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.border",
+        ValueType::Color,
+        "tinto.surface.border",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.border-muted",
+        ValueType::Color,
+        "tinto.surface.border-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.outline-width",
+        ValueType::Number,
+        "tinto.border-width.outline",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text",
+        ValueType::Color,
+        "tinto.surface.text",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-muted",
+        ValueType::Color,
+        "tinto.surface.text-muted",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-subtle",
+        ValueType::Color,
+        "tinto.surface.text-subtle",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-danger",
+        ValueType::Color,
+        "tinto.surface.text-danger",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-warning",
+        ValueType::Color,
+        "tinto.surface.text-warning",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.neutral-bg",
+        ValueType::Color,
+        "tinto.intent.neutral.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.neutral-hover",
+        ValueType::Color,
+        "tinto.intent.neutral.bg-hover",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.primary-accent",
+        ValueType::Color,
+        "tinto.intent.primary.accent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.primary-translucent",
+        ValueType::Color,
+        "tinto.intent.primary.translucent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.danger-bg",
+        ValueType::Color,
+        "tinto.intent.danger.bg",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.danger-translucent",
+        ValueType::Color,
+        "tinto.intent.danger.translucent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.warning-accent",
+        ValueType::Color,
+        "tinto.intent.warning.accent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.warning-translucent",
+        ValueType::Color,
+        "tinto.intent.warning.translucent",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.gap1",
+        ValueType::Number,
+        "tinto.gap.1",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.gap2",
+        ValueType::Number,
+        "tinto.gap.2",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.gap3",
+        ValueType::Number,
+        "tinto.gap.3",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.inset1",
+        ValueType::Number,
+        "tinto.inset.1",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.inset2",
+        ValueType::Number,
+        "tinto.inset.2",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.inset3",
+        ValueType::Number,
+        "tinto.inset.3",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.inset4",
+        ValueType::Number,
+        "tinto.inset.4",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.inset6",
+        ValueType::Number,
+        "tinto.inset.6",
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.keymap-editor.control-height",
+        ValueType::Number,
+        Value::Number(28.0),
+    );
+    insert_hidden(
+        &mut doc,
+        "tinto.keymap-editor.row-height",
+        ValueType::Number,
+        Value::Number(32.0),
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.radius-small",
+        ValueType::Number,
+        "tinto.radius.small",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.radius-small-inner",
+        ValueType::Number,
+        "tinto.radius.small-inner",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.radius-default",
+        ValueType::Number,
+        "tinto.radius.default",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-small",
+        ValueType::Typography,
+        "tinto.typography.small-regular",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-small-bold",
+        ValueType::Typography,
+        "tinto.typography.small-title-bold",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-small-code",
+        ValueType::Typography,
+        "tinto.typography.small-code",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-default-bold",
+        ValueType::Typography,
+        "tinto.typography.default-title-bold",
+    );
+    insert_ref(
+        &mut doc,
+        "tinto.keymap-editor.text-default-code",
+        ValueType::Typography,
+        "tinto.typography.default-code",
+    );
 
     // Color-mode modifier (`light` = base, `dark` = dark overrides)
     let color_mode = Modifier::new("light")
@@ -1012,7 +2387,9 @@ fn bake_buttons(tokens: &Tokens) -> [ButtonLook; ButtonQuery::COUNT] {
             tokens.number(&format!("tinto.button.{s}.gap")),
             tokens.number(&format!("tinto.button.{s}.radius")),
             tokens.number(&format!("tinto.button.{s}.adornment")),
-            tokens.typography(&format!("tinto.button.{s}.text")).cloned(),
+            tokens
+                .typography(&format!("tinto.button.{s}.text"))
+                .cloned(),
         )
     });
 
@@ -1148,43 +2525,89 @@ fn bake_selects(tokens: &Tokens) -> [SelectLook; SelectQuery::COUNT] {
             tokens.number(&format!("tinto.select.{s}.gap")),
             tokens.number(&format!("tinto.select.{s}.radius")),
             tokens.number(&format!("tinto.select.{s}.inner-radius")),
-            tokens.typography(&format!("tinto.select.{s}.text")).cloned(),
-            tokens.typography(&format!("tinto.select.{s}.text-group")).cloned(),
+            tokens
+                .typography(&format!("tinto.select.{s}.text"))
+                .cloned(),
+            tokens
+                .typography(&format!("tinto.select.{s}.text-group"))
+                .cloned(),
         )
     });
 
     std::array::from_fn(|idx| {
         let q = SelectQuery::from_index(idx);
         let mut look = SelectLook::neutral_default(q);
-        if let Some(c) = bg { look.bg = c; }
-        if let Some(c) = bg_hover { look.bg_hover = c; }
-        if let Some(c) = border { look.border = c; }
-        if let Some(c) = popup_bg { look.popup_bg = c; }
-        if let Some(c) = popup_border { look.popup_border = c; }
-        if let Some(c) = fg { look.fg = c; }
-        if let Some(c) = fg_muted { look.fg_muted = c; }
-        if let Some(c) = fg_disabled { look.fg_disabled = c; }
-        if let Some(n) = border_width { look.border_width = n; }
-        if let Some(c) = ring { look.ring = c; }
-        if let Some(n) = ring_width { look.ring_width = n; }
+        if let Some(c) = bg {
+            look.bg = c;
+        }
+        if let Some(c) = bg_hover {
+            look.bg_hover = c;
+        }
+        if let Some(c) = border {
+            look.border = c;
+        }
+        if let Some(c) = popup_bg {
+            look.popup_bg = c;
+        }
+        if let Some(c) = popup_border {
+            look.popup_border = c;
+        }
+        if let Some(c) = fg {
+            look.fg = c;
+        }
+        if let Some(c) = fg_muted {
+            look.fg_muted = c;
+        }
+        if let Some(c) = fg_disabled {
+            look.fg_disabled = c;
+        }
+        if let Some(n) = border_width {
+            look.border_width = n;
+        }
+        if let Some(c) = ring {
+            look.ring = c;
+        }
+        if let Some(n) = ring_width {
+            look.ring_width = n;
+        }
 
         let (h, inset, ipy, gap, rad, irad, txt, grp) = &sizes[q.size.index()];
-        if let Some(n) = h { look.height = *n; }
-        if let Some(n) = inset { look.inset = *n; }
-        if let Some(n) = ipy { look.item_py = *n; }
-        if let Some(n) = gap { look.gap = *n; }
-        if let Some(n) = rad { look.radius = *n; }
-        if let Some(n) = irad { look.inner_radius = *n; }
-        if let Some(t) = txt { look.text = t.clone(); }
-        if let Some(t) = grp { look.text_group = t.clone(); }
+        if let Some(n) = h {
+            look.height = *n;
+        }
+        if let Some(n) = inset {
+            look.inset = *n;
+        }
+        if let Some(n) = ipy {
+            look.item_py = *n;
+        }
+        if let Some(n) = gap {
+            look.gap = *n;
+        }
+        if let Some(n) = rad {
+            look.radius = *n;
+        }
+        if let Some(n) = irad {
+            look.inner_radius = *n;
+        }
+        if let Some(t) = txt {
+            look.text = t.clone();
+        }
+        if let Some(t) = grp {
+            look.text_group = t.clone();
+        }
 
         if q.disabled {
             if let Some(c) = dis_bg {
                 look.bg = c;
                 look.bg_hover = c;
             }
-            if let Some(c) = dis_border { look.border = c; }
-            if let Some(c) = dis_fg { look.fg = c; }
+            if let Some(c) = dis_border {
+                look.border = c;
+            }
+            if let Some(c) = dis_fg {
+                look.fg = c;
+            }
         }
         look
     })
@@ -1214,39 +2637,85 @@ fn bake_comboboxes(tokens: &Tokens) -> [ComboboxLook; ComboboxQuery::COUNT] {
             tokens.number(&format!("tinto.combobox.{s}.gap")),
             tokens.number(&format!("tinto.combobox.{s}.radius")),
             tokens.number(&format!("tinto.combobox.{s}.inner-radius")),
-            tokens.typography(&format!("tinto.combobox.{s}.text")).cloned(),
-            tokens.typography(&format!("tinto.combobox.{s}.text-group")).cloned(),
+            tokens
+                .typography(&format!("tinto.combobox.{s}.text"))
+                .cloned(),
+            tokens
+                .typography(&format!("tinto.combobox.{s}.text-group"))
+                .cloned(),
         )
     });
 
     std::array::from_fn(|idx| {
         let q = ComboboxQuery::from_index(idx);
         let mut look = ComboboxLook::neutral_default(q);
-        if let Some(c) = bg { look.bg = c; }
-        if let Some(c) = border { look.border = c; }
-        if let Some(c) = popup_bg { look.popup_bg = c; }
-        if let Some(c) = popup_border { look.popup_border = c; }
-        if let Some(c) = fg { look.fg = c; }
-        if let Some(c) = fg_muted { look.fg_muted = c; }
-        if let Some(c) = fg_disabled { look.fg_disabled = c; }
-        if let Some(n) = border_width { look.border_width = n; }
-        if let Some(c) = ring { look.ring = c; }
-        if let Some(n) = ring_width { look.ring_width = n; }
+        if let Some(c) = bg {
+            look.bg = c;
+        }
+        if let Some(c) = border {
+            look.border = c;
+        }
+        if let Some(c) = popup_bg {
+            look.popup_bg = c;
+        }
+        if let Some(c) = popup_border {
+            look.popup_border = c;
+        }
+        if let Some(c) = fg {
+            look.fg = c;
+        }
+        if let Some(c) = fg_muted {
+            look.fg_muted = c;
+        }
+        if let Some(c) = fg_disabled {
+            look.fg_disabled = c;
+        }
+        if let Some(n) = border_width {
+            look.border_width = n;
+        }
+        if let Some(c) = ring {
+            look.ring = c;
+        }
+        if let Some(n) = ring_width {
+            look.ring_width = n;
+        }
 
         let (h, inset, ipy, gap, rad, irad, txt, grp) = &sizes[q.size.index()];
-        if let Some(n) = h { look.height = *n; }
-        if let Some(n) = inset { look.inset = *n; }
-        if let Some(n) = ipy { look.item_py = *n; }
-        if let Some(n) = gap { look.gap = *n; }
-        if let Some(n) = rad { look.radius = *n; }
-        if let Some(n) = irad { look.inner_radius = *n; }
-        if let Some(t) = txt { look.text = t.clone(); }
-        if let Some(t) = grp { look.text_group = t.clone(); }
+        if let Some(n) = h {
+            look.height = *n;
+        }
+        if let Some(n) = inset {
+            look.inset = *n;
+        }
+        if let Some(n) = ipy {
+            look.item_py = *n;
+        }
+        if let Some(n) = gap {
+            look.gap = *n;
+        }
+        if let Some(n) = rad {
+            look.radius = *n;
+        }
+        if let Some(n) = irad {
+            look.inner_radius = *n;
+        }
+        if let Some(t) = txt {
+            look.text = t.clone();
+        }
+        if let Some(t) = grp {
+            look.text_group = t.clone();
+        }
 
         if q.disabled {
-            if let Some(c) = dis_bg { look.bg = c; }
-            if let Some(c) = dis_border { look.border = c; }
-            if let Some(c) = dis_fg { look.fg = c; }
+            if let Some(c) = dis_bg {
+                look.bg = c;
+            }
+            if let Some(c) = dis_border {
+                look.border = c;
+            }
+            if let Some(c) = dis_fg {
+                look.fg = c;
+            }
         }
         look
     })
@@ -1254,43 +2723,97 @@ fn bake_comboboxes(tokens: &Tokens) -> [ComboboxLook; ComboboxQuery::COUNT] {
 
 fn bake_dialog(tokens: &Tokens) -> DialogLook {
     let mut look = DialogLook::default();
-    if let Some(c) = tokens.color("tinto.dialog.scrim") { look.scrim = c; }
-    if let Some(c) = tokens.color("tinto.dialog.surface") { look.surface = c; }
-    if let Some(c) = tokens.color("tinto.dialog.border") { look.border = c; }
-    if let Some(n) = tokens.number("tinto.dialog.border-width") { look.border_width = n; }
-    if let Some(n) = tokens.number("tinto.dialog.radius") { look.radius = n; }
-    if let Some(n) = tokens.number("tinto.dialog.inset") { look.inset = n; }
-    if let Some(n) = tokens.number("tinto.dialog.header-gap") { look.header_gap = n; }
-    if let Some(n) = tokens.number("tinto.dialog.body-gap") { look.body_gap = n; }
-    if let Some(n) = tokens.number("tinto.dialog.footer-gap") { look.footer_gap = n; }
-    if let Some(c) = tokens.color("tinto.dialog.text") { look.text = c; }
-    if let Some(c) = tokens.color("tinto.dialog.text-muted") { look.text_muted = c; }
-    if let Some(t) = tokens.typography("tinto.dialog.title-text") { look.title_text = t.clone(); }
-    if let Some(t) = tokens.typography("tinto.dialog.description-text") { look.description_text = t.clone(); }
-    if let Some(s) = tokens.shadow("tinto.dialog.shadow") { look.shadow = Arc::clone(s); }
+    if let Some(c) = tokens.color("tinto.dialog.scrim") {
+        look.scrim = c;
+    }
+    if let Some(c) = tokens.color("tinto.dialog.surface") {
+        look.surface = c;
+    }
+    if let Some(c) = tokens.color("tinto.dialog.border") {
+        look.border = c;
+    }
+    if let Some(n) = tokens.number("tinto.dialog.border-width") {
+        look.border_width = n;
+    }
+    if let Some(n) = tokens.number("tinto.dialog.radius") {
+        look.radius = n;
+    }
+    if let Some(n) = tokens.number("tinto.dialog.inset") {
+        look.inset = n;
+    }
+    if let Some(n) = tokens.number("tinto.dialog.header-gap") {
+        look.header_gap = n;
+    }
+    if let Some(n) = tokens.number("tinto.dialog.body-gap") {
+        look.body_gap = n;
+    }
+    if let Some(n) = tokens.number("tinto.dialog.footer-gap") {
+        look.footer_gap = n;
+    }
+    if let Some(c) = tokens.color("tinto.dialog.text") {
+        look.text = c;
+    }
+    if let Some(c) = tokens.color("tinto.dialog.text-muted") {
+        look.text_muted = c;
+    }
+    if let Some(t) = tokens.typography("tinto.dialog.title-text") {
+        look.title_text = t.clone();
+    }
+    if let Some(t) = tokens.typography("tinto.dialog.description-text") {
+        look.description_text = t.clone();
+    }
+    if let Some(s) = tokens.shadow("tinto.dialog.shadow") {
+        look.shadow = Arc::clone(s);
+    }
     look
 }
 
 fn bake_hover_card(tokens: &Tokens) -> HoverCardLook {
     let mut look = HoverCardLook::default();
-    if let Some(c) = tokens.color("tinto.hover-card.bg") { look.bg = c; }
-    if let Some(c) = tokens.color("tinto.hover-card.border") { look.border = c; }
-    if let Some(n) = tokens.number("tinto.hover-card.border-width") { look.border_width = n; }
-    if let Some(n) = tokens.number("tinto.hover-card.radius") { look.radius = n; }
-    if let Some(n) = tokens.number("tinto.hover-card.inset") { look.inset = n; }
-    if let Some(s) = tokens.shadow("tinto.hover-card.shadow") { look.shadow = Arc::clone(s); }
+    if let Some(c) = tokens.color("tinto.hover-card.bg") {
+        look.bg = c;
+    }
+    if let Some(c) = tokens.color("tinto.hover-card.border") {
+        look.border = c;
+    }
+    if let Some(n) = tokens.number("tinto.hover-card.border-width") {
+        look.border_width = n;
+    }
+    if let Some(n) = tokens.number("tinto.hover-card.radius") {
+        look.radius = n;
+    }
+    if let Some(n) = tokens.number("tinto.hover-card.inset") {
+        look.inset = n;
+    }
+    if let Some(s) = tokens.shadow("tinto.hover-card.shadow") {
+        look.shadow = Arc::clone(s);
+    }
     look
 }
 
 fn bake_menu(tokens: &Tokens) -> MenuPopupLook {
     let mut look = MenuPopupLook::default();
-    if let Some(c) = tokens.color("tinto.menu.bg") { look.bg = c; }
-    if let Some(c) = tokens.color("tinto.menu.border") { look.border = c; }
-    if let Some(n) = tokens.number("tinto.menu.border-width") { look.border_width = n; }
-    if let Some(n) = tokens.number("tinto.menu.radius") { look.radius = n; }
-    if let Some(n) = tokens.number("tinto.menu.inset-y") { look.inset_y = n; }
-    if let Some(c) = tokens.color("tinto.menu.scrim") { look.scrim = c; }
-    if let Some(s) = tokens.shadow("tinto.menu.shadow") { look.shadow = Arc::clone(s); }
+    if let Some(c) = tokens.color("tinto.menu.bg") {
+        look.bg = c;
+    }
+    if let Some(c) = tokens.color("tinto.menu.border") {
+        look.border = c;
+    }
+    if let Some(n) = tokens.number("tinto.menu.border-width") {
+        look.border_width = n;
+    }
+    if let Some(n) = tokens.number("tinto.menu.radius") {
+        look.radius = n;
+    }
+    if let Some(n) = tokens.number("tinto.menu.inset-y") {
+        look.inset_y = n;
+    }
+    if let Some(c) = tokens.color("tinto.menu.scrim") {
+        look.scrim = c;
+    }
+    if let Some(s) = tokens.shadow("tinto.menu.shadow") {
+        look.shadow = Arc::clone(s);
+    }
     look
 }
 
@@ -1322,24 +2845,56 @@ fn bake_menu_items(tokens: &Tokens) -> [MenuItemLook; MenuItemQuery::COUNT] {
     std::array::from_fn(|idx| {
         let q = MenuItemQuery::from_index(idx);
         let mut look = MenuItemLook::neutral_default(q);
-        if let Some(c) = bg { look.bg = c; }
-        if let Some(n) = ring_width { look.ring_width = n; }
-        if let Some(n) = height { look.height = n; }
-        if let Some(n) = outer_inset { look.outer_inset = n; }
-        if let Some(n) = inset_x { look.inset_x = n; }
-        if let Some(n) = gap { look.gap = n; }
-        if let Some(n) = radius { look.radius = n; }
-        if let Some(n) = adornment { look.adornment = n; }
-        if let Some(t) = &text { look.text = t.clone(); }
-        if let Some(t) = &shortcut_text { look.shortcut_text = t.clone(); }
+        if let Some(c) = bg {
+            look.bg = c;
+        }
+        if let Some(n) = ring_width {
+            look.ring_width = n;
+        }
+        if let Some(n) = height {
+            look.height = n;
+        }
+        if let Some(n) = outer_inset {
+            look.outer_inset = n;
+        }
+        if let Some(n) = inset_x {
+            look.inset_x = n;
+        }
+        if let Some(n) = gap {
+            look.gap = n;
+        }
+        if let Some(n) = radius {
+            look.radius = n;
+        }
+        if let Some(n) = adornment {
+            look.adornment = n;
+        }
+        if let Some(t) = &text {
+            look.text = t.clone();
+        }
+        if let Some(t) = &shortcut_text {
+            look.shortcut_text = t.clone();
+        }
 
         let (fg, bg_h, bg_a, fg_h, sc_fg, ring) = variants[q.variant.index()];
-        if let Some(c) = fg { look.fg = c; }
-        if let Some(c) = bg_h { look.bg_hover = c; }
-        if let Some(c) = bg_a { look.bg_active = c; }
-        if let Some(c) = fg_h { look.fg_hover = c; }
-        if let Some(c) = sc_fg { look.shortcut_fg = c; }
-        if let Some(c) = ring { look.ring = c; }
+        if let Some(c) = fg {
+            look.fg = c;
+        }
+        if let Some(c) = bg_h {
+            look.bg_hover = c;
+        }
+        if let Some(c) = bg_a {
+            look.bg_active = c;
+        }
+        if let Some(c) = fg_h {
+            look.fg_hover = c;
+        }
+        if let Some(c) = sc_fg {
+            look.shortcut_fg = c;
+        }
+        if let Some(c) = ring {
+            look.ring = c;
+        }
 
         if q.disabled {
             look.bg = transparent();
@@ -1357,13 +2912,21 @@ fn bake_menu_items(tokens: &Tokens) -> [MenuItemLook; MenuItemQuery::COUNT] {
 
 fn bake_menu_separator(tokens: &Tokens) -> MenuSeparatorLook {
     let mut look = MenuSeparatorLook::default();
-    if let Some(c) = tokens.color("tinto.menu-separator.color") { look.color = c; }
-    if let Some(n) = tokens.number("tinto.menu-separator.thickness") { look.thickness = n; }
-    if let Some(n) = tokens.number("tinto.menu-separator.margin-y") { look.margin_y = n; }
+    if let Some(c) = tokens.color("tinto.menu-separator.color") {
+        look.color = c;
+    }
+    if let Some(n) = tokens.number("tinto.menu-separator.thickness") {
+        look.thickness = n;
+    }
+    if let Some(n) = tokens.number("tinto.menu-separator.margin-y") {
+        look.margin_y = n;
+    }
     look
 }
 
-fn bake_segmented_controls(tokens: &Tokens) -> [SegmentedControlLook; SegmentedControlQuery::COUNT] {
+fn bake_segmented_controls(
+    tokens: &Tokens,
+) -> [SegmentedControlLook; SegmentedControlQuery::COUNT] {
     let track_bg = tokens.color("tinto.segmented-control.track-bg");
     let track_border = tokens.color("tinto.segmented-control.track-border");
     let indicator_bg = tokens.color("tinto.segmented-control.indicator-bg");
@@ -1391,43 +2954,97 @@ fn bake_segmented_controls(tokens: &Tokens) -> [SegmentedControlLook; SegmentedC
             tokens.number(&format!("tinto.segmented-control.{s}.item-gap")),
             tokens.number(&format!("tinto.segmented-control.{s}.radius")),
             tokens.number(&format!("tinto.segmented-control.{s}.inner-radius")),
-            tokens.typography(&format!("tinto.segmented-control.{s}.text")).cloned(),
-            tokens.typography(&format!("tinto.segmented-control.{s}.text-selected")).cloned(),
+            tokens
+                .typography(&format!("tinto.segmented-control.{s}.text"))
+                .cloned(),
+            tokens
+                .typography(&format!("tinto.segmented-control.{s}.text-selected"))
+                .cloned(),
         )
     });
 
     std::array::from_fn(|idx| {
         let q = SegmentedControlQuery::from_index(idx);
         let mut look = SegmentedControlLook::neutral_default(q);
-        if let Some(c) = track_bg { look.track_bg = c; }
-        if let Some(c) = track_border { look.track_border = c; }
-        if let Some(c) = indicator_bg { look.indicator_bg = c; }
-        if let Some(c) = indicator_border { look.indicator_border = c; }
-        if let Some(c) = fg { look.fg = c; }
-        if let Some(c) = fg_selected { look.fg_selected = c; }
-        if let Some(c) = fg_muted { look.fg_muted = c; }
-        if let Some(c) = fg_disabled { look.fg_disabled = c; }
-        if let Some(n) = border_width { look.border_width = n; }
-        if let Some(c) = ring { look.ring = c; }
-        if let Some(n) = ring_width { look.ring_width = n; }
+        if let Some(c) = track_bg {
+            look.track_bg = c;
+        }
+        if let Some(c) = track_border {
+            look.track_border = c;
+        }
+        if let Some(c) = indicator_bg {
+            look.indicator_bg = c;
+        }
+        if let Some(c) = indicator_border {
+            look.indicator_border = c;
+        }
+        if let Some(c) = fg {
+            look.fg = c;
+        }
+        if let Some(c) = fg_selected {
+            look.fg_selected = c;
+        }
+        if let Some(c) = fg_muted {
+            look.fg_muted = c;
+        }
+        if let Some(c) = fg_disabled {
+            look.fg_disabled = c;
+        }
+        if let Some(n) = border_width {
+            look.border_width = n;
+        }
+        if let Some(c) = ring {
+            look.ring = c;
+        }
+        if let Some(n) = ring_width {
+            look.ring_width = n;
+        }
 
         let (h, ih, ii, inset, cg, ig, rad, irad, txt, txtsel) = &sizes[q.size.index()];
-        if let Some(n) = h { look.height = *n; }
-        if let Some(n) = ih { look.inner_height = *n; }
-        if let Some(n) = ii { look.inner_inset = *n; }
-        if let Some(n) = inset { look.inset = *n; }
-        if let Some(n) = cg { look.content_gap = *n; }
-        if let Some(n) = ig { look.item_gap = *n; }
-        if let Some(n) = rad { look.radius = *n; }
-        if let Some(n) = irad { look.inner_radius = *n; }
-        if let Some(t) = txt { look.text = t.clone(); }
-        if let Some(t) = txtsel { look.text_selected = t.clone(); }
+        if let Some(n) = h {
+            look.height = *n;
+        }
+        if let Some(n) = ih {
+            look.inner_height = *n;
+        }
+        if let Some(n) = ii {
+            look.inner_inset = *n;
+        }
+        if let Some(n) = inset {
+            look.inset = *n;
+        }
+        if let Some(n) = cg {
+            look.content_gap = *n;
+        }
+        if let Some(n) = ig {
+            look.item_gap = *n;
+        }
+        if let Some(n) = rad {
+            look.radius = *n;
+        }
+        if let Some(n) = irad {
+            look.inner_radius = *n;
+        }
+        if let Some(t) = txt {
+            look.text = t.clone();
+        }
+        if let Some(t) = txtsel {
+            look.text_selected = t.clone();
+        }
 
         if q.disabled {
-            if let Some(c) = dis_track_bg { look.track_bg = c; }
-            if let Some(c) = dis_track_border { look.track_border = c; }
-            if let Some(c) = dis_ind_bg { look.indicator_bg = c; }
-            if let Some(c) = dis_ind_border { look.indicator_border = c; }
+            if let Some(c) = dis_track_bg {
+                look.track_bg = c;
+            }
+            if let Some(c) = dis_track_border {
+                look.track_border = c;
+            }
+            if let Some(c) = dis_ind_bg {
+                look.indicator_bg = c;
+            }
+            if let Some(c) = dis_ind_border {
+                look.indicator_border = c;
+            }
         }
         look
     })
@@ -1459,82 +3076,208 @@ fn bake_trees(tokens: &Tokens) -> [TreeLook; TreeQuery::COUNT] {
     std::array::from_fn(|idx| {
         let q = TreeQuery::from_index(idx);
         let mut look = TreeLook::neutral_default(q);
-        if let Some(c) = fg { look.fg = c; }
-        if let Some(c) = fg_muted { look.fg_muted = c; }
-        if let Some(c) = fg_disabled { look.fg_disabled = c; }
-        if let Some(c) = bg_hover { look.bg_hover = c; }
-        if let Some(c) = bg_selected { look.bg_selected = c; }
-        if let Some(c) = bg_selected_hover { look.bg_selected_hover = c; }
-        if let Some(c) = ring { look.ring = c; }
-        if let Some(n) = ring_width { look.ring_width = n; }
+        if let Some(c) = fg {
+            look.fg = c;
+        }
+        if let Some(c) = fg_muted {
+            look.fg_muted = c;
+        }
+        if let Some(c) = fg_disabled {
+            look.fg_disabled = c;
+        }
+        if let Some(c) = bg_hover {
+            look.bg_hover = c;
+        }
+        if let Some(c) = bg_selected {
+            look.bg_selected = c;
+        }
+        if let Some(c) = bg_selected_hover {
+            look.bg_selected_hover = c;
+        }
+        if let Some(c) = ring {
+            look.ring = c;
+        }
+        if let Some(n) = ring_width {
+            look.ring_width = n;
+        }
 
         let (rh, ix, gap, indent, chev, rad, txt) = &sizes[q.size.index()];
-        if let Some(n) = rh { look.row_height = *n; }
-        if let Some(n) = ix { look.inset_x = *n; }
-        if let Some(n) = gap { look.gap = *n; }
-        if let Some(n) = indent { look.indent = *n; }
-        if let Some(n) = chev { look.chevron_size = *n; }
-        if let Some(n) = rad { look.radius = *n; }
-        if let Some(t) = txt { look.text = t.clone(); }
+        if let Some(n) = rh {
+            look.row_height = *n;
+        }
+        if let Some(n) = ix {
+            look.inset_x = *n;
+        }
+        if let Some(n) = gap {
+            look.gap = *n;
+        }
+        if let Some(n) = indent {
+            look.indent = *n;
+        }
+        if let Some(n) = chev {
+            look.chevron_size = *n;
+        }
+        if let Some(n) = rad {
+            look.radius = *n;
+        }
+        if let Some(t) = txt {
+            look.text = t.clone();
+        }
         look
     })
 }
 
 fn bake_keymap_editor(tokens: &Tokens) -> KeymapEditorLook {
     let mut look = KeymapEditorLook::default();
-    if let Some(c) = tokens.color("tinto.keymap-editor.surface-app") { look.surface_app = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.surface-panel1") { look.surface_panel1 = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.surface-panel2") { look.surface_panel2 = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.surface-overlay") { look.surface_overlay = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.alternate-row") { look.alternate_row = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.scrim") { look.scrim = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.border") { look.border = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.border-muted") { look.border_muted = c; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.outline-width") { look.outline_width = n.max(1.0); }
-    if let Some(c) = tokens.color("tinto.keymap-editor.text") { look.text = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.text-muted") { look.text_muted = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.text-subtle") { look.text_subtle = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.text-danger") { look.text_danger = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.text-warning") { look.text_warning = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.neutral-bg") { look.neutral_bg = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.neutral-hover") { look.neutral_hover = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.primary-accent") { look.primary_accent = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.primary-translucent") { look.primary_translucent = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.danger-bg") { look.danger_bg = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.danger-translucent") { look.danger_translucent = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.warning-accent") { look.warning_accent = c; }
-    if let Some(c) = tokens.color("tinto.keymap-editor.warning-translucent") { look.warning_translucent = c; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.gap1") { look.gap1 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.gap2") { look.gap2 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.gap3") { look.gap3 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.inset1") { look.inset1 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.inset2") { look.inset2 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.inset3") { look.inset3 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.inset4") { look.inset4 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.inset6") { look.inset6 = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.control-height") { look.control_height = n.max(24.0); }
-    if let Some(n) = tokens.number("tinto.keymap-editor.row-height") { look.row_height = n.max(28.0); }
-    if let Some(n) = tokens.number("tinto.keymap-editor.radius-small") { look.radius_small = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.radius-small-inner") { look.radius_small_inner = n; }
-    if let Some(n) = tokens.number("tinto.keymap-editor.radius-default") { look.radius_default = n; }
-    if let Some(t) = tokens.typography("tinto.keymap-editor.text-small") { look.text_small = t.clone(); }
-    if let Some(t) = tokens.typography("tinto.keymap-editor.text-small-bold") { look.text_small_bold = t.clone(); }
-    if let Some(t) = tokens.typography("tinto.keymap-editor.text-small-code") { look.text_small_code = t.clone(); }
-    if let Some(t) = tokens.typography("tinto.keymap-editor.text-default-bold") { look.text_default_bold = t.clone(); }
-    if let Some(t) = tokens.typography("tinto.keymap-editor.text-default-code") { look.text_default_code = t.clone(); }
+    if let Some(c) = tokens.color("tinto.keymap-editor.surface-app") {
+        look.surface_app = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.surface-panel1") {
+        look.surface_panel1 = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.surface-panel2") {
+        look.surface_panel2 = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.surface-overlay") {
+        look.surface_overlay = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.alternate-row") {
+        look.alternate_row = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.scrim") {
+        look.scrim = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.border") {
+        look.border = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.border-muted") {
+        look.border_muted = c;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.outline-width") {
+        look.outline_width = n.max(1.0);
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.text") {
+        look.text = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.text-muted") {
+        look.text_muted = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.text-subtle") {
+        look.text_subtle = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.text-danger") {
+        look.text_danger = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.text-warning") {
+        look.text_warning = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.neutral-bg") {
+        look.neutral_bg = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.neutral-hover") {
+        look.neutral_hover = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.primary-accent") {
+        look.primary_accent = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.primary-translucent") {
+        look.primary_translucent = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.danger-bg") {
+        look.danger_bg = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.danger-translucent") {
+        look.danger_translucent = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.warning-accent") {
+        look.warning_accent = c;
+    }
+    if let Some(c) = tokens.color("tinto.keymap-editor.warning-translucent") {
+        look.warning_translucent = c;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.gap1") {
+        look.gap1 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.gap2") {
+        look.gap2 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.gap3") {
+        look.gap3 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.inset1") {
+        look.inset1 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.inset2") {
+        look.inset2 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.inset3") {
+        look.inset3 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.inset4") {
+        look.inset4 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.inset6") {
+        look.inset6 = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.control-height") {
+        look.control_height = n.max(24.0);
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.row-height") {
+        look.row_height = n.max(28.0);
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.radius-small") {
+        look.radius_small = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.radius-small-inner") {
+        look.radius_small_inner = n;
+    }
+    if let Some(n) = tokens.number("tinto.keymap-editor.radius-default") {
+        look.radius_default = n;
+    }
+    if let Some(t) = tokens.typography("tinto.keymap-editor.text-small") {
+        look.text_small = t.clone();
+    }
+    if let Some(t) = tokens.typography("tinto.keymap-editor.text-small-bold") {
+        look.text_small_bold = t.clone();
+    }
+    if let Some(t) = tokens.typography("tinto.keymap-editor.text-small-code") {
+        look.text_small_code = t.clone();
+    }
+    if let Some(t) = tokens.typography("tinto.keymap-editor.text-default-bold") {
+        look.text_default_bold = t.clone();
+    }
+    if let Some(t) = tokens.typography("tinto.keymap-editor.text-default-code") {
+        look.text_default_code = t.clone();
+    }
     look
 }
 
 fn bake_slot(tokens: &Tokens) -> SlotLook {
     let mut look = SlotLook::default();
-    if let Some(c) = tokens.color("tinto.slot.fill") { look.fill = c; }
-    if let Some(c) = tokens.color("tinto.slot.border") { look.border = c; }
-    if let Some(n) = tokens.number("tinto.slot.border-width") { look.border_width = n; }
-    if let Some(n) = tokens.number("tinto.slot.radius") { look.radius = n; }
-    if let Some(n) = tokens.number("tinto.slot.size") { look.size = n; }
-    if let Some(n) = tokens.number("tinto.slot.inset") { look.inset = n; }
-    if let Some(t) = tokens.typography("tinto.slot.text") { look.text = t.clone(); }
-    if let Some(c) = tokens.color("tinto.slot.label") { look.label = c; }
+    if let Some(c) = tokens.color("tinto.slot.fill") {
+        look.fill = c;
+    }
+    if let Some(c) = tokens.color("tinto.slot.border") {
+        look.border = c;
+    }
+    if let Some(n) = tokens.number("tinto.slot.border-width") {
+        look.border_width = n;
+    }
+    if let Some(n) = tokens.number("tinto.slot.radius") {
+        look.radius = n;
+    }
+    if let Some(n) = tokens.number("tinto.slot.size") {
+        look.size = n;
+    }
+    if let Some(n) = tokens.number("tinto.slot.inset") {
+        look.inset = n;
+    }
+    if let Some(t) = tokens.typography("tinto.slot.text") {
+        look.text = t.clone();
+    }
+    if let Some(c) = tokens.color("tinto.slot.label") {
+        look.label = c;
+    }
     look
 }
 

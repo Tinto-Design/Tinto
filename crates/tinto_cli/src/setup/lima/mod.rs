@@ -520,7 +520,9 @@ pub fn run_with(
     {
         return Err(LimaError::Failed(match unreadable {
             Some(error) => {
-                format!("{name} exists in Lima and tinto cannot tell whether it created it: {error}")
+                format!(
+                    "{name} exists in Lima and tinto cannot tell whether it created it: {error}"
+                )
             }
             None => format!(
                 "{name} exists in Lima but was not created by tinto: remove or rename it with \

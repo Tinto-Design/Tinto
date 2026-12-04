@@ -41,9 +41,13 @@ const ROOT: &[&str] = &[
     "devtools/tree.rs",
 ];
 
-/// `services/`: what the service crates build on (the core's services re-exported, `json` and the
-/// listeners helper); no service has a folder here.
-const SERVICES: &[&str] = &["services/mod.rs", "services/listeners_ts.rs"];
+/// `services/`: what the service crates build on (the core's services re-exported, `json`, the
+/// listeners helper and `storage_ts`); no service has a folder here.
+const SERVICES: &[&str] = &[
+    "services/mod.rs",
+    "services/listeners_ts.rs",
+    "services/storage_ts.rs",
+];
 
 /// Every file under `dir`, relative to `base`, with `/` separators. Hidden entries (a name
 /// starting with `.`: Finder's `.DS_Store`, an editor's swap file) are not the layout's and are

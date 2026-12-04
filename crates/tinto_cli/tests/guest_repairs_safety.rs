@@ -402,9 +402,10 @@ fn a_clone_in_both_clones_files_is_counted_once() {
 fn a_wsl_binary_the_distribution_cannot_reach_is_reported_not_silently_dropped() {
     let mut warnings = Vec::new();
 
-    let reachable = wsl_binary_for_refresh(Some(PathBuf::from(r"D:\tinto\linux\tinto")), &mut |w| {
-        warnings.push(w)
-    });
+    let reachable =
+        wsl_binary_for_refresh(Some(PathBuf::from(r"D:\tinto\linux\tinto")), &mut |w| {
+            warnings.push(w)
+        });
     let outside = wsl_binary_for_refresh(Some(PathBuf::from(r"\\server\share\tinto")), &mut |w| {
         warnings.push(w)
     });

@@ -14,13 +14,13 @@ use std::sync::{Arc, Mutex};
 
 use nsh_core::element::Registry;
 use nsh_core::prelude::*;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationOrigin, OperationService,
     OperationTargetHandler, OperationTargetId,
 };
 use tinto_app_nsh::testing;
 use tinto_app_nsh::ts::ServiceProvider;
-use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Deserialize, Serialize)]
 struct SetDocValue(u32);
@@ -178,7 +178,12 @@ setTimeout(async () => {{
     await history.bindTargetScope("doc", "main");
     HistoryProbe.edit(services, 7);
     lines.push(`hist-undo-${{history.canUndo("main")}}`);
-    const histKeys = await kv.keys("tinto.history");
+    // The history saves behind its changes, so the scope's key comes a moment after the edit.
+    let histKeys = await kv.keys("tinto.history");
+    for (let tries = 0; histKeys.length === 0 && tries < 200; tries++) {{
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      histKeys = await kv.keys("tinto.history");
+    }}
     lines.push(`hist-keys-${{histKeys.join(",")}}`);
   }} catch (error) {{
     lines.push(`threw ${{error}}`);

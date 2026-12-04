@@ -19,7 +19,7 @@ use tinto_app_nsh::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupServiceType,
 };
-use tinto_app_nsh::ts::{TintoAppBuilder, ServiceKeyArg};
+use tinto_app_nsh::ts::{ServiceKeyArg, TintoAppBuilder};
 
 static LOG: Mutex<Vec<String>> = Mutex::new(Vec::new());
 

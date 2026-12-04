@@ -11,9 +11,7 @@ use crossbeam_channel::{Receiver, Sender};
 use futures::executor::block_on;
 use nsh_base::theme::theme as base_theme;
 use nsh_core::color::{Hsla, rgb};
-use nsh_core::element::{
-    CoreLookProvider, Root, ScopeModifiers, Tokens, use_look_provider,
-};
+use nsh_core::element::{CoreLookProvider, Root, ScopeModifiers, Tokens, use_look_provider};
 use nsh_core::platform::ColorScheme;
 use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, Engine, EngineConfig, Environment, MountSink};
@@ -26,7 +24,9 @@ use tinto_components::button::{ButtonQuery, ButtonVariant, button};
 use tinto_components::theme::{ComponentSize, TintoLookProvider, use_tinto_look};
 use tinto_components_blockeditor::theme::{BlockEditorLookProvider, use_block_editor_look};
 use tinto_services_platform::PlatformAppBuilderExt as _;
-use tinto_services_theme::provider::{CompiledLookProvider, CompiledLooks, builtin_module_defaults};
+use tinto_services_theme::provider::{
+    CompiledLookProvider, CompiledLooks, builtin_module_defaults,
+};
 use tinto_services_theme::starter::STARTER_THEME_JSON;
 use tinto_services_theme::{ThemeAppBuilderExt as _, ThemeOptions};
 
@@ -52,7 +52,10 @@ fn starter_theme_is_valid_role_free_three_tier_with_hidden_primitives_and_scopes
     for (name, tok) in doc.tokens.iter() {
         if name.starts_with("primitives-") {
             primitive_count += 1;
-            assert!(tok.hidden, "primitive token `{name}` must have hidden: true");
+            assert!(
+                tok.hidden,
+                "primitive token `{name}` must have hidden: true"
+            );
         }
     }
     assert!(primitive_count > 50, "expected primitive tokens");
@@ -129,8 +132,7 @@ fn three_layer_unoverridden_tinto_tokens_switch_light_and_dark_automatically() {
 
     let mut dark_sel = HashMap::new();
     dark_sel.insert("theme".to_owned(), "night".to_owned());
-    let (dark_tokens, dark_diags) =
-        Tokens::resolve_layered(&mod_refs, &workspace, &dark_sel, hint);
+    let (dark_tokens, dark_diags) = Tokens::resolve_layered(&mod_refs, &workspace, &dark_sel, hint);
     assert!(dark_diags.is_empty(), "{dark_diags:#?}");
 
     let light_looks = CompiledLooks::from_tokens(&light_tokens);
@@ -301,7 +303,10 @@ fn set_theme_json_rebakes_all_rust_looks_in_under_one_millisecond() {
         disabled: false,
     };
     assert_eq!(provider.button(q).bg, Hsla::from(rgb(0xff00aa)));
-    assert_eq!(provider.block_editor().primary_bg, Hsla::from(rgb(0xff00aa)));
+    assert_eq!(
+        provider.block_editor().primary_bg,
+        Hsla::from(rgb(0xff00aa))
+    );
 }
 
 #[test]
@@ -379,9 +384,7 @@ fn ScopedProbe() -> impl IntoElement {
 
 #[component]
 fn LiveTokenRoot() -> impl IntoElement {
-    let builder = TintoAppBuilder::new()
-        .add_platform()
-        .add_theme(|_| {});
+    let builder = TintoAppBuilder::new().add_platform().add_theme(|_| {});
     add_host_fakes(builder).start();
 
     dynamic(move || match app_state() {
@@ -416,7 +419,11 @@ fn LiveTokenRoot() -> impl IntoElement {
     })
 }
 
-fn wait_for_text(rx: &Receiver<MountBatch>, seen: &mut Vec<String>, pred: impl Fn(&str) -> bool) -> String {
+fn wait_for_text(
+    rx: &Receiver<MountBatch>,
+    seen: &mut Vec<String>,
+    pred: impl Fn(&str) -> bool,
+) -> String {
     if let Some(hit) = seen.iter().rev().find(|s| pred(s)) {
         return hit.clone();
     }
@@ -485,7 +492,9 @@ fn live_engine_three_layer_hot_reload_and_theme_scope_work_end_to_end() {
     // Switch surface to Dark -> live looks update reactively.
     assert!(block_on(theme.set_color_mode(ColorModeChoice::Dark)).unwrap());
     let dark_live = wait_for_text(&rx, &mut seen, |s| {
-        s.starts_with("live btn=#ee6611") && s.contains("base=#14171d") && s.contains("block=#14171d")
+        s.starts_with("live btn=#ee6611")
+            && s.contains("base=#14171d")
+            && s.contains("block=#14171d")
     });
     assert!(dark_live.contains("core=#3b82f6"), "{dark_live}");
 

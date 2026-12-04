@@ -9,15 +9,15 @@
 use std::sync::{Arc, Mutex};
 
 use futures::executor::block_on;
+use serde_json::json;
 use tinto_app::di::{ServiceValidationProblem, StartupInitializationContext};
 use tinto_app::services::platform::{ColorScheme, PlatformInfoService, PlatformSnapshot};
 use tinto_app::services::theme::{ColorModeChoice, ThemeError, ThemeService, ThemeSnapshot};
 use tinto_app::testing::{FakePlatform, FakeTheme, add_host_fakes};
-use tinto_app::{AppBuildError, TintoAppBuilder, ServiceProvider, ServiceValidationError};
+use tinto_app::{AppBuildError, ServiceProvider, ServiceValidationError, TintoAppBuilder};
 use tinto_services_theme::{
     ColorModeOptions, THEME_CONFIG_PATH, ThemeAppBuilderExt as _, ThemeOptions,
 };
-use serde_json::json;
 
 /// Builds `builder` with the host's fakes (a platform at `scheme`, which the test changes) and
 /// runs its startup; the provider and the platform, or startup's error.
@@ -288,7 +288,8 @@ fn the_choice_follows_the_commands_whatever_the_scheme_does() {
 
 #[test]
 fn set_theme_json_validates_documents_outside_an_engine() {
-    let (services, _, started) = start(TintoAppBuilder::new().add_theme(|_| {}), ColorScheme::Light);
+    let (services, _, started) =
+        start(TintoAppBuilder::new().add_theme(|_| {}), ColorScheme::Light);
     started.unwrap();
     let theme = theme(&services);
 

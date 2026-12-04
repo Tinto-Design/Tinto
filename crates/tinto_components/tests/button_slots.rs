@@ -12,9 +12,9 @@ mod support;
 use nsh_core::element::Root;
 use nsh_core::prelude::*;
 use nsh_engine::App;
+use support::{Running, Screen};
 use tinto_components::button::button;
 use tinto_components::theme::ComponentSize;
-use support::{Running, Screen};
 
 #[component]
 fn Buttons() -> impl IntoElement {
@@ -117,7 +117,10 @@ fn a_filled_slot_lays_the_button_out_with_adornment_dimensions() {
     let (x3, _, _, _) = box_frame(s, "3");
     assert_eq!(x3, default_look.inset);
     let (x_left, _, _, _) = s.text_frame("Left").unwrap();
-    assert_eq!(x_left, default_look.inset + default_look.adornment + default_look.gap);
+    assert_eq!(
+        x_left,
+        default_look.inset + default_look.adornment + default_look.gap
+    );
 }
 
 #[test]

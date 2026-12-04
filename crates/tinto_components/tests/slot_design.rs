@@ -15,9 +15,9 @@ use nsh_core::prelude::*;
 use nsh_core::runtime::design::{self, DesignHooks};
 use nsh_core::{BorderStyle, Color};
 use nsh_engine::App;
+use support::{Running, Screen};
 use tinto_components::button::button;
 use tinto_components::slot::{SlotLook, slot};
-use support::{Running, Screen};
 
 /// Connects this process to a design tool, once: from then on `design_mode()` holds.
 fn design_host() {

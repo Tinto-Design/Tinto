@@ -13,7 +13,7 @@ use tinto_app::di::StartupInitializationContext;
 use tinto_app::services::i18n::{I18nService, I18nState};
 use tinto_app::services::platform::{PlatformInfoService, PlatformSnapshot};
 use tinto_app::testing::{FakePlatform, add_host_fakes};
-use tinto_app::{TintoAppBuilder, ServiceProvider};
+use tinto_app::{ServiceProvider, TintoAppBuilder};
 use tinto_services_i18n::I18nAppBuilderExt as _;
 
 const LANGUAGES: [&str; 4] = ["en", "de", "hr", "fr"];

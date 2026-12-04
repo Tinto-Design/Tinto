@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use nsh_core::prelude::*;
 use tinto_app_nsh::ts::{
-    TintoAppBuilder, ServiceClass, ServiceClassRegistryExt as _, ServiceProvider,
+    ServiceClass, ServiceClassRegistryExt as _, ServiceProvider, TintoAppBuilder,
 };
 use tinto_app_nsh::{ActivatableViewModel, AppService, ServiceAppBuilderExt, ViewModelActivator};
 

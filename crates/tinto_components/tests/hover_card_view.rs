@@ -12,16 +12,16 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use nsh_core::ApproxTextEngine;
 use nsh_core::color::{Hsla, rgb};
-use nsh_core::element::look::set_look_provider;
 use nsh_core::element::Root;
+use nsh_core::element::look::set_look_provider;
 use nsh_core::platform::{Environment, Idiom, Os};
 use nsh_core::prelude::*;
 use nsh_core::{EventKind, EventPayload, MouseEvent, NodeId};
 use nsh_engine::{App, EngineConfig, LocalEngine};
+use support::{ChannelSink, Running, Screen, rgba, ui_sets};
 use tinto_components::button::button;
 use tinto_components::hover_card::{HoverCardEvent, HoverCardLook, OpenChangeReason, hover_card};
 use tinto_components::theme::TintoLookProvider;
-use support::{ChannelSink, Running, Screen, rgba, ui_sets};
 
 fn start_desktop(app: App) -> Running {
     let (tx, rx) = crossbeam_channel::unbounded();
@@ -81,18 +81,21 @@ fn hover_card_look_reads_default_and_updates_on_provider_change() {
     LOOK.with(|slot| *slot.borrow_mut() = None);
     let mut app = Running::start(App::Rust(Root::of::<HoverCardLookProbe>()));
     assert!(app.wait(|s| {
-        s.text_node("hover-card-look-default").is_some()
-            && s.pressable("Switch Provider").is_some()
+        s.text_node("hover-card-look-default").is_some() && s.pressable("Switch Provider").is_some()
     }));
 
-    let default_look = LOOK.with(|slot| slot.borrow().clone()).expect("default look");
+    let default_look = LOOK
+        .with(|slot| slot.borrow().clone())
+        .expect("default look");
     assert_eq!(default_look, HoverCardLook::default());
     assert!(!default_look.shadow.is_empty());
 
     app.press("Switch Provider");
     assert!(app.wait(|s| s.text_node("hover-card-look-custom").is_some()));
 
-    let custom_look = LOOK.with(|slot| slot.borrow().clone()).expect("custom look");
+    let custom_look = LOOK
+        .with(|slot| slot.borrow().clone())
+        .expect("custom look");
     assert_eq!(rgba(custom_look.bg), rgba(Hsla::from(rgb(0x111827))));
     assert_ne!(rgba(default_look.bg), rgba(custom_look.bg));
 }

@@ -31,7 +31,7 @@ use nsh_engine::{App, Bundle, Engine, EngineConfig, LocalEngine, MountSink};
 use tinto_app_nsh::ts::ServiceProvider as TsServices;
 use tinto_app_nsh::{
     ActivatableViewModel, AppBuilder as _, AppService, AppState, ConfigurationAppBuilderExt,
-    TintoAppBuilder, ServiceAppBuilderExt, StartAppBuilderExt as _, ViewModelActivator, app_state,
+    ServiceAppBuilderExt, StartAppBuilderExt as _, TintoAppBuilder, ViewModelActivator, app_state,
     di::{
         AsyncInitializable, StartupInitializable, StartupInitializationContext,
         StartupInitializationResult, StartupInitializationState, StartupServiceType,

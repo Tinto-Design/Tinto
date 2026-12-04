@@ -11,13 +11,13 @@ use std::sync::{Arc, Mutex, Weak};
 use std::task::{Context, Poll};
 
 use futures::executor::block_on;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationError, OperationEvent, OperationOrigin,
     OperationRecord, OperationService, OperationTargetHandle, OperationTargetHandler,
     OperationTargetId, OperationTransactionMode,
 };
 use tinto_app::testing::FakeOperations;
-use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 struct Set(u32);

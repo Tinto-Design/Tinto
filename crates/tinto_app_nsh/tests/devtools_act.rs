@@ -14,10 +14,10 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use nsh_core::inspect::DevDriver;
-use tinto_devtools_protocol::{NodeLine, TreeResult, codes};
 use serde_json::{Value, json};
 use support::app::{serial, start};
 use support::hub::Hub;
+use tinto_devtools_protocol::{NodeLine, TreeResult, codes};
 
 /// The steps the fake driver took, with the thread each ran on.
 static TAKEN: Mutex<Vec<(Value, String)>> = Mutex::new(Vec::new());

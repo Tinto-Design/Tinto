@@ -15,8 +15,8 @@ use std::time::Duration;
 
 use nsh_core::inspect::DevDriver;
 use nsh_core::prelude::*;
-use tinto_devtools_protocol::{self as proto, Id, Params, Route, RpcError, methods};
 use serde::Serialize;
+use tinto_devtools_protocol::{self as proto, Id, Params, Route, RpcError, methods};
 
 use super::DevToolsOptions;
 #[cfg(not(target_arch = "wasm32"))]

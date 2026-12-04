@@ -18,7 +18,7 @@ use nsh_core::element::reactive::create_root;
 use nsh_core::{ApproxTextEngine, MountBatch, prelude::*};
 use nsh_engine::{App, Engine, EngineConfig, MountSink};
 use tinto_app_nsh::{
-    AppState, EngineGone, EngineRunner, TintoAppBuilder, StartAppBuilderExt as _, app_services,
+    AppState, EngineGone, EngineRunner, StartAppBuilderExt as _, TintoAppBuilder, app_services,
     app_state,
 };
 

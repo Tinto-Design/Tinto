@@ -1,5 +1,5 @@
-use tinto_app::services::history::{HistoryEntry, HistoryScopeId};
 use serde::{Deserialize, Serialize};
+use tinto_app::services::history::{HistoryEntry, HistoryScopeId};
 
 pub const HISTORY_JOURNAL_VERSION: u32 = 2;
 

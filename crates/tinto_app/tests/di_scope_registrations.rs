@@ -5,9 +5,9 @@
 //! from; a missing dependency fails as it does in the root.
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
-use tinto_app::prelude::*;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use tinto_app::prelude::*;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 

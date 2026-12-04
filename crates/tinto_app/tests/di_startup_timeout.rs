@@ -4,9 +4,9 @@
 
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, pending, ready};
-use tinto_app::prelude::*;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tinto_app::prelude::*;
 
 /// A startup service whose init completes at once, or never (`hangs`), with an optional
 /// timeout of its own.

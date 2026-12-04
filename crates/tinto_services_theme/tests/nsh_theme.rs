@@ -15,15 +15,15 @@ use nsh_core::element::{Root, modifier, modifiers, runtime_entered, set_modifier
 use nsh_core::platform::ColorScheme;
 use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, Engine, EngineConfig, Environment, MountSink};
+use serde_json::json;
 use tinto_app::services::theme::{ColorModeChoice, ThemeError, ThemeService};
 use tinto_app::testing::add_host_fakes;
 use tinto_app_nsh::{
-    AppState, EngineRunner, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services,
-    app_state,
+    AppState, EngineRunner, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder,
+    app_services, app_state,
 };
 use tinto_services_platform::PlatformAppBuilderExt as _;
 use tinto_services_theme::ThemeAppBuilderExt as _;
-use serde_json::json;
 
 /// The app's theme: `shade` shows the light/dark modifier's values, `space` the density's.
 const THEME: &str = r#"{

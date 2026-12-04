@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError, TryLockError};
 
 use futures::FutureExt as _;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use serde::Deserialize;
 use tinto_app::StateCell;
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
@@ -20,7 +21,6 @@ use tinto_app::services::input_map::{
     InputMapService, InputMapSource, InputMapState,
 };
 use tinto_app::services::storage::KeyValueStore;
-use serde::Deserialize;
 
 /// The storage bucket the user's document is kept in.
 pub const INPUT_MAP_STORAGE_BUCKET: &str = "tinto.input-map";

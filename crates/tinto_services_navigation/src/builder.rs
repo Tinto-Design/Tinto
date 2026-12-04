@@ -12,7 +12,7 @@ use tinto_app_nsh::ts::{TintoAppBuilder, record};
 use crate::nsh_location::NshLocationSynchronizer;
 use crate::options::{NAVIGATION_OPTIONS_SECTION, NavigationOptions};
 use crate::options_ts::NavigationOptions as TsNavigationOptions;
-use crate::service::{TintoNavigation, Starting};
+use crate::service::{Starting, TintoNavigation};
 use crate::synchronizer::NavigationLocationSynchronizer;
 
 /// Registers Tinto's navigation service on an app builder.

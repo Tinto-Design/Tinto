@@ -14,7 +14,7 @@ use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, Assets, EngineConfig, LocalEngine, MountSink};
 use tinto_app::services::assets::{AssetKind, AssetService};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 use tinto_services_assets::AssetAppBuilderExt as _;
 
@@ -35,17 +35,17 @@ impl MountSink for ChannelSink {
 static LIBRARY: [AssetFile; 3] = [
     AssetFile {
         uri: "asset:/@acme-ui/assets.toml",
-        source: "/acme-ui/assets/assets.toml",
+        source: Some("/acme-ui/assets/assets.toml"),
         kind: NshAssetKind::File,
     },
     AssetFile {
         uri: "asset:/@acme-ui/data/palette.json",
-        source: "/acme-ui/assets/data/palette.json",
+        source: Some("/acme-ui/assets/data/palette.json"),
         kind: NshAssetKind::File,
     },
     AssetFile {
         uri: "asset:/@acme-ui/icons/star.svg",
-        source: "/acme-ui/assets/icons/star.svg",
+        source: Some("/acme-ui/assets/icons/star.svg"),
         kind: NshAssetKind::Image,
     },
 ];

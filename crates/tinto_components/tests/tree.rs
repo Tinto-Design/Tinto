@@ -19,9 +19,9 @@ use nsh_core::{
     PayloadValue, ROOT_ID, ViewKind,
 };
 use nsh_engine::{App, EngineConfig, LocalEngine, MountSink};
+use support::Tsx;
 use tinto_components::theme::ComponentSize;
 use tinto_components::tree::{TreeItem, tree};
-use support::Tsx;
 
 struct ChannelSink(Sender<MountBatch>);
 

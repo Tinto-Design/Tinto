@@ -9,8 +9,8 @@ use nsh_core::prelude::*;
 use tinto_app::AppBuilder as _;
 use tinto_app::{AppBuildError, ServiceValidationError};
 use tinto_app::{
-    ConfigurationError, TintoAppBuilder, ReadyError, ReadyHooks, ServiceProvider,
-    ServiceResolutionError,
+    ConfigurationError, ReadyError, ReadyHooks, ServiceProvider, ServiceResolutionError,
+    TintoAppBuilder,
     di::{StartupInitializationContext, StartupInitializationError},
 };
 

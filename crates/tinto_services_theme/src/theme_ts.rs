@@ -83,10 +83,7 @@ impl ThemeService {
     /// Replaces the Layer 1 module default theme documents (`*.theme.json`) active on this
     /// surface and re-resolves the 3-layer token stack and pre-baked `O(1)` look tables.
     #[ts("(jsons: string[]): void")]
-    pub async fn set_module_tokens(
-        this: Instance<Self>,
-        jsons: Vec<String>,
-    ) -> Result<(), String> {
+    pub async fn set_module_tokens(this: Instance<Self>, jsons: Vec<String>) -> Result<(), String> {
         service(&this)
             .set_module_tokens(jsons)
             .await

@@ -13,7 +13,7 @@ use crossbeam_channel::{Receiver, Sender};
 use nsh_core::{ApproxTextEngine, MountBatch, MountItem, prelude::*};
 use nsh_engine::{App, EngineConfig, LocalEngine, MountSink};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ReadyAppBuilderExt as _, ReadyError, StartAppBuilderExt as _,
+    AppState, ReadyAppBuilderExt as _, ReadyError, StartAppBuilderExt as _, TintoAppBuilder,
     app_state,
 };
 

@@ -19,8 +19,8 @@ use nsh_core::element::{Root, dev_tree, spawn, timer};
 use nsh_core::prelude::*;
 use nsh_core::runtime::design::{self, DesignHooks};
 use nsh_engine::App;
-use tinto_components::button::button;
 use support::{Running, Screen};
+use tinto_components::button::button;
 
 /// Connects this process to a design tool, once: from then on `design_mode()` holds.
 fn design_host() {

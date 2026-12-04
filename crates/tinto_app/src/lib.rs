@@ -48,8 +48,8 @@ pub use di::{
 pub use options::{Options, OptionsBuilder, OptionsError, OptionsMonitor, OptionsSnapshot};
 pub use published::{EventStream, StateCell};
 pub use services::app::{
-    AppBuildError, AppBuilder, ConfigurationAppBuilderExt, TintoAppBuilder, ReadyAppBuilderExt,
-    ReadyContext, ReadyError, ReadyHooks, ReadyResult, ServiceAppBuilderExt,
+    AppBuildError, AppBuilder, ConfigurationAppBuilderExt, ReadyAppBuilderExt, ReadyContext,
+    ReadyError, ReadyHooks, ReadyResult, ServiceAppBuilderExt, TintoAppBuilder,
 };
 
 pub mod prelude {
@@ -74,8 +74,8 @@ pub mod prelude {
     };
     pub use crate::published::{EventStream, StateCell};
     pub use crate::services::app::{
-        AppBuildError, AppBuilder, ConfigurationAppBuilderExt, TintoAppBuilder, ReadyAppBuilderExt,
-        ReadyContext, ReadyError, ReadyHooks, ReadyResult, ServiceAppBuilderExt,
+        AppBuildError, AppBuilder, ConfigurationAppBuilderExt, ReadyAppBuilderExt, ReadyContext,
+        ReadyError, ReadyHooks, ReadyResult, ServiceAppBuilderExt, TintoAppBuilder,
     };
 }
 

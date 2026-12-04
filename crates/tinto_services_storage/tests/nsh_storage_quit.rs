@@ -25,7 +25,7 @@ use tinto_app::services::suspension::{
 };
 use tinto_app::testing::{FakeSuspension, add_host_fakes};
 use tinto_app_nsh::{
-    AppState, TintoAppBuilder, ServiceProvider, StartAppBuilderExt as _, app_services, app_state,
+    AppState, ServiceProvider, StartAppBuilderExt as _, TintoAppBuilder, app_services, app_state,
 };
 use tinto_services_storage::StorageAppBuilderExt as _;
 

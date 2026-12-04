@@ -13,8 +13,8 @@ use std::sync::Arc;
 use std::sync::mpsc::{Sender, channel};
 
 use nsh_core::inspect::DevDriver;
-use tinto_devtools_protocol::{self as proto, Act, Image, Input, RpcError, WaitFor};
 use serde_json::{Value, json};
+use tinto_devtools_protocol::{self as proto, Act, Image, Input, RpcError, WaitFor};
 
 /// How long `wait` waits when the request says nothing.
 const WAIT_MS: u64 = 5000;

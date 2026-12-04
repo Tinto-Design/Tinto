@@ -17,8 +17,8 @@ use nsh_core::{
     NodeId, ViewProps,
 };
 use nsh_engine::{App, EngineConfig, LocalEngine};
-use tinto_components::icon::{IconSize, icon};
 use support::{ChannelSink, ui_sets};
+use tinto_components::icon::{IconSize, icon};
 
 const PHOSPHOR_SEARCH: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='currentColor'%3E%3Cpath d='M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z'/%3E%3C/svg%3E";
 const PHOSPHOR_DOT: &str = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E";

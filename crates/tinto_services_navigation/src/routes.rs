@@ -3,11 +3,11 @@
 
 use std::collections::{BTreeMap, HashSet};
 
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tinto_app::services::navigation::{
     NavigationError, Result, Route, RouteParams, RoutingData, RoutingStatus,
 };
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use url::Url;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]

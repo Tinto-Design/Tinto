@@ -59,7 +59,9 @@ fn the_prelude_builds_an_app_with_the_services() {
                 .default_language("hr");
         });
     // The platform and asset services `add_i18n` requires.
-    let services = tinto::app::testing::add_host_fakes(builder).build().unwrap();
+    let services = tinto::app::testing::add_host_fakes(builder)
+        .build()
+        .unwrap();
     let i18n = services.required_service::<dyn I18nService>().unwrap();
     block_on(i18n.add_resource("hr".into(), None, r#"{ "hi": "Bok, {$name}!" }"#.into())).unwrap();
     let formatter = services.required_service::<dyn MessageFormatter>().unwrap();

@@ -213,9 +213,7 @@ pub(crate) async fn start_bridge(theme: &Arc<TintoTheme>) {
     let provider = match provisional_provider {
         Some(existing) => {
             let composed = existing.update_module_defaults(module_docs, color_mode_hint);
-            if has_extra_modules
-                && let Some(json) = composed
-            {
+            if has_extra_modules && let Some(json) = composed {
                 let _ = set_theme(Some(&json));
             }
             existing.install_on_surface();
@@ -225,7 +223,8 @@ pub(crate) async fn start_bridge(theme: &Arc<TintoTheme>) {
             let created =
                 CompiledLookProvider::new(module_docs, untracked(tokens), color_mode_hint);
             if has_extra_modules
-                && let Some(json) = created.sync_from_surface(untracked(tokens), Some(untracked(dark)))
+                && let Some(json) =
+                    created.sync_from_surface(untracked(tokens), Some(untracked(dark)))
             {
                 let _ = set_theme(Some(&json));
             }

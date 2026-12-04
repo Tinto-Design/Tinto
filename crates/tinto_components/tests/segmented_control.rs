@@ -9,9 +9,9 @@ mod support;
 use nsh_core::element::{Root, declarations};
 use nsh_core::prelude::*;
 use nsh_engine::App;
+use support::{Running, Tsx};
 use tinto_components::segmented_control::{SegmentedItem, segmented_control};
 use tinto_components::theme::ComponentSize;
-use support::{Running, Tsx};
 
 #[component]
 fn SegmentedHarness() -> impl IntoElement {

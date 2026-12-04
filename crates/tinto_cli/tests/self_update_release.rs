@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
+use semver::Version;
 use tinto_cli::release::{self, Existence, Release};
 use tinto_cli::update::{Backend, Refresher, run_release, run_with_refresh};
-use semver::Version;
 
 fn v(text: &str) -> Version {
     Version::parse(text).expect("version")
@@ -201,7 +201,10 @@ fn an_unanswerable_existence_check_names_the_reason_and_changes_nothing() {
 
 #[test]
 fn a_tinto_without_an_install_receipt_is_never_replaced() {
-    for exe in ["/work/Tinto/target/debug/tinto", "/home/dev/.cargo/bin/tinto"] {
+    for exe in [
+        "/work/Tinto/target/debug/tinto",
+        "/home/dev/.cargo/bin/tinto",
+    ] {
         let mut fake = Fake::new();
         fake.receipt = false;
         fake.exe = PathBuf::from(exe);

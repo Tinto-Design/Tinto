@@ -9,13 +9,13 @@ use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 
 use futures::FutureExt as _;
+use serde::{Deserialize, Serialize};
 use tinto_app::services::history::{HistoryScopeId, HistoryScopeState, HistoryState};
 use tinto_app::services::operations::{
     DomainOperation, OperationApplyResult, OperationOrigin, OperationService,
     OperationTargetHandler, OperationTargetId,
 };
 use tinto_app::testing::FakeOperations;
-use serde::{Deserialize, Serialize};
 
 const THREADS: usize = 8;
 const EDITS: usize = 24;

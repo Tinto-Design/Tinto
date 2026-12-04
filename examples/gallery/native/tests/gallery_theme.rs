@@ -86,7 +86,8 @@ fn number(text: &str, picks: &[(&str, &str)], name: &str) -> f32 {
 /// The tokens declared by Tinto's starter theme document, keyed by token name.
 fn known_tokens() -> BTreeMap<String, ValueType> {
     let tinto = document(TINTO);
-    tinto.tokens
+    tinto
+        .tokens
         .iter()
         .map(|(name, decl)| (name.to_owned(), decl.value_type))
         .collect()
