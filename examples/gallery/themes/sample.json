@@ -1128,6 +1128,618 @@
     "font-sans": {
       "kind": "font",
       "value": "{type-family}"
+    },
+    "tinto.surface.app": {
+      "kind": "color",
+      "value": "{surface-app}",
+      "path": "tinto.surface.app",
+      "hidden": true
+    },
+    "tinto.surface.panel": {
+      "kind": "color",
+      "value": "{surface-panel1}",
+      "path": "tinto.surface.panel",
+      "hidden": true
+    },
+    "tinto.surface.border": {
+      "kind": "color",
+      "value": "{surface-border}",
+      "path": "tinto.surface.border",
+      "hidden": true
+    },
+    "tinto.surface.border-muted": {
+      "kind": "color",
+      "value": "{surface-border-muted}",
+      "path": "tinto.surface.border-muted",
+      "hidden": true
+    },
+    "tinto.surface.text": {
+      "kind": "color",
+      "value": "{surface-text}",
+      "path": "tinto.surface.text",
+      "hidden": true
+    },
+    "tinto.surface.text-muted": {
+      "kind": "color",
+      "value": "{surface-text-muted}",
+      "path": "tinto.surface.text-muted",
+      "hidden": true
+    },
+    "tinto.surface.text-subtle": {
+      "kind": "color",
+      "value": "{surface-text-subtle}",
+      "path": "tinto.surface.text-subtle",
+      "hidden": true
+    },
+    "tinto.surface.link": {
+      "kind": "color",
+      "value": "{surface-link}",
+      "path": "tinto.surface.link",
+      "hidden": true
+    },
+    "tinto.surface.link-hover": {
+      "kind": "color",
+      "value": "{surface-link-hover}",
+      "path": "tinto.surface.link-hover",
+      "hidden": true
+    },
+    "tinto.surface.text-danger": {
+      "kind": "color",
+      "value": "{surface-text-danger}",
+      "path": "tinto.surface.text-danger",
+      "hidden": true
+    },
+    "tinto.intent.neutral.bg": {
+      "kind": "color",
+      "value": "{intent-neutral-bg}",
+      "path": "tinto.intent.neutral.bg",
+      "hidden": true
+    },
+    "tinto.intent.neutral.bg-hover": {
+      "kind": "color",
+      "value": "{intent-neutral-bg-hover}",
+      "path": "tinto.intent.neutral.bg-hover",
+      "hidden": true
+    },
+    "tinto.intent.neutral.bg-active": {
+      "kind": "color",
+      "value": "{intent-neutral-bg-active}",
+      "path": "tinto.intent.neutral.bg-active",
+      "hidden": true
+    },
+    "tinto.intent.neutral.fg": {
+      "kind": "color",
+      "value": "{intent-neutral-text}",
+      "path": "tinto.intent.neutral.fg",
+      "hidden": true
+    },
+    "tinto.intent.primary.bg": {
+      "kind": "color",
+      "value": "{intent-primary-bg}",
+      "path": "tinto.intent.primary.bg",
+      "hidden": true
+    },
+    "tinto.intent.primary.bg-hover": {
+      "kind": "color",
+      "value": "{intent-primary-bg-hover}",
+      "path": "tinto.intent.primary.bg-hover",
+      "hidden": true
+    },
+    "tinto.intent.primary.bg-active": {
+      "kind": "color",
+      "value": "{intent-primary-bg-active}",
+      "path": "tinto.intent.primary.bg-active",
+      "hidden": true
+    },
+    "tinto.intent.primary.fg": {
+      "kind": "color",
+      "value": "{intent-primary-text}",
+      "path": "tinto.intent.primary.fg",
+      "hidden": true
+    },
+    "tinto.intent.danger.bg": {
+      "kind": "color",
+      "value": "{intent-danger-bg}",
+      "path": "tinto.intent.danger.bg",
+      "hidden": true
+    },
+    "tinto.intent.danger.bg-hover": {
+      "kind": "color",
+      "value": "{intent-danger-bg-hover}",
+      "path": "tinto.intent.danger.bg-hover",
+      "hidden": true
+    },
+    "tinto.intent.danger.bg-active": {
+      "kind": "color",
+      "value": "{intent-danger-bg-active}",
+      "path": "tinto.intent.danger.bg-active",
+      "hidden": true
+    },
+    "tinto.intent.danger.fg": {
+      "kind": "color",
+      "value": "{intent-danger-text}",
+      "path": "tinto.intent.danger.fg",
+      "hidden": true
+    },
+    "tinto.intent.success.bg": {
+      "kind": "color",
+      "value": "{intent-success-bg}",
+      "path": "tinto.intent.success.bg",
+      "hidden": true
+    },
+    "tinto.intent.success.bg-hover": {
+      "kind": "color",
+      "value": "{intent-success-bg-hover}",
+      "path": "tinto.intent.success.bg-hover",
+      "hidden": true
+    },
+    "tinto.intent.success.bg-active": {
+      "kind": "color",
+      "value": "{intent-success-bg-active}",
+      "path": "tinto.intent.success.bg-active",
+      "hidden": true
+    },
+    "tinto.intent.success.fg": {
+      "kind": "color",
+      "value": "{intent-success-text}",
+      "path": "tinto.intent.success.fg",
+      "hidden": true
+    },
+    "tinto.interaction.focus-ring": {
+      "kind": "color",
+      "value": "{interaction-focus-ring}",
+      "path": "tinto.interaction.focus-ring",
+      "hidden": true
+    },
+    "tinto.interaction.focus-ring-danger": {
+      "kind": "color",
+      "value": "{interaction-focus-ring-danger}",
+      "path": "tinto.interaction.focus-ring-danger",
+      "hidden": true
+    },
+    "tinto.interaction.focus-ring-success": {
+      "kind": "color",
+      "value": "{interaction-focus-ring-success}",
+      "path": "tinto.interaction.focus-ring-success",
+      "hidden": true
+    },
+    "tinto.interaction.disabled.bg": {
+      "kind": "color",
+      "value": "{interaction-disabled-bg}",
+      "path": "tinto.interaction.disabled.bg",
+      "hidden": true
+    },
+    "tinto.interaction.disabled.fg": {
+      "kind": "color",
+      "value": "{interaction-disabled-fg}",
+      "path": "tinto.interaction.disabled.fg",
+      "hidden": true
+    },
+    "tinto.interaction.disabled.border": {
+      "kind": "color",
+      "value": "{interaction-disabled-border}",
+      "path": "tinto.interaction.disabled.border",
+      "hidden": true
+    },
+    "tinto.radius.small": {
+      "kind": "number",
+      "value": "{radius-small}",
+      "path": "tinto.radius.small",
+      "hidden": true
+    },
+    "tinto.radius.default": {
+      "kind": "number",
+      "value": "{radius-default}",
+      "path": "tinto.radius.default",
+      "hidden": true
+    },
+    "tinto.radius.large": {
+      "kind": "number",
+      "value": "{radius-large}",
+      "path": "tinto.radius.large",
+      "hidden": true
+    },
+    "tinto.border-width.outline": {
+      "kind": "number",
+      "value": "{border-width-outline}",
+      "path": "tinto.border-width.outline",
+      "hidden": true
+    },
+    "tinto.border-width.focus-ring": {
+      "kind": "number",
+      "value": "{border-width-focus-ring}",
+      "path": "tinto.border-width.focus-ring",
+      "hidden": true
+    },
+    "tinto.gap.1": {
+      "kind": "number",
+      "value": "{gap1}",
+      "path": "tinto.gap.1",
+      "hidden": true
+    },
+    "tinto.gap.2": {
+      "kind": "number",
+      "value": "{gap2}",
+      "path": "tinto.gap.2",
+      "hidden": true
+    },
+    "tinto.gap.3": {
+      "kind": "number",
+      "value": "{gap3}",
+      "path": "tinto.gap.3",
+      "hidden": true
+    },
+    "tinto.gap.4": {
+      "kind": "number",
+      "value": "{gap4}",
+      "path": "tinto.gap.4",
+      "hidden": true
+    },
+    "tinto.inset.3": {
+      "kind": "number",
+      "value": "{inset3}",
+      "path": "tinto.inset.3",
+      "hidden": true
+    },
+    "tinto.inset.4": {
+      "kind": "number",
+      "value": "{inset4}",
+      "path": "tinto.inset.4",
+      "hidden": true
+    },
+    "tinto.inset.6": {
+      "kind": "number",
+      "value": "{inset6}",
+      "path": "tinto.inset.6",
+      "hidden": true
+    },
+    "tinto.typography.small-regular": {
+      "kind": "typography",
+      "value": "{small-regular}",
+      "path": "tinto.typography.small-regular",
+      "hidden": true
+    },
+    "tinto.typography.small-title-bold": {
+      "kind": "typography",
+      "value": "{small-title1-bold}",
+      "path": "tinto.typography.small-title-bold",
+      "hidden": true
+    },
+    "tinto.typography.default-regular": {
+      "kind": "typography",
+      "value": "{default-regular}",
+      "path": "tinto.typography.default-regular",
+      "hidden": true
+    },
+    "tinto.typography.default-title-bold": {
+      "kind": "typography",
+      "value": "{default-title1-bold}",
+      "path": "tinto.typography.default-title-bold",
+      "hidden": true
+    },
+    "tinto.typography.default-code": {
+      "kind": "typography",
+      "value": "{default-code}",
+      "path": "tinto.typography.default-code",
+      "hidden": true
+    },
+    "tinto.typography.large-title-bold": {
+      "kind": "typography",
+      "value": "{large-title1-bold}",
+      "path": "tinto.typography.large-title-bold",
+      "hidden": true
+    },
+    "tinto.button.small.height": {
+      "kind": "number",
+      "value": "{small-lvl5-height}",
+      "path": "tinto.button.small.height",
+      "hidden": true
+    },
+    "tinto.button.small.inset": {
+      "kind": "number",
+      "value": "{small-lvl5-inset}",
+      "path": "tinto.button.small.inset",
+      "hidden": true
+    },
+    "tinto.button.small.gap": {
+      "kind": "number",
+      "value": "{small-content}",
+      "path": "tinto.button.small.gap",
+      "hidden": true
+    },
+    "tinto.button.small.adornment": {
+      "kind": "number",
+      "value": "{small-lvl5-adornment-size}",
+      "path": "tinto.button.small.adornment",
+      "hidden": true
+    },
+    "tinto.select.small.height": {
+      "kind": "number",
+      "value": "{small-lvl5-height}",
+      "path": "tinto.select.small.height",
+      "hidden": true
+    },
+    "tinto.select.small.inset": {
+      "kind": "number",
+      "value": "{small-lvl5-inset}",
+      "path": "tinto.select.small.inset",
+      "hidden": true
+    },
+    "tinto.select.small.gap": {
+      "kind": "number",
+      "value": "{small-content}",
+      "path": "tinto.select.small.gap",
+      "hidden": true
+    },
+    "tinto.combobox.small.height": {
+      "kind": "number",
+      "value": "{small-lvl5-height}",
+      "path": "tinto.combobox.small.height",
+      "hidden": true
+    },
+    "tinto.combobox.small.inset": {
+      "kind": "number",
+      "value": "{small-lvl5-inset}",
+      "path": "tinto.combobox.small.inset",
+      "hidden": true
+    },
+    "tinto.combobox.small.gap": {
+      "kind": "number",
+      "value": "{small-content}",
+      "path": "tinto.combobox.small.gap",
+      "hidden": true
+    },
+    "tinto.segmented-control.small.height": {
+      "kind": "number",
+      "value": "{small-lvl5-height}",
+      "path": "tinto.segmented-control.small.height",
+      "hidden": true
+    },
+    "tinto.segmented-control.small.inset": {
+      "kind": "number",
+      "value": "{small-lvl5-inset}",
+      "path": "tinto.segmented-control.small.inset",
+      "hidden": true
+    },
+    "tinto.segmented-control.small.content-gap": {
+      "kind": "number",
+      "value": "{small-content}",
+      "path": "tinto.segmented-control.small.content-gap",
+      "hidden": true
+    },
+    "tinto.segmented-control.small.item-gap": {
+      "kind": "number",
+      "value": "{small-items}",
+      "path": "tinto.segmented-control.small.item-gap",
+      "hidden": true
+    },
+    "tinto.tree.small.row-height": {
+      "kind": "number",
+      "value": "{small-lvl5-height}",
+      "path": "tinto.tree.small.row-height",
+      "hidden": true
+    },
+    "tinto.tree.small.inset-x": {
+      "kind": "number",
+      "value": "{small-lvl5-inset}",
+      "path": "tinto.tree.small.inset-x",
+      "hidden": true
+    },
+    "tinto.tree.small.gap": {
+      "kind": "number",
+      "value": "{small-content}",
+      "path": "tinto.tree.small.gap",
+      "hidden": true
+    },
+    "tinto.button.default.height": {
+      "kind": "number",
+      "value": "{default-lvl5-height}",
+      "path": "tinto.button.default.height",
+      "hidden": true
+    },
+    "tinto.button.default.inset": {
+      "kind": "number",
+      "value": "{default-lvl5-inset}",
+      "path": "tinto.button.default.inset",
+      "hidden": true
+    },
+    "tinto.button.default.gap": {
+      "kind": "number",
+      "value": "{default-content}",
+      "path": "tinto.button.default.gap",
+      "hidden": true
+    },
+    "tinto.button.default.adornment": {
+      "kind": "number",
+      "value": "{default-lvl5-adornment-size}",
+      "path": "tinto.button.default.adornment",
+      "hidden": true
+    },
+    "tinto.select.default.height": {
+      "kind": "number",
+      "value": "{default-lvl5-height}",
+      "path": "tinto.select.default.height",
+      "hidden": true
+    },
+    "tinto.select.default.inset": {
+      "kind": "number",
+      "value": "{default-lvl5-inset}",
+      "path": "tinto.select.default.inset",
+      "hidden": true
+    },
+    "tinto.select.default.gap": {
+      "kind": "number",
+      "value": "{default-content}",
+      "path": "tinto.select.default.gap",
+      "hidden": true
+    },
+    "tinto.combobox.default.height": {
+      "kind": "number",
+      "value": "{default-lvl5-height}",
+      "path": "tinto.combobox.default.height",
+      "hidden": true
+    },
+    "tinto.combobox.default.inset": {
+      "kind": "number",
+      "value": "{default-lvl5-inset}",
+      "path": "tinto.combobox.default.inset",
+      "hidden": true
+    },
+    "tinto.combobox.default.gap": {
+      "kind": "number",
+      "value": "{default-content}",
+      "path": "tinto.combobox.default.gap",
+      "hidden": true
+    },
+    "tinto.segmented-control.default.height": {
+      "kind": "number",
+      "value": "{default-lvl5-height}",
+      "path": "tinto.segmented-control.default.height",
+      "hidden": true
+    },
+    "tinto.segmented-control.default.inset": {
+      "kind": "number",
+      "value": "{default-lvl5-inset}",
+      "path": "tinto.segmented-control.default.inset",
+      "hidden": true
+    },
+    "tinto.segmented-control.default.content-gap": {
+      "kind": "number",
+      "value": "{default-content}",
+      "path": "tinto.segmented-control.default.content-gap",
+      "hidden": true
+    },
+    "tinto.tree.default.row-height": {
+      "kind": "number",
+      "value": "{default-lvl5-height}",
+      "path": "tinto.tree.default.row-height",
+      "hidden": true
+    },
+    "tinto.tree.default.inset-x": {
+      "kind": "number",
+      "value": "{default-lvl5-inset}",
+      "path": "tinto.tree.default.inset-x",
+      "hidden": true
+    },
+    "tinto.tree.default.gap": {
+      "kind": "number",
+      "value": "{default-content}",
+      "path": "tinto.tree.default.gap",
+      "hidden": true
+    },
+    "tinto.button.large.height": {
+      "kind": "number",
+      "value": "{large-lvl5-height}",
+      "path": "tinto.button.large.height",
+      "hidden": true
+    },
+    "tinto.button.large.inset": {
+      "kind": "number",
+      "value": "{large-lvl5-inset}",
+      "path": "tinto.button.large.inset",
+      "hidden": true
+    },
+    "tinto.button.large.gap": {
+      "kind": "number",
+      "value": "{large-content}",
+      "path": "tinto.button.large.gap",
+      "hidden": true
+    },
+    "tinto.button.large.adornment": {
+      "kind": "number",
+      "value": "{large-lvl5-adornment-size}",
+      "path": "tinto.button.large.adornment",
+      "hidden": true
+    },
+    "tinto.select.large.height": {
+      "kind": "number",
+      "value": "{large-lvl5-height}",
+      "path": "tinto.select.large.height",
+      "hidden": true
+    },
+    "tinto.select.large.inset": {
+      "kind": "number",
+      "value": "{large-lvl5-inset}",
+      "path": "tinto.select.large.inset",
+      "hidden": true
+    },
+    "tinto.select.large.gap": {
+      "kind": "number",
+      "value": "{large-content}",
+      "path": "tinto.select.large.gap",
+      "hidden": true
+    },
+    "tinto.combobox.large.height": {
+      "kind": "number",
+      "value": "{large-lvl5-height}",
+      "path": "tinto.combobox.large.height",
+      "hidden": true
+    },
+    "tinto.combobox.large.inset": {
+      "kind": "number",
+      "value": "{large-lvl5-inset}",
+      "path": "tinto.combobox.large.inset",
+      "hidden": true
+    },
+    "tinto.combobox.large.gap": {
+      "kind": "number",
+      "value": "{large-content}",
+      "path": "tinto.combobox.large.gap",
+      "hidden": true
+    },
+    "tinto.segmented-control.large.height": {
+      "kind": "number",
+      "value": "{large-lvl5-height}",
+      "path": "tinto.segmented-control.large.height",
+      "hidden": true
+    },
+    "tinto.segmented-control.large.inset": {
+      "kind": "number",
+      "value": "{large-lvl5-inset}",
+      "path": "tinto.segmented-control.large.inset",
+      "hidden": true
+    },
+    "tinto.segmented-control.large.content-gap": {
+      "kind": "number",
+      "value": "{large-content}",
+      "path": "tinto.segmented-control.large.content-gap",
+      "hidden": true
+    },
+    "tinto.tree.large.row-height": {
+      "kind": "number",
+      "value": "{large-lvl5-height}",
+      "path": "tinto.tree.large.row-height",
+      "hidden": true
+    },
+    "tinto.tree.large.inset-x": {
+      "kind": "number",
+      "value": "{large-lvl5-inset}",
+      "path": "tinto.tree.large.inset-x",
+      "hidden": true
+    },
+    "tinto.tree.large.gap": {
+      "kind": "number",
+      "value": "{large-content}",
+      "path": "tinto.tree.large.gap",
+      "hidden": true
+    },
+    "tinto.slot.size": {
+      "kind": "number",
+      "value": "{default-lvl5-height}",
+      "path": "tinto.slot.size",
+      "hidden": true
+    },
+    "tinto.slot.inset": {
+      "kind": "number",
+      "value": "{small-lvl5-inset}",
+      "path": "tinto.slot.inset",
+      "hidden": true
+    },
+    "tinto.keymap-editor.control-height": {
+      "kind": "number",
+      "value": "{small-lvl5-height}",
+      "path": "tinto.keymap-editor.control-height",
+      "hidden": true
     }
   },
   "modifiers": {
