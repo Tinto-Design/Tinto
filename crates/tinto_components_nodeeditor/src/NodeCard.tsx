@@ -83,13 +83,15 @@ export function NodeCard(props: NodeCardProps) {
         width: NODE_WIDTH,
         zIndex: props.selected ? 20 : 10,
       }}
-      class={`rounded-default bg-surface-panel1 border ${
-        props.selected ? "border-interaction-focus-ring" : "border-surface-border"
+      class={`rounded-(--tinto.nodeeditor.radius) bg-(--tinto.nodeeditor.node.bg) border ${
+        props.selected
+          ? "border-(--tinto.nodeeditor.node.border-selected)"
+          : "border-(--tinto.nodeeditor.node.border)"
       }`}
     >
       {/* Semantic accent stripe */}
       <View
-        class={`h-1 w-full rounded-t-default ${nodeAccentClass(props.node.kind, props.category)}`}
+        class={`h-1 w-full rounded-t-(--tinto.nodeeditor.radius) ${nodeAccentClass(props.node.kind, props.category)}`}
       />
 
       {/* Draggable header */}
@@ -101,7 +103,7 @@ export function NodeCard(props: NodeCardProps) {
           height: NODE_HEADER_HEIGHT - 4,
           cursor: props.readOnly ? "default" : "grab",
         }}
-        class="flex-row items-center justify-between px-inset3 border-b border-surface-border-muted bg-surface-panel2"
+        class="flex-row items-center justify-between px-3 border-b border-(--tinto.nodeeditor.node.border-muted) bg-(--tinto.nodeeditor.node.header-bg)"
         onPress={() => props.onSelect(props.node.id)}
         onStartShouldSetResponder={() => true}
         onResponderGrant={handleHeaderGrant}
@@ -109,11 +111,11 @@ export function NodeCard(props: NodeCardProps) {
         onResponderRelease={handleHeaderRelease}
         onResponderTerminate={handleHeaderRelease}
       >
-        <View class="flex-row items-center gap-gap2 flex-1">
-          <Text class="text-surface-text text-small-title1-bold line-clamp-1 flex-1">
+        <View class="flex-row items-center gap-2 flex-1">
+          <Text class="text-(--tinto.nodeeditor.text) text-xs font-semibold line-clamp-1 flex-1">
             {props.node.title}
           </Text>
-          <Text class="text-surface-text-subtle text-small-regular">{props.node.kind}</Text>
+          <Text class="text-(--tinto.nodeeditor.text-subtle) text-xs">{props.node.kind}</Text>
         </View>
         <If when={!props.readOnly}>
           <View
@@ -121,10 +123,10 @@ export function NodeCard(props: NodeCardProps) {
             role="button"
             accessibilityLabel={`Delete ${props.node.title}`}
             onPress={() => props.onDelete(props.node.id)}
-            class="w-5 h-5 ml-1 rounded-small items-center justify-center hover:bg-intent-danger-bg-translucent"
+            class="w-5 h-5 ml-1 rounded-(--tinto.nodeeditor.radius-small) items-center justify-center hover:bg-(--tinto.nodeeditor.danger.bg-translucent)"
             style={{ cursor: "pointer" }}
           >
-            <Text class="text-surface-text-muted text-small-regular">×</Text>
+            <Text class="text-(--tinto.nodeeditor.text-muted) text-xs">×</Text>
           </View>
         </If>
       </View>
@@ -143,12 +145,12 @@ export function NodeCard(props: NodeCardProps) {
             return (
               <View
                 style={{ height: NODE_PORT_ROW_HEIGHT }}
-                class="flex-row items-center justify-end px-inset3 gap-gap2"
+                class="flex-row items-center justify-end px-3 gap-2"
               >
-                <Text class="text-surface-text-muted text-small-regular line-clamp-1">
+                <Text class="text-(--tinto.nodeeditor.text-muted) text-xs line-clamp-1">
                   {port().label}
                 </Text>
-                <Text class={`text-small-code ${theme().textClass}`}>{port().type}</Text>
+                <Text class={`font-mono text-xs ${theme().textClass}`}>{port().type}</Text>
                 <View
                   testID={`node-port-${props.node.id}-${port().id}`}
                   role="button"
@@ -187,7 +189,9 @@ export function NodeCard(props: NodeCardProps) {
                     cursor: props.readOnly ? "default" : "crosshair",
                   }}
                   class={`w-3 h-3 rounded-full border ${theme().dotBgClass} ${
-                    isActiveSource() ? "border-interaction-focus-ring" : theme().dotBorderClass
+                    isActiveSource()
+                      ? "border-(--tinto.nodeeditor.node.border-selected)"
+                      : theme().dotBorderClass
                   }`}
                 />
               </View>
@@ -211,13 +215,13 @@ export function NodeCard(props: NodeCardProps) {
             return (
               <View
                 style={{ height: NODE_PORT_ROW_HEIGHT }}
-                class={`flex-row items-center px-inset3 gap-gap2 ${
+                class={`flex-row items-center px-3 gap-2 ${
                   isTargeting()
                     ? compat()?.ok
-                      ? "bg-interaction-drop-target"
-                      : "bg-intent-danger-bg-translucent"
+                      ? "bg-(--tinto.nodeeditor.drop-target.bg)"
+                      : "bg-(--tinto.nodeeditor.danger.bg-translucent)"
                     : isCompatibleTarget()
-                      ? "bg-intent-primary-bg-translucent"
+                      ? "bg-(--tinto.nodeeditor.compatible.bg)"
                       : ""
                 } ${isIncompatibleTarget() && !isTargeting() ? "opacity-50" : ""}`}
               >
@@ -237,14 +241,14 @@ export function NodeCard(props: NodeCardProps) {
                   }}
                   class={`w-3 h-3 rounded-full border ${
                     isTargeting() && compat()?.ok === false
-                      ? "bg-intent-danger-bg border-intent-danger-accent"
+                      ? "bg-(--tinto.nodeeditor.danger.bg) border-(--tinto.nodeeditor.wire.danger)"
                       : isCompatibleTarget()
-                        ? "bg-intent-primary-bg border-interaction-focus-ring"
+                        ? "bg-(--tinto.nodeeditor.primary.bg) border-(--tinto.nodeeditor.node.border-selected)"
                         : `${theme().dotBgClass} ${theme().dotBorderClass}`
                   }`}
                 />
 
-                <Text class="text-surface-text text-small-regular line-clamp-1">
+                <Text class="text-(--tinto.nodeeditor.text) text-xs line-clamp-1">
                   {port().label}
                 </Text>
 
@@ -252,7 +256,7 @@ export function NodeCard(props: NodeCardProps) {
                   when={!connected() && !props.readOnly}
                   else={
                     <View class="flex-1 items-end">
-                      <Text class={`text-small-code ${theme().textClass}`}>{port().type}</Text>
+                      <Text class={`font-mono text-xs ${theme().textClass}`}>{port().type}</Text>
                     </View>
                   }
                 >
@@ -293,16 +297,16 @@ function InlineLiteralEditor(props: {
         accessibilityLabel={`${props.port.label} value`}
         accessibilityState={{ checked: checked() }}
         onPress={() => props.onChange(!checked())}
-        class={`px-inset2 py-0.5 rounded-small border ${
+        class={`px-2 py-0.5 rounded-(--tinto.nodeeditor.radius-small) border ${
           checked()
-            ? "bg-intent-primary-bg border-intent-primary-accent"
-            : "bg-surface-panel2 border-surface-border-muted"
+            ? "bg-(--tinto.nodeeditor.primary.bg) border-(--tinto.nodeeditor.primary.border)"
+            : "bg-(--tinto.nodeeditor.input.bg) border-(--tinto.nodeeditor.node.border-muted)"
         }`}
         style={{ cursor: "pointer" }}
       >
         <Text
-          class={`text-small-code ${
-            checked() ? "text-intent-primary-text" : "text-surface-text-muted"
+          class={`font-mono text-xs ${
+            checked() ? "text-(--tinto.nodeeditor.text-on-accent)" : "text-(--tinto.nodeeditor.text-muted)"
           }`}
         >
           {checked() ? "true" : "false"}
@@ -348,7 +352,7 @@ function InlineLiteralEditor(props: {
           const parsed = Number(e.value);
           props.onChange(e.value.trim() === "" || Number.isNaN(parsed) ? 0 : parsed);
         }}
-        class="w-24 h-6 px-inset2 rounded-small bg-surface-panel2 border border-surface-border-muted text-surface-text text-small-code"
+        class="w-24 h-6 px-2 rounded-(--tinto.nodeeditor.radius-small) bg-(--tinto.nodeeditor.input.bg) border border-(--tinto.nodeeditor.node.border-muted) text-(--tinto.nodeeditor.text) font-mono text-xs"
       />
     );
   }
@@ -363,7 +367,7 @@ function InlineLiteralEditor(props: {
       value={stringVal()}
       placeholder={props.port.type}
       onChange={(e) => props.onChange(e.value)}
-      class="w-28 h-6 px-inset2 rounded-small bg-surface-panel2 border border-surface-border-muted text-surface-text text-small-regular"
+      class="w-28 h-6 px-2 rounded-(--tinto.nodeeditor.radius-small) bg-(--tinto.nodeeditor.input.bg) border border-(--tinto.nodeeditor.node.border-muted) text-(--tinto.nodeeditor.text) text-xs"
     />
   );
 }

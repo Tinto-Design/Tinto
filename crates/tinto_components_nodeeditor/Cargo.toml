@@ -1,6 +1,6 @@
 [package]
 name = "tinto_components_nodeeditor"
-description = "Standalone opt-in visual node graph editor component for Tinto apps (`tinto_components_nodeeditor`), styled with typed look providers."
+description = "Standalone opt-in visual node graph editor component for Tinto apps (`tinto_components_nodeeditor`), styled with `tinto.nodeeditor.*` component tokens."
 keywords = ["nshm"]
 version.workspace = true
 edition.workspace = true

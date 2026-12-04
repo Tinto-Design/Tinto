@@ -11,21 +11,20 @@ use futures::FutureExt as _;
 use futures::channel::mpsc::UnboundedSender;
 use futures::channel::oneshot;
 use futures::future::{BoxFuture, LocalBoxFuture};
+use nsh_theme::ThemeDocument;
 use tinto_app::ChangeSubscription;
 use tinto_app::StateCell;
 use tinto_app::di::{
     AsyncInitializable, StartupInitializable, StartupInitializationContext,
     StartupInitializationResult, StartupServiceError, StartupServiceType,
 };
-use tinto_app::services::assets::AssetService;
 use tinto_app::services::platform::{ColorScheme, PlatformInfoService};
 use tinto_app::services::theme::{
     ColorModeChoice, ThemeError, ThemeModifier, ThemeService, ThemeSnapshot,
 };
 
-use crate::look_json::{LookDocument, parse_look_json};
-use crate::options::ThemeOptions;
-use crate::provider::{CompiledLookProvider, LookTableCompiler};
+use crate::options::{ThemeOptions, read_lock_module_tokens};
+use crate::provider::{CompiledLookProvider, parse_module_docs};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -37,14 +36,15 @@ pub(crate) enum Action {
     Pick { modifier: String, context: String },
     /// `set_color_scheme` with the appearance of the choice (`System`: the system's).
     Appearance(ColorModeChoice),
-    /// Hot-reload a parsed `*.look.json` document into the surface's [`CompiledLookProvider`].
-    ApplyLook {
-        doc: Arc<LookDocument>,
+    /// Replace Layer 1 module default documents and re-resolve 3-layer tokens & looks.
+    ApplyModuleTokens {
+        docs: Vec<Arc<ThemeDocument>>,
         done: Option<oneshot::Sender<()>>,
     },
-    /// Hot-reload a validated `*.theme.json` document into NSH's live theme store in memory.
+    /// Hot-reload a validated workspace `*.theme.json` document into the 3-layer resolver and
+    /// NSH's live theme store in memory.
     ApplyTheme {
-        json: String,
+        doc: Arc<ThemeDocument>,
         done: Option<oneshot::Sender<()>>,
     },
     /// Answered once the actions sent before it were applied.
@@ -82,8 +82,8 @@ struct State {
     color_picks: VecDeque<String>,
     /// The appearance the service last set NSH to (`None`: never).
     appearance: Option<ColorModeChoice>,
-    /// Current parsed `*.look.json` document.
-    look_doc: Arc<LookDocument>,
+    /// Additional Layer 1 module default documents beyond built-in Rust modules.
+    module_docs: Vec<Arc<ThemeDocument>>,
     /// Provisional look provider installed before startup, if any.
     provisional_look_provider: Option<Arc<CompiledLookProvider>>,
     bridge: Option<Bridge>,
@@ -170,21 +170,17 @@ pub(crate) struct TintoTheme {
 }
 
 /// Look provider setup handed from [`TintoTheme`] to the NSH bridge on startup.
-pub(crate) type LookSetup = (
+pub(crate) type ThemeBridgeSetup = (
     Option<Arc<CompiledLookProvider>>,
-    Arc<LookDocument>,
-    Vec<Arc<dyn LookTableCompiler>>,
+    Vec<Arc<ThemeDocument>>,
+    Option<(String, String, String)>,
 );
 
 impl TintoTheme {
     /// A service at `options` (`configure`'s) after the builder's provisional pick.
     pub(crate) fn new(options: ThemeOptions, provisional: Provisional) -> Arc<Self> {
         let color_mode = options.color_mode.choice;
-        let initial_doc = options
-            .look_json
-            .as_deref()
-            .and_then(|json| parse_look_json(json).ok())
-            .unwrap_or_default();
+        let initial_docs = parse_module_docs(&options.module_tokens).unwrap_or_default();
         Arc::new_cyclic(|me| Self {
             theme: StateCell::new(ThemeSnapshot {
                 color_mode,
@@ -198,7 +194,7 @@ impl TintoTheme {
                 observed: false,
                 color_picks: provisional.color_pick.into_iter().collect(),
                 appearance: provisional.appearance,
-                look_doc: Arc::new(initial_doc),
+                module_docs: initial_docs,
                 provisional_look_provider: provisional.look_provider,
                 bridge: None,
             }),
@@ -215,14 +211,14 @@ impl TintoTheme {
         lock(&self.state).bridge = Some(bridge);
     }
 
-    /// Takes the provisional look provider, current look document, and configured custom
-    /// compilers for the NSH bridge.
-    pub(crate) fn take_look_setup(&self) -> LookSetup {
+    /// Takes the provisional look provider, configured module token documents, and color-mode
+    /// hint for the NSH bridge.
+    pub(crate) fn take_bridge_setup(&self) -> ThemeBridgeSetup {
         let mut state = lock(&self.state);
         (
             state.provisional_look_provider.take(),
-            Arc::clone(&state.look_doc),
-            state.options.look_compilers.0.clone(),
+            state.module_docs.clone(),
+            state.options.color_mode.owned_hint(),
         )
     }
 
@@ -299,18 +295,18 @@ impl TintoTheme {
         state.apply_color_mode();
     }
 
-    /// Starts the service with the bound `options`, resolved `look_doc`, and `platform`.
+    /// Starts the service with the bound `options`, resolved `module_docs`, and `platform`.
     fn start(
         self: &Arc<Self>,
         options: ThemeOptions,
-        look_doc: Arc<LookDocument>,
+        module_docs: Vec<Arc<ThemeDocument>>,
         platform: &Arc<dyn PlatformInfoService>,
     ) {
         {
             let mut state = lock(&self.state);
             state.color_mode = options.color_mode.choice;
             state.options = options;
-            state.look_doc = look_doc;
+            state.module_docs = module_docs;
             state.scheme = platform.platform().get().color_scheme;
         }
         let weak: Weak<Self> = Arc::downgrade(self);
@@ -423,19 +419,19 @@ impl ThemeService for TintoTheme {
         futures::future::ready(Ok(self.choose(choice))).boxed()
     }
 
-    fn set_look_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
-        let doc = match parse_look_json(&json) {
-            Ok(doc) => Arc::new(doc),
+    fn set_module_tokens(&self, jsons: Vec<String>) -> BoxFuture<'_, Result<(), ThemeError>> {
+        let docs = match parse_module_docs(&jsons) {
+            Ok(docs) => docs,
             Err(reason) => {
-                return futures::future::ready(Err(ThemeError::InvalidLook { reason })).boxed();
+                return futures::future::ready(Err(ThemeError::InvalidTheme { reason })).boxed();
             }
         };
         let applied = {
             let mut state = lock(&self.state);
-            state.look_doc = Arc::clone(&doc);
+            state.module_docs = docs.clone();
             let (tx, rx) = oneshot::channel();
-            if state.send(Action::ApplyLook {
-                doc,
+            if state.send(Action::ApplyModuleTokens {
+                docs,
                 done: Some(tx),
             }) {
                 Some(rx)
@@ -466,11 +462,12 @@ impl ThemeService for TintoTheme {
             }))
             .boxed();
         }
+        let doc = Arc::new(read.document);
         let applied = {
             let state = lock(&self.state);
             let (tx, rx) = oneshot::channel();
             if state.send(Action::ApplyTheme {
-                json,
+                doc,
                 done: Some(tx),
             }) {
                 Some(rx)
@@ -488,50 +485,25 @@ impl ThemeService for TintoTheme {
     }
 }
 
-/// Resolves the initial [`LookDocument`] from `options` (`look_json`, else `look_asset` via
-/// `AssetService` or filesystem fallback, else empty).
-async fn load_initial_look(
+fn load_initial_module_docs(
     options: &ThemeOptions,
-    services: &tinto_app::di::ServiceProvider,
-) -> Result<Arc<LookDocument>, StartupServiceError> {
-    if let Some(json) = &options.look_json {
-        let doc = parse_look_json(json).map_err(|error| {
-            StartupServiceError::new(format!("the theme's lookJson is invalid: {error}"))
-        })?;
-        return Ok(Arc::new(doc));
+) -> Result<Vec<Arc<ThemeDocument>>, StartupServiceError> {
+    let mut jsons = Vec::new();
+    if let Some(app_dir) = &options.app_dir {
+        let lock_jsons = read_lock_module_tokens(app_dir).map_err(StartupServiceError::new)?;
+        jsons.extend(lock_jsons);
+    } else if let Ok(cwd) = std::env::current_dir()
+        && let Ok(lock_jsons) = read_lock_module_tokens(&cwd)
+    {
+        jsons.extend(lock_jsons);
     }
-    if let Some(asset_uri) = &options.look_asset {
-        let clean_path = asset_uri
-            .strip_prefix("asset:/")
-            .unwrap_or(asset_uri.as_str())
-            .to_owned();
-        let text = if let Some(assets) = services.service::<dyn AssetService>() {
-            match assets.load_text(clean_path.clone()).await {
-                Ok(text) => text,
-                Err(asset_err) => std::fs::read_to_string(&clean_path).map_err(|_| {
-                    StartupServiceError::new(format!(
-                        "failed to load look asset `{asset_uri}`: {asset_err}"
-                    ))
-                })?,
-            }
-        } else {
-            std::fs::read_to_string(&clean_path).map_err(|error| {
-                StartupServiceError::new(format!(
-                    "failed to load look asset `{asset_uri}`: {error}"
-                ))
-            })?
-        };
-        let doc = parse_look_json(&text).map_err(|error| {
-            StartupServiceError::new(format!("look asset `{asset_uri}` is invalid: {error}"))
-        })?;
-        return Ok(Arc::new(doc));
-    }
-    Ok(Arc::new(LookDocument::default()))
+    jsons.extend(options.module_tokens.iter().cloned());
+    parse_module_docs(&jsons).map_err(StartupServiceError::new)
 }
 
-/// The service starts with the app: it reads its bound options and the platform, loads any
-/// configured `*.look.json` asset, then starts its bridge where an engine runs (on NSH, the
-/// engine thread, where startup runs).
+/// The service starts with the app: it reads its bound options and the platform, collects any
+/// `nsh.lock` + configured Layer 1 module default token documents, then starts its bridge where
+/// an engine runs (on NSH, the engine thread, where startup runs).
 impl AsyncInitializable for TintoTheme {
     fn is_initialized(&self) -> bool {
         self.initialized.load(Ordering::SeqCst)
@@ -560,8 +532,8 @@ impl AsyncInitializable for TintoTheme {
                         "the theme service needs the platform: {error}"
                     ))
                 })?;
-            let look_doc = load_initial_look(&options, &services).await?;
-            theme.start(options, look_doc, &platform);
+            let module_docs = load_initial_module_docs(&options)?;
+            theme.start(options, module_docs, &platform);
             crate::nsh::start_bridge(&theme).await;
             theme.initialized.store(true, Ordering::SeqCst);
             Ok(())
@@ -576,10 +548,6 @@ impl StartupInitializable for TintoTheme {
     }
 
     fn initialization_depends_on(&self) -> Vec<StartupServiceType> {
-        let mut deps = vec![StartupServiceType::of::<dyn PlatformInfoService>()];
-        if lock(&self.state).options.look_asset.is_some() {
-            deps.push(StartupServiceType::of::<dyn AssetService>());
-        }
-        deps
+        vec![StartupServiceType::of::<dyn PlatformInfoService>()]
     }
 }

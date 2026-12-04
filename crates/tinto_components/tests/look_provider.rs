@@ -1,11 +1,10 @@
 //! `tinto_components` look providers, sensible neutral `Default` looks, `ThemeScope` reactivity,
-//! and `look_schemas()` completeness.
+//! `tinto.*` default [`ModuleTokens`](nsh_core::element::ModuleTokens), and `O(1)` token baking.
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
 mod support;
 
-use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use nsh_core::Color;
@@ -28,7 +27,10 @@ use tinto_components::menu::{
 use tinto_components::segmented_control::{SegmentedControlLook, SegmentedControlQuery};
 use tinto_components::select::{SelectLook, SelectQuery};
 use tinto_components::slot::SlotLook;
-use tinto_components::theme::{ComponentSize, TintoLookProvider, look_schemas};
+use tinto_components::theme::{
+    CompiledTintoLookProvider, ComponentSize, MODULE_ID, MODULE_LABEL, TintoLookProvider,
+    default_theme_document, module_tokens,
+};
 use tinto_components::tree::{TreeLook, TreeQuery};
 
 #[test]
@@ -108,37 +110,64 @@ fn neutral_defaults_are_legible_and_non_zero() {
 }
 
 #[test]
-fn look_schemas_are_complete_and_exported_in_set_description() {
-    let schemas = look_schemas();
-    let names: BTreeSet<&str> = schemas.iter().map(|s| s.component.as_str()).collect();
-    let expected: BTreeSet<&str> = [
-        "Button",
-        "Select",
-        "Combobox",
-        "Dialog",
-        "HoverCard",
-        "Menu",
-        "MenuItem",
-        "MenuSeparator",
-        "SegmentedControl",
-        "Tree",
-        "KeymapEditor",
-        "Slot",
-    ]
-    .into_iter()
-    .collect();
-    assert_eq!(names, expected);
-    for schema in &schemas {
-        assert_eq!(schema.library, tinto_components::SPECIFIER);
+fn module_tokens_are_complete_exported_and_bake_o1_looks() {
+    let mt = module_tokens();
+    assert_eq!(mt.module, MODULE_ID);
+    assert_eq!(mt.label, MODULE_LABEL);
+    let read = nsh_theme::read(&mt.theme_json);
+    assert!(read.diagnostics.is_empty(), "{:#?}", read.diagnostics);
+
+    let desc = SetDescription::of(&tinto_components::set()).expect("set description");
+    assert_eq!(desc.module_tokens.len(), 1);
+    assert_eq!(desc.module_tokens[0].module, MODULE_ID);
+
+    for prefix in [
+        "tinto.surface.",
+        "tinto.intent.",
+        "tinto.interaction.",
+        "tinto.button.",
+        "tinto.select.",
+        "tinto.combobox.",
+        "tinto.dialog.",
+        "tinto.hover-card.",
+        "tinto.menu.",
+        "tinto.menu-item.",
+        "tinto.menu-separator.",
+        "tinto.segmented-control.",
+        "tinto.tree.",
+        "tinto.slot.",
+        "tinto.keymap-editor.",
+    ] {
         assert!(
-            !schema.fields.is_empty(),
-            "{} has no fields",
-            schema.component
+            read.document.tokens.keys().any(|k| k.starts_with(prefix)),
+            "missing `{prefix}*` tokens in tinto default theme"
         );
     }
 
-    let desc = SetDescription::from(tinto_components::set());
-    assert_eq!(desc.look_schemas.len(), schemas.len());
+    let doc = Arc::new(default_theme_document().clone());
+    let light = Tokens::resolve(
+        Arc::clone(&doc),
+        nsh_theme::Selection::new().with("colorMode", "light"),
+        Vec::new(),
+    )
+    .0;
+    let dark = Tokens::resolve(
+        doc,
+        nsh_theme::Selection::new().with("colorMode", "dark"),
+        Vec::new(),
+    )
+    .0;
+    let provider = CompiledTintoLookProvider::from_tokens(&light);
+    let q = ButtonQuery {
+        variant: ButtonVariant::Primary,
+        size: ComponentSize::Default,
+        outlined: false,
+        disabled: false,
+    };
+    let light_bg = provider.button(q).bg;
+    provider.update_tokens(&dark);
+    let dark_bg = provider.button(q).bg;
+    assert_ne!(light_bg, dark_bg);
 }
 
 struct CustomLookProvider {

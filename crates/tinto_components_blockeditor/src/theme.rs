@@ -1,18 +1,18 @@
-//! BlockEditor typed look, [`BlockEditorLookProvider`], [`look_schemas`], `RichEditorClasses`,
-//! and `RichEditorStyles`.
+//! BlockEditor typed look, [`BlockEditorLookProvider`], default `tinto.blockeditor.*`
+//! [`ModuleTokens`], `O(1)` token baking, `RichEditorClasses`, and `RichEditorStyles`.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, LazyLock};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use nsh_base::rich_editor::view::{PartStyles, RichEditorClasses, RichEditorStyles};
 use nsh_core::color::{rgb, rgba};
-use nsh_core::element::{
-    ComponentLookSchema, LookFieldSchema, LookFieldType, Style, Typography, use_look_provider,
-};
+use nsh_core::element::{ModuleTokens, Style, Tokens, Typography, use_look_provider};
 use nsh_core::prelude::*;
 use nsh_core::{BoxShadow, Color, LineHeight, StyleDecl, StyleKey};
-
-use crate::SPECIFIER;
+use nsh_theme::{
+    Color as ThemeColor, Context, LineHeight as ThemeLineHeight, Modifier, Shadow, ShadowLayer,
+    ThemeDocument, Token as ThemeToken, Typography as ThemeTypography, Value, ValueType,
+};
 
 /// Tinto role classes applied to inline code padding widget decorations (`CodePadsPlugin`).
 pub const CODE_PAD_START_CLASS: &str = "w-1 h-4 bg-intent-neutral-bg-translucent rounded-l";
@@ -283,93 +283,474 @@ impl BlockEditorLook {
     pub fn current() -> Self {
         use_block_editor_look().block_editor()
     }
+
+    /// Bakes a [`BlockEditorLook`] in one pass from resolved [`Tokens`] (`tinto.blockeditor.*`),
+    /// falling back cleanly to [`BlockEditorLook::default()`] for any absent token.
+    pub fn from_tokens(tokens: &Tokens) -> Self {
+        let mut look = Self::default();
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-app") {
+            look.surface_app = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-panel") {
+            look.surface_panel = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-panel-alt") {
+            look.surface_panel_alt = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.surface-overlay") {
+            look.surface_overlay = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.border") {
+            look.border = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.border-muted") {
+            look.border_muted = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text") {
+            look.text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-muted") {
+            look.text_muted = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-subtle") {
+            look.text_subtle = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.link") {
+            look.link = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.link-hover") {
+            look.link_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-danger") {
+            look.text_danger = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-warning") {
+            look.text_warning = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-success") {
+            look.text_success = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.text-info") {
+            look.text_info = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg") {
+            look.neutral_bg = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-hover") {
+            look.neutral_bg_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-active") {
+            look.neutral_bg_active = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-selected") {
+            look.neutral_bg_selected = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-bg-translucent") {
+            look.neutral_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.neutral-text") {
+            look.neutral_text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg") {
+            look.primary_bg = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg-hover") {
+            look.primary_bg_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-bg-translucent") {
+            look.primary_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-text") {
+            look.primary_text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.primary-accent") {
+            look.primary_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg") {
+            look.danger_bg = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg-hover") {
+            look.danger_bg_hover = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-bg-translucent") {
+            look.danger_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.danger-text") {
+            look.danger_text = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.success-bg-translucent") {
+            look.success_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.success-accent") {
+            look.success_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.info-bg-translucent") {
+            look.info_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.info-accent") {
+            look.info_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.warning-bg-translucent") {
+            look.warning_bg_translucent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.warning-accent") {
+            look.warning_accent = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.focus-ring") {
+            look.focus_ring = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.drag-border") {
+            look.drag_border = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.drop-target") {
+            look.drop_target = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.caret") {
+            look.caret = c;
+        }
+        if let Some(c) = tokens.color("tinto.blockeditor.selection-bg") {
+            look.selection_bg = c;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap1") {
+            look.gap1 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap2") {
+            look.gap2 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap3") {
+            look.gap3 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap4") {
+            look.gap4 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap5") {
+            look.gap5 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.gap6") {
+            look.gap6 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset1") {
+            look.inset1 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset2") {
+            look.inset2 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset3") {
+            look.inset3 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.inset4") {
+            look.inset4 = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.control-height-sm") {
+            look.control_height_sm = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.control-height") {
+            look.control_height = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.row-height") {
+            look.row_height = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.adornment-sm") {
+            look.adornment_sm = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.adornment") {
+            look.adornment = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-small") {
+            look.radius_small = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-default") {
+            look.radius_default = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-large") {
+            look.radius_large = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-inner") {
+            look.radius_inner = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-popup") {
+            look.radius_popup = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.radius-full") {
+            look.radius_full = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.border-width-outline") {
+            look.border_width_outline = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.border-width-separator") {
+            look.border_width_separator = n;
+        }
+        if let Some(n) = tokens.number("tinto.blockeditor.border-width-focus-ring") {
+            look.border_width_focus_ring = n;
+        }
+        if let Some(s) = tokens.shadow("tinto.blockeditor.shadow-popup") {
+            look.shadow_popup = Arc::clone(s);
+        }
+        if let Some(s) = tokens.shadow("tinto.blockeditor.shadow-sm") {
+            look.shadow_sm = Arc::clone(s);
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-body") {
+            look.text_body = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-body-small") {
+            look.text_body_small = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-regular") {
+            look.text_regular = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-small") {
+            look.text_small = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-label-bold") {
+            look.text_label_bold = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-title-bold") {
+            look.text_title_bold = t.clone();
+        }
+        if let Some(t) = tokens.typography("tinto.blockeditor.text-code") {
+            look.text_code = t.clone();
+        }
+        look
+    }
 }
 
-/// Machine-readable look schema for `tinto/components/blockeditor::BlockEditor`.
-pub fn look_schemas() -> Vec<ComponentLookSchema> {
-    use LookFieldType::*;
-    let f = |name: &str, ty: LookFieldType| LookFieldSchema::new(name, ty);
-    vec![ComponentLookSchema::new(
-        SPECIFIER,
-        "BlockEditor",
-        Vec::new(),
-        vec![
-            f("surfaceApp", Color),
-            f("surfacePanel", Color),
-            f("surfacePanelAlt", Color),
-            f("surfaceOverlay", Color),
-            f("border", Color),
-            f("borderMuted", Color),
-            f("text", Color),
-            f("textMuted", Color),
-            f("textSubtle", Color),
-            f("link", Color),
-            f("linkHover", Color),
-            f("textDanger", Color),
-            f("textWarning", Color),
-            f("textSuccess", Color),
-            f("textInfo", Color),
-            f("neutralBg", Color),
-            f("neutralBgHover", Color),
-            f("neutralBgActive", Color),
-            f("neutralBgSelected", Color),
-            f("neutralBgTranslucent", Color),
-            f("neutralText", Color),
-            f("primaryBg", Color),
-            f("primaryBgHover", Color),
-            f("primaryBgTranslucent", Color),
-            f("primaryText", Color),
-            f("primaryAccent", Color),
-            f("dangerBg", Color),
-            f("dangerBgHover", Color),
-            f("dangerBgTranslucent", Color),
-            f("dangerText", Color),
-            f("successBgTranslucent", Color),
-            f("successAccent", Color),
-            f("infoBgTranslucent", Color),
-            f("infoAccent", Color),
-            f("warningBgTranslucent", Color),
-            f("warningAccent", Color),
-            f("focusRing", Color),
-            f("dragBorder", Color),
-            f("dropTarget", Color),
-            f("caret", Color),
-            f("selectionBg", Color),
-            f("gap1", Number),
-            f("gap2", Number),
-            f("gap3", Number),
-            f("gap4", Number),
-            f("gap5", Number),
-            f("gap6", Number),
-            f("inset1", Number),
-            f("inset2", Number),
-            f("inset3", Number),
-            f("inset4", Number),
-            f("controlHeightSm", Number),
-            f("controlHeight", Number),
-            f("rowHeight", Number),
-            f("adornmentSm", Number),
-            f("adornment", Number),
-            f("radiusSmall", Number),
-            f("radiusDefault", Number),
-            f("radiusLarge", Number),
-            f("radiusInner", Number),
-            f("radiusPopup", Number),
-            f("radiusFull", Number),
-            f("borderWidthOutline", Number),
-            f("borderWidthSeparator", Number),
-            f("borderWidthFocusRing", Number),
-            f("shadowPopup", Shadow),
-            f("shadowSm", Shadow),
-            f("textBody", Typography),
-            f("textBodySmall", Typography),
-            f("textRegular", Typography),
-            f("textSmall", Typography),
-            f("textLabelBold", Typography),
-            f("textTitleBold", Typography),
-            f("textCode", Typography),
-        ],
-    )]
+/// Fast `O(1)` [`BlockEditorLookProvider`] baked from resolved [`Tokens`] (`tinto.blockeditor.*`).
+pub struct CompiledBlockEditorLookProvider {
+    look: RwLock<BlockEditorLook>,
+}
+
+impl CompiledBlockEditorLookProvider {
+    /// Creates a provider baked from `tokens`.
+    pub fn from_tokens(tokens: &Tokens) -> Self {
+        Self {
+            look: RwLock::new(BlockEditorLook::from_tokens(tokens)),
+        }
+    }
+
+    /// Re-bakes the cached [`BlockEditorLook`] from `tokens`.
+    pub fn update_tokens(&self, tokens: &Tokens) {
+        let next = BlockEditorLook::from_tokens(tokens);
+        *self
+            .look
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = next;
+    }
+}
+
+impl BlockEditorLookProvider for CompiledBlockEditorLookProvider {
+    fn block_editor(&self) -> BlockEditorLook {
+        self.look
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// Package identifier for `tinto_components_blockeditor`'s registered [`ModuleTokens`].
+pub const MODULE_ID: &str = "tinto_components_blockeditor";
+
+/// Human-readable label for `tinto_components_blockeditor`'s registered [`ModuleTokens`].
+pub const MODULE_LABEL: &str = "Tinto Block Editor";
+
+static DEFAULT_DOC: LazyLock<ThemeDocument> = LazyLock::new(build_default_theme_document);
+static DEFAULT_JSON: LazyLock<String> = LazyLock::new(|| nsh_theme::write(&DEFAULT_DOC));
+
+/// Returns `tinto_components_blockeditor`'s cached Layer 1 [`ThemeDocument`] (`tinto.blockeditor.*`
+/// tokens with `light` and `dark` `colorMode` contexts, `hidden: true`).
+pub fn default_theme_document() -> &'static ThemeDocument {
+    &DEFAULT_DOC
+}
+
+/// Returns the canonical `nsh-theme` JSON serialization of [`default_theme_document`].
+pub fn default_theme_json() -> &'static str {
+    &DEFAULT_JSON
+}
+
+/// Returns the [`ModuleTokens`] payload registered by `tinto_components_blockeditor`.
+pub fn module_tokens() -> ModuleTokens {
+    ModuleTokens::new(MODULE_ID, MODULE_LABEL, default_theme_json())
+}
+
+fn theme_color(hex: &str) -> Value {
+    Value::Color(ThemeColor::from_hex(hex).unwrap_or(ThemeColor::rgba(0, 0, 0, 255)))
+}
+
+fn theme_typo(size: f64, line_height: f64, weight: f64) -> Value {
+    Value::Typography(
+        ThemeTypography::new(size)
+            .with_font_weight(weight)
+            .with_line_height(ThemeLineHeight::Px(line_height)),
+    )
+}
+
+fn theme_shadow(y: f64, blur: f64, hex: &str) -> Value {
+    let c = ThemeColor::from_hex(hex).unwrap_or(ThemeColor::rgba(0, 0, 0, 64));
+    Value::Shadow(Shadow::new(vec![
+        ShadowLayer::new(c).with_offset(0.0, y).with_blur(blur),
+    ]))
+}
+
+fn build_default_theme_document() -> ThemeDocument {
+    let mut doc = ThemeDocument::new();
+    doc.name = Some(MODULE_ID.to_owned());
+    let mut dark = Context::new();
+
+    let insert = |doc: &mut ThemeDocument, name: &str, vt: ValueType, val: Value| {
+        doc.insert_token(
+            name,
+            ThemeToken::new(vt, val).with_path(name).with_hidden(true),
+        );
+    };
+
+    for (name, light_hex, dark_hex) in [
+        ("tinto.blockeditor.surface-app", "#f8fafc", "#14171d"),
+        ("tinto.blockeditor.surface-panel", "#ffffff", "#1c2028"),
+        ("tinto.blockeditor.surface-panel-alt", "#f1f5f9", "#242934"),
+        ("tinto.blockeditor.surface-overlay", "#ffffff", "#222731"),
+        ("tinto.blockeditor.border", "#cbd5e1", "#3a4150"),
+        ("tinto.blockeditor.border-muted", "#e2e8f0", "#2d3340"),
+        ("tinto.blockeditor.text", "#0f172a", "#f3f4f6"),
+        ("tinto.blockeditor.text-muted", "#475569", "#a3acb9"),
+        ("tinto.blockeditor.text-subtle", "#64748b", "#7c8594"),
+        ("tinto.blockeditor.link", "#2563eb", "#60a5fa"),
+        ("tinto.blockeditor.link-hover", "#1d4ed8", "#93c5fd"),
+        ("tinto.blockeditor.text-danger", "#dc2626", "#f87171"),
+        ("tinto.blockeditor.text-warning", "#d97706", "#fbbf24"),
+        ("tinto.blockeditor.text-success", "#16a34a", "#4ade80"),
+        ("tinto.blockeditor.text-info", "#0284c7", "#38bdf8"),
+        ("tinto.blockeditor.neutral-bg", "#e2e8f0", "#2b313d"),
+        ("tinto.blockeditor.neutral-bg-hover", "#cbd5e1", "#363e4d"),
+        ("tinto.blockeditor.neutral-bg-active", "#94a3b8", "#222732"),
+        (
+            "tinto.blockeditor.neutral-bg-selected",
+            "#2563eb24",
+            "#3b82f62e",
+        ),
+        (
+            "tinto.blockeditor.neutral-bg-translucent",
+            "#0000000d",
+            "#ffffff12",
+        ),
+        ("tinto.blockeditor.neutral-text", "#0f172a", "#f3f4f6"),
+        ("tinto.blockeditor.primary-bg", "#2563eb", "#3b82f6"),
+        ("tinto.blockeditor.primary-bg-hover", "#1d4ed8", "#2563eb"),
+        (
+            "tinto.blockeditor.primary-bg-translucent",
+            "#2563eb1f",
+            "#3b82f62e",
+        ),
+        ("tinto.blockeditor.primary-text", "#ffffff", "#ffffff"),
+        ("tinto.blockeditor.primary-accent", "#2563eb", "#3b82f6"),
+        ("tinto.blockeditor.danger-bg", "#dc2626", "#dc2626"),
+        ("tinto.blockeditor.danger-bg-hover", "#b91c1c", "#b91c1c"),
+        (
+            "tinto.blockeditor.danger-bg-translucent",
+            "#dc26261f",
+            "#ef444429",
+        ),
+        ("tinto.blockeditor.danger-text", "#ffffff", "#ffffff"),
+        (
+            "tinto.blockeditor.success-bg-translucent",
+            "#16a34a1f",
+            "#22c55e29",
+        ),
+        ("tinto.blockeditor.success-accent", "#16a34a", "#22c55e"),
+        (
+            "tinto.blockeditor.info-bg-translucent",
+            "#0284c71f",
+            "#38bdf829",
+        ),
+        ("tinto.blockeditor.info-accent", "#0284c7", "#38bdf8"),
+        (
+            "tinto.blockeditor.warning-bg-translucent",
+            "#d977061f",
+            "#f59e0b29",
+        ),
+        ("tinto.blockeditor.warning-accent", "#d97706", "#f59e0b"),
+        ("tinto.blockeditor.focus-ring", "#2563eb", "#3b82f6"),
+        ("tinto.blockeditor.drag-border", "#2563eb", "#3b82f6"),
+        ("tinto.blockeditor.drop-target", "#2563eb", "#3b82f6"),
+        ("tinto.blockeditor.caret", "#2563eb", "#60a5fa"),
+        ("tinto.blockeditor.selection-bg", "#2563eb33", "#3b82f640"),
+    ] {
+        insert(&mut doc, name, ValueType::Color, theme_color(light_hex));
+        dark.set(name, theme_color(dark_hex));
+    }
+
+    for (name, val) in [
+        ("tinto.blockeditor.gap1", 2.0),
+        ("tinto.blockeditor.gap2", 4.0),
+        ("tinto.blockeditor.gap3", 8.0),
+        ("tinto.blockeditor.gap4", 12.0),
+        ("tinto.blockeditor.gap5", 16.0),
+        ("tinto.blockeditor.gap6", 24.0),
+        ("tinto.blockeditor.inset1", 4.0),
+        ("tinto.blockeditor.inset2", 8.0),
+        ("tinto.blockeditor.inset3", 12.0),
+        ("tinto.blockeditor.inset4", 16.0),
+        ("tinto.blockeditor.control-height-sm", 28.0),
+        ("tinto.blockeditor.control-height", 32.0),
+        ("tinto.blockeditor.row-height", 30.0),
+        ("tinto.blockeditor.adornment-sm", 14.0),
+        ("tinto.blockeditor.adornment", 16.0),
+        ("tinto.blockeditor.radius-small", 5.0),
+        ("tinto.blockeditor.radius-default", 6.0),
+        ("tinto.blockeditor.radius-large", 8.0),
+        ("tinto.blockeditor.radius-inner", 4.0),
+        ("tinto.blockeditor.radius-popup", 8.0),
+        ("tinto.blockeditor.radius-full", 9999.0),
+        ("tinto.blockeditor.border-width-outline", 1.0),
+        ("tinto.blockeditor.border-width-separator", 1.0),
+        ("tinto.blockeditor.border-width-focus-ring", 2.0),
+    ] {
+        insert(&mut doc, name, ValueType::Number, Value::Number(val));
+    }
+
+    insert(
+        &mut doc,
+        "tinto.blockeditor.shadow-popup",
+        ValueType::Shadow,
+        theme_shadow(10.0, 24.0, "#00000033"),
+    );
+    dark.set(
+        "tinto.blockeditor.shadow-popup",
+        theme_shadow(10.0, 24.0, "#00000060"),
+    );
+    insert(
+        &mut doc,
+        "tinto.blockeditor.shadow-sm",
+        ValueType::Shadow,
+        theme_shadow(1.0, 3.0, "#0000001a"),
+    );
+    dark.set(
+        "tinto.blockeditor.shadow-sm",
+        theme_shadow(1.0, 3.0, "#00000038"),
+    );
+
+    for (name, size, lh, weight) in [
+        ("tinto.blockeditor.text-body", 14.0, 22.0, 400.0),
+        ("tinto.blockeditor.text-body-small", 13.0, 20.0, 400.0),
+        ("tinto.blockeditor.text-regular", 13.0, 18.0, 400.0),
+        ("tinto.blockeditor.text-small", 12.0, 16.0, 400.0),
+        ("tinto.blockeditor.text-label-bold", 12.0, 16.0, 600.0),
+        ("tinto.blockeditor.text-title-bold", 14.0, 20.0, 600.0),
+        ("tinto.blockeditor.text-code", 13.0, 18.0, 400.0),
+    ] {
+        insert(
+            &mut doc,
+            name,
+            ValueType::Typography,
+            theme_typo(size, lh, weight),
+        );
+    }
+
+    let color_mode = Modifier::new("light")
+        .with_context("light", Context::new())
+        .with_context("dark", dark);
+    doc.insert_modifier("colorMode", color_mode);
+    doc.resolution_order.push("colorMode".to_owned());
+
+    doc
 }
 
 /// Tinto role-named Tailwind classes for every `RichEditor` part, node, and mark.

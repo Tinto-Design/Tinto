@@ -1686,7 +1686,7 @@ impl InputMapService for FakeInputMap {
 pub enum ThemeCall {
     SetContext { modifier: String, context: String },
     SetColorMode(ColorModeChoice),
-    SetLookJson(String),
+    SetModuleTokens(Vec<String>),
     SetThemeJson(String),
 }
 
@@ -1764,8 +1764,8 @@ impl ThemeService for FakeTheme {
         futures::future::ready(Ok(changed)).boxed()
     }
 
-    fn set_look_json(&self, json: String) -> BoxFuture<'_, Result<(), ThemeError>> {
-        lock(&self.calls).push(ThemeCall::SetLookJson(json));
+    fn set_module_tokens(&self, jsons: Vec<String>) -> BoxFuture<'_, Result<(), ThemeError>> {
+        lock(&self.calls).push(ThemeCall::SetModuleTokens(jsons));
         futures::future::ready(Ok(())).boxed()
     }
 

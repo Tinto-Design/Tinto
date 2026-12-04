@@ -1,12 +1,14 @@
 //! Tinto's component library for [NSH](https://github.com/dXnSix/nsh) apps: typed component looks,
-//! look providers, machine-readable look schemas, and components on `nsh-base`'s behavior, for
-//! Rust views and TSX screens alike.
+//! `O(1)` token-baked look providers, default `tinto.*` component tokens, and components on
+//! `nsh-base`'s behavior, for Rust views and TSX screens alike.
 //!
 //! - [`theme`]: [`ComponentSize`](theme::ComponentSize), [`TintoLookProvider`](theme::TintoLookProvider),
-//!   [`DefaultTintoLookProvider`](theme::DefaultTintoLookProvider), [`use_tinto_look`](theme::use_tinto_look),
-//!   and [`look_schemas`](theme::look_schemas). Components ship sensible neutral Rust `Default`
-//!   looks and never embed a theme document or hardcoded role names; workspaces bind their own
-//!   design tokens to component looks via `*.look.json` or a custom [`TintoLookProvider`].
+//!   [`DefaultTintoLookProvider`](theme::DefaultTintoLookProvider),
+//!   [`CompiledTintoLookProvider`](theme::CompiledTintoLookProvider),
+//!   [`use_tinto_look`](theme::use_tinto_look), and [`module_tokens`](theme::module_tokens).
+//!   Components ship sensible neutral Rust `Default` looks plus Layer 1 `tinto.*` component tokens
+//!   (`light` + `dark`, `hidden: true`); workspaces override or alias any `tinto.*` token in their
+//!   own `*.theme.json` or install a custom [`TintoLookProvider`].
 //! - The components, each built on `nsh-base` primitives (behavior, focus, keyboard and
 //!   accessibility from `nsh-base`; visuals from its `*Look` struct via [`TintoLookProvider`]):
 //!   [`Button`](button::Button), [`Select`](select::Select), [`Combobox`](combobox::Combobox),
@@ -19,7 +21,7 @@
 //!   and `MetaServices`, the types of a component's previews declared in a `*.meta.tsx` file.
 //!
 //! The library is a UI set of its own, [`set`], imported as [`SPECIFIER`] (`tinto/components`):
-//! the components, the meta files' types, and the library's [`look_schemas`](theme::look_schemas).
+//! the components, the meta files' types, and the library's default [`module_tokens`](theme::module_tokens).
 //!
 //! ```no_run
 //! use nsh_core::prelude::*;
@@ -94,8 +96,8 @@ pub mod prelude {
     };
     pub use crate::slot::{SlotLook, SlotProps, slot};
     pub use crate::theme::{
-        ComponentSize, DefaultTintoLookProvider, TintoLookProvider, look_schemas, use_tinto_look,
-        use_tinto_look_provider,
+        CompiledTintoLookProvider, CompiledTintoLooks, ComponentSize, DefaultTintoLookProvider,
+        TintoLookProvider, module_tokens, use_tinto_look, use_tinto_look_provider,
     };
     pub use crate::tree::{
         Tree, TreeApi, TreeElement, TreeEntry, TreeEvent, TreeItem, TreeLook, TreeProps, TreeQuery,
@@ -107,12 +109,13 @@ pub mod prelude {
 /// files: `import { Button } from "tinto/components"`.
 pub const SPECIFIER: &str = "tinto/components";
 
-/// Tinto's component library as a UI set of its own, [`SPECIFIER`]: its look schemas, the meta
-/// files' types ([`meta`]), and the components. An app's set serves it
-/// (`registry.serve(tinto_components::set())`; `#[tinto::native_module]` does).
+/// Tinto's component library as a UI set of its own, [`SPECIFIER`]: its default `tinto.*`
+/// [`ModuleTokens`](nsh_core::element::ModuleTokens), the meta files' types ([`meta`]), and the
+/// components. An app's set serves it (`registry.serve(tinto_components::set())`;
+/// `#[tinto::native_module]` does).
 pub fn set() -> Registry {
     let mut set = Registry::ui_set(SPECIFIER);
-    set.look_schemas(theme::look_schemas())
+    set.module_tokens(theme::module_tokens())
         .ts_alias(meta::COMPONENT_EDITABLE_MODE)
         .ts_alias(meta::COMPONENT_EDITABLE)
         .ts_alias(meta::COMPONENT_SCOPE)

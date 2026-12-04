@@ -95,13 +95,10 @@ fn the_crates_are_reachable_by_name() {
     let _: fn(TintoAppBuilder) = StartAppBuilderExt::start;
     // The screen's (or the surface root's) provider, for Rust components.
     let _: fn() -> Result<ServiceProvider, AppError> = services;
-    // The component library and its look providers/schemas: no hardcoded roles or embedded theme.
-    let schemas = tinto::components::theme::look_schemas();
-    assert!(
-        schemas
-            .iter()
-            .any(|s| s.library == "tinto/components" && s.component == "Button")
-    );
+    // The component library and its default module tokens + O(1) look provider.
+    let mt = tinto::components::theme::module_tokens();
+    assert_eq!(mt.module, "tinto");
+    assert!(mt.theme_json.contains("tinto.button.primary.bg"));
     let _provider: std::sync::Arc<dyn tinto::components::theme::TintoLookProvider> =
         tinto::components::theme::use_tinto_look();
     let _set: fn() -> nsh_core::element::Registry = tinto::components::set;

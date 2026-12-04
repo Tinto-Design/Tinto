@@ -8,8 +8,8 @@ use crate::options::ThemeOptions as Options;
 
 /// The theme service's options (`addTheme`), as Rust's configure closure sets `ThemeOptions`:
 /// the light/dark choice the app starts with, the light/dark modifier's names, the contexts
-/// to pick at start, and the `*.look.json` mapping (`lookJson` / `lookAsset`). Each returns the
-/// object, so calls chain.
+/// to pick at start, and any additional Layer 1 module default token documents (`moduleTokens`).
+/// Each returns the object, so calls chain.
 #[class]
 pub struct ThemeOptions {
     steps: Vec<ThemeStep>,
@@ -28,8 +28,7 @@ pub(crate) enum ThemeStep {
         modifier: String,
         context: String,
     },
-    LookJson(String),
-    LookAsset(String),
+    ModuleTokens(String),
 }
 
 impl ThemeStep {
@@ -48,11 +47,8 @@ impl ThemeStep {
             Self::Context { modifier, context } => {
                 options.context(modifier.clone(), context.clone());
             }
-            Self::LookJson(json) => {
-                options.look_json(json.clone());
-            }
-            Self::LookAsset(asset) => {
-                options.look_asset(asset.clone());
+            Self::ModuleTokens(json) => {
+                options.module_tokens(json.clone());
             }
         }
     }
@@ -115,14 +111,9 @@ impl ThemeOptions {
         })
     }
 
-    /// Supplies an inline `*.look.json` document mapping workspace tokens to component looks.
-    pub fn look_json(this: Instance<Self>, json: String) -> Instance<Self> {
-        push(this, |o| o.steps.push(ThemeStep::LookJson(json)))
-    }
-
-    /// Supplies an asset path or URI (`"themes/tinto.look.json"`) pointing to a `*.look.json`
-    /// document loaded at startup.
-    pub fn look_asset(this: Instance<Self>, asset_uri: String) -> Instance<Self> {
-        push(this, |o| o.steps.push(ThemeStep::LookAsset(asset_uri)))
+    /// Registers a Layer 1 module default `*.theme.json` document resolved beneath the workspace
+    /// theme.
+    pub fn module_tokens(this: Instance<Self>, json: String) -> Instance<Self> {
+        push(this, |o| o.steps.push(ThemeStep::ModuleTokens(json)))
     }
 }

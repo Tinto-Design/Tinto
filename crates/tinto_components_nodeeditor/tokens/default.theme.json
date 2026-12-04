@@ -1,0 +1,277 @@
+{
+  "name": "tinto_components_nodeeditor",
+  "tokens": {
+    "tinto.nodeeditor.canvas.bg": {
+      "kind": "color",
+      "value": "#f8fafc",
+      "path": "tinto.nodeeditor.canvas.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.canvas.grid": {
+      "kind": "color",
+      "value": "#cbd5e1",
+      "path": "tinto.nodeeditor.canvas.grid",
+      "hidden": true
+    },
+    "tinto.nodeeditor.node.bg": {
+      "kind": "color",
+      "value": "#ffffff",
+      "path": "tinto.nodeeditor.node.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.node.header-bg": {
+      "kind": "color",
+      "value": "#f1f5f9",
+      "path": "tinto.nodeeditor.node.header-bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.node.border": {
+      "kind": "color",
+      "value": "#cbd5e1",
+      "path": "tinto.nodeeditor.node.border",
+      "hidden": true
+    },
+    "tinto.nodeeditor.node.border-muted": {
+      "kind": "color",
+      "value": "#e2e8f0",
+      "path": "tinto.nodeeditor.node.border-muted",
+      "hidden": true
+    },
+    "tinto.nodeeditor.node.border-selected": {
+      "kind": "color",
+      "value": "#2563eb",
+      "path": "tinto.nodeeditor.node.border-selected",
+      "hidden": true
+    },
+    "tinto.nodeeditor.overlay.bg": {
+      "kind": "color",
+      "value": "#ffffff",
+      "path": "tinto.nodeeditor.overlay.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.overlay.border": {
+      "kind": "color",
+      "value": "#cbd5e1",
+      "path": "tinto.nodeeditor.overlay.border",
+      "hidden": true
+    },
+    "tinto.nodeeditor.input.bg": {
+      "kind": "color",
+      "value": "#f1f5f9",
+      "path": "tinto.nodeeditor.input.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.hover.bg": {
+      "kind": "color",
+      "value": "#e2e8f0",
+      "path": "tinto.nodeeditor.hover.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.selected.bg": {
+      "kind": "color",
+      "value": "#2563eb24",
+      "path": "tinto.nodeeditor.selected.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.text": {
+      "kind": "color",
+      "value": "#0f172a",
+      "path": "tinto.nodeeditor.text",
+      "hidden": true
+    },
+    "tinto.nodeeditor.text-muted": {
+      "kind": "color",
+      "value": "#475569",
+      "path": "tinto.nodeeditor.text-muted",
+      "hidden": true
+    },
+    "tinto.nodeeditor.text-subtle": {
+      "kind": "color",
+      "value": "#64748b",
+      "path": "tinto.nodeeditor.text-subtle",
+      "hidden": true
+    },
+    "tinto.nodeeditor.text-on-accent": {
+      "kind": "color",
+      "value": "#ffffff",
+      "path": "tinto.nodeeditor.text-on-accent",
+      "hidden": true
+    },
+    "tinto.nodeeditor.wire.color": {
+      "kind": "color",
+      "value": "#64748b",
+      "path": "tinto.nodeeditor.wire.color",
+      "hidden": true
+    },
+    "tinto.nodeeditor.wire.selected": {
+      "kind": "color",
+      "value": "#2563eb",
+      "path": "tinto.nodeeditor.wire.selected",
+      "hidden": true
+    },
+    "tinto.nodeeditor.wire.danger": {
+      "kind": "color",
+      "value": "#dc2626",
+      "path": "tinto.nodeeditor.wire.danger",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.bg": {
+      "kind": "color",
+      "value": "#e2e8f0",
+      "path": "tinto.nodeeditor.port.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.border": {
+      "kind": "color",
+      "value": "#94a3b8",
+      "path": "tinto.nodeeditor.port.border",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.string": {
+      "kind": "color",
+      "value": "#16a34a",
+      "path": "tinto.nodeeditor.port.string",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.number": {
+      "kind": "color",
+      "value": "#2563eb",
+      "path": "tinto.nodeeditor.port.number",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.boolean": {
+      "kind": "color",
+      "value": "#d97706",
+      "path": "tinto.nodeeditor.port.boolean",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.enum": {
+      "kind": "color",
+      "value": "#0284c7",
+      "path": "tinto.nodeeditor.port.enum",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.array": {
+      "kind": "color",
+      "value": "#dc2626",
+      "path": "tinto.nodeeditor.port.array",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.object": {
+      "kind": "color",
+      "value": "#059669",
+      "path": "tinto.nodeeditor.port.object",
+      "hidden": true
+    },
+    "tinto.nodeeditor.port.any": {
+      "kind": "color",
+      "value": "#64748b",
+      "path": "tinto.nodeeditor.port.any",
+      "hidden": true
+    },
+    "tinto.nodeeditor.drop-target.bg": {
+      "kind": "color",
+      "value": "#2563eb2e",
+      "path": "tinto.nodeeditor.drop-target.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.compatible.bg": {
+      "kind": "color",
+      "value": "#2563eb1a",
+      "path": "tinto.nodeeditor.compatible.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.primary.bg": {
+      "kind": "color",
+      "value": "#2563eb",
+      "path": "tinto.nodeeditor.primary.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.primary.border": {
+      "kind": "color",
+      "value": "#1d4ed8",
+      "path": "tinto.nodeeditor.primary.border",
+      "hidden": true
+    },
+    "tinto.nodeeditor.danger.bg": {
+      "kind": "color",
+      "value": "#dc2626",
+      "path": "tinto.nodeeditor.danger.bg",
+      "hidden": true
+    },
+    "tinto.nodeeditor.danger.bg-translucent": {
+      "kind": "color",
+      "value": "#dc26261f",
+      "path": "tinto.nodeeditor.danger.bg-translucent",
+      "hidden": true
+    },
+    "tinto.nodeeditor.danger.text": {
+      "kind": "color",
+      "value": "#ffffff",
+      "path": "tinto.nodeeditor.danger.text",
+      "hidden": true
+    },
+    "tinto.nodeeditor.radius": {
+      "kind": "number",
+      "value": 6,
+      "path": "tinto.nodeeditor.radius",
+      "hidden": true
+    },
+    "tinto.nodeeditor.radius-small": {
+      "kind": "number",
+      "value": 4,
+      "path": "tinto.nodeeditor.radius-small",
+      "hidden": true
+    },
+    "tinto.nodeeditor.border-width": {
+      "kind": "number",
+      "value": 1,
+      "path": "tinto.nodeeditor.border-width",
+      "hidden": true
+    }
+  },
+  "modifiers": {
+    "colorMode": {
+      "default": "light",
+      "contexts": {
+        "light": {},
+        "dark": {
+          "tinto.nodeeditor.canvas.bg": "#14171d",
+          "tinto.nodeeditor.canvas.grid": "#2d3340",
+          "tinto.nodeeditor.node.bg": "#1c2028",
+          "tinto.nodeeditor.node.header-bg": "#242934",
+          "tinto.nodeeditor.node.border": "#3a4150",
+          "tinto.nodeeditor.node.border-muted": "#2d3340",
+          "tinto.nodeeditor.node.border-selected": "#3b82f6",
+          "tinto.nodeeditor.overlay.bg": "#222731",
+          "tinto.nodeeditor.overlay.border": "#3a4150",
+          "tinto.nodeeditor.input.bg": "#242934",
+          "tinto.nodeeditor.hover.bg": "#363e4d",
+          "tinto.nodeeditor.selected.bg": "#3b82f638",
+          "tinto.nodeeditor.text": "#f3f4f6",
+          "tinto.nodeeditor.text-muted": "#a3acb9",
+          "tinto.nodeeditor.text-subtle": "#7c8594",
+          "tinto.nodeeditor.wire.color": "#9ca3af",
+          "tinto.nodeeditor.wire.selected": "#3b82f6",
+          "tinto.nodeeditor.wire.danger": "#ef4444",
+          "tinto.nodeeditor.port.bg": "#2b313d",
+          "tinto.nodeeditor.port.border": "#4b5563",
+          "tinto.nodeeditor.port.string": "#22c55e",
+          "tinto.nodeeditor.port.number": "#3b82f6",
+          "tinto.nodeeditor.port.boolean": "#f59e0b",
+          "tinto.nodeeditor.port.enum": "#38bdf8",
+          "tinto.nodeeditor.port.array": "#ef4444",
+          "tinto.nodeeditor.port.object": "#10b981",
+          "tinto.nodeeditor.port.any": "#94a3b8",
+          "tinto.nodeeditor.drop-target.bg": "#3b82f638",
+          "tinto.nodeeditor.compatible.bg": "#3b82f624",
+          "tinto.nodeeditor.primary.bg": "#3b82f6",
+          "tinto.nodeeditor.primary.border": "#60a5fa",
+          "tinto.nodeeditor.danger.bg": "#dc2626",
+          "tinto.nodeeditor.danger.bg-translucent": "#ef444429"
+        }
+      }
+    }
+  },
+  "resolutionOrder": ["colorMode"]
+}

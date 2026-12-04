@@ -188,8 +188,8 @@ fn the_set_holds_tinto_and_what_the_body_adds_and_nothing_else() {
         "tinto/components embeds no theme document"
     );
     assert!(
-        !library.registered_look_schemas().is_empty(),
-        "tinto/components registers its look schemas"
+        !library.registered_module_tokens().is_empty(),
+        "tinto/components registers its default module tokens"
     );
     assert_eq!(set.specifier(), Some("test/app"));
 }
