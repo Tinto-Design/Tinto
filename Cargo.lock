@@ -3712,6 +3712,7 @@ dependencies = [
 [[package]]
 name = "nsh-base"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "chrono",
  "html5ever",
@@ -3737,6 +3738,7 @@ dependencies = [
 [[package]]
 name = "nsh-bundler"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "anyhow",
  "dunce",
@@ -3761,6 +3763,7 @@ dependencies = [
 [[package]]
 name = "nsh-core"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "cap-std",
  "crc32fast",
@@ -3795,6 +3798,7 @@ dependencies = [
 [[package]]
 name = "nsh-engine"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "crossbeam-channel",
  "env_filter",
@@ -3816,6 +3820,7 @@ dependencies = [
 [[package]]
 name = "nsh-i18n"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "jiff-tzdb 1.0.0",
  "rust-i18n-support",
@@ -3844,6 +3849,7 @@ dependencies = [
 [[package]]
 name = "nsh-js"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "getrandom 0.4.3",
  "libc",
@@ -3865,6 +3871,7 @@ dependencies = [
 [[package]]
 name = "nsh-macros"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "imagesize",
  "nsh-theme",
@@ -3879,6 +3886,7 @@ dependencies = [
 [[package]]
 name = "nsh-package"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -3892,6 +3900,7 @@ dependencies = [
 [[package]]
 name = "nsh-theme"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "serde",
  "serde_json",
@@ -3900,6 +3909,7 @@ dependencies = [
 [[package]]
 name = "nsh-updater"
 version = "0.8.0"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",

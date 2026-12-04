@@ -3,7 +3,7 @@ version = 4
 [[package]]
 name = "nsh-core"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-2#a464c2c00a5d2e1f4fe569dbd79f2d47b17d37c2"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
 
 [[package]]
 name = "split-two"

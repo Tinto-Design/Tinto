@@ -101,8 +101,8 @@ pub const DEFAULTS: Defaults = Defaults {
     ubuntu: "24.04",
     nsh: DefaultNsh {
         git: "https://github.com/dXnSix/nsh",
-        tag: "nshx-0.8.0-2",
-        commit: "a464c2c00a5d2e1f4fe569dbd79f2d47b17d37c2",
+        tag: "nshx-0.8.0-3",
+        commit: "882d42265069a2fca4a930d93d924cbb0057279d",
         version: "0.8.0",
         crates: &[
             "nsh-base",

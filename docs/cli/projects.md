@@ -43,9 +43,9 @@ The NSH an app is built with, read in the directory nsh runs in:
 
 | Where | What | Example |
 | --- | --- | --- |
-| `Cargo.lock` | the one `source` of every NSH package (NSH's own crates, not an app's `nsh-app-*`) | `git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-2#a464c2c00a5d2e1f4fe569dbd79f2d47b17d37c2` |
+| `Cargo.lock` | the one `source` of every NSH package (NSH's own crates, not an app's `nsh-app-*`) | `git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d` |
 | `tinto.toml` beside `nsh.json` | the `[nsh]` table, for an app with no NSH crates | see below |
-| built in | the nsh this release of `tinto` was tested with | `nshx-0.8.0-2` at `a464c2c` |
+| built in | the nsh this release of `tinto` was tested with | `nshx-0.8.0-3` at `882d422` |
 
 A `Cargo.lock` source is one of:
 
@@ -68,8 +68,8 @@ next to `nsh.json`:
 ```toml
 [nsh]
 git = "https://github.com/dXnSix/nsh"
-tag = "nshx-0.8.0-2"
-commit = "a464c2c00a5d2e1f4fe569dbd79f2d47b17d37c2"
+tag = "nshx-0.8.0-3"
+commit = "882d42265069a2fca4a930d93d924cbb0057279d"
 ```
 
 `tag` may be `branch` or `rev` instead, and an upstream release is `version = "0.2.0"` alone. The
