@@ -6,17 +6,20 @@
 use tinto::prelude::Registry;
 
 /// Each service's feature, its builder method in TS and whether the test's build enables it.
-pub const BUILDER_METHODS: [(&str, &str, bool); 15] = [
+pub const BUILDER_METHODS: [(&str, &str, bool); 18] = [
     (
         "application_configuration",
         "addApplicationConfiguration",
         cfg!(feature = "application_configuration"),
     ),
     ("assets", "addAssets", cfg!(feature = "assets")),
+    ("commands", "addCommands", cfg!(feature = "commands")),
     ("fonts", "addFonts", cfg!(feature = "fonts")),
     ("history", "addHistory", cfg!(feature = "history")),
     ("i18n", "addI18n", cfg!(feature = "i18n")),
     ("input_map", "addInputMap", cfg!(feature = "input_map")),
+    ("logging", "addFileLogging", cfg!(feature = "logging")),
+    ("logging", "addInMemoryLogging", cfg!(feature = "logging")),
     ("navigation", "addNavigation", cfg!(feature = "navigation")),
     ("operations", "addOperations", cfg!(feature = "operations")),
     ("platform", "addPlatform", cfg!(feature = "platform")),
@@ -43,6 +46,8 @@ pub fn register_service_sets(registry: &mut Registry) {
     tinto::services::application_configuration::register(registry);
     #[cfg(feature = "assets")]
     tinto::services::assets::register(registry);
+    #[cfg(feature = "commands")]
+    tinto::services::commands::register(registry);
     #[cfg(feature = "fonts")]
     tinto::services::fonts::register(registry);
     #[cfg(feature = "history")]
@@ -51,6 +56,8 @@ pub fn register_service_sets(registry: &mut Registry) {
     tinto::services::i18n::register(registry);
     #[cfg(feature = "input_map")]
     tinto::services::input_map::register(registry);
+    #[cfg(feature = "logging")]
+    tinto::services::logging::register(registry);
     #[cfg(feature = "navigation")]
     tinto::services::navigation::register(registry);
     #[cfg(feature = "operations")]
