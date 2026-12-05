@@ -238,7 +238,7 @@ for every retired guest.
 Reports every requirement of the selected sets as present, missing or the wrong version, with the
 version found and the exact fix, plus the desktop session (`interactiveDesktop`) and, from Windows,
 the size of each WSL virtual disk. It shows every pin with its source, the project's nsh among them
-(`nsh  nshx-0.8.0-3 (882d422)  project  installed  3.1 GiB`). On macOS it reports Lima (the
+(`nsh  nshx-0.8.0-4 (96a9a0e)  project  installed  3.1 GiB`). On macOS it reports Lima (the
 `limactl` version, or missing with `tinto setup --lima`), and on macOS and Windows every guest
 `tinto` manages: state (running, stopped, missing), CPUs, memory and disk, whether the home is
 read-only or writable, the Ubuntu version, whether the guest is current, outdated or retired, and
@@ -319,21 +319,21 @@ in the directory it runs nsh in:
 1. **`Cargo.lock`:** in the project's Cargo workspace (`cargo locate-project --workspace`, or the
    crates `nsh.json` lists under `"rust"` when there is none), every NSH package (NSH's own crates,
    not an app's `nsh-app-*`) has one and the same `source`. Without a lock, `cargo metadata` writes it first, and two sources stop with both
-   named. A git source with a tag (`git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d422…`)
+   named. A git source with a tag (`git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e…`)
    installs from that tag's release, a branch or bare commit from source, crates.io's `0.2.0` from
    upstream's `v0.2.0` release, and a path dependency runs that checkout (see below).
 2. **`tinto.toml`:** an app without Rust crates names its nsh in the `[nsh]` table of `tinto.toml`
    beside its `nsh.json` (`git`, `tag` and `commit`, or `version = "0.2.0"` for an upstream
    release). The commit is checked against what the tag gives. An app with both is refused: its
    pin is `Cargo.lock`'s, so remove the table.
-3. **The default:** with neither, `tinto` uses the nsh this release was tested with (`nshx-0.8.0-3`
-   at `882d422`) and says so in an app, with the three lines that pin it.
+3. **The default:** with neither, `tinto` uses the nsh this release was tested with (`nshx-0.8.0-4`
+   at `96a9a0e`) and says so in an app, with the three lines that pin it.
 
 The project contract (the pins, their sources and the `tinto.toml` table) is in
 [Projects](../../docs/cli/projects.md).
 
 **The store.** Each pin is installed once per machine, in `$TINTO_HOME/nsh/<id>` (`~/.tinto/nsh`):
-the id is the commit's first 12 hex digits (`882d42265069`), or `v0.2.0` for an upstream release.
+the id is the commit's first 12 hex digits (`96a9a0e4723a`), or `v0.2.0` for an upstream release.
 An install downloads the release's `nsh-<platform>.tar.gz` (`.zip` on Windows) and its `.sha256`,
 checks the digest and unpacks it. A pin with no release archive for this host is built from source:
 a shallow checkout of the commit, its own Rust toolchain, and
@@ -372,7 +372,7 @@ the commit, and, for a tag of another NSH version, that version where it goes wi
 Rust values of files that name the pin), never Tinto's own versions. While the lines point at a checkout, commit neither them nor
 `Cargo.lock`: `tests/nsh_pin_tinto.rs` fails until the tag is back. A checkout Cargo cannot lock, or
 that lacks a patched crate, is refused with every file as it was. `TINTO_NSH=<path>` runs that binary instead of the pin's, with a warning on
-every command: `tinto: TINTO_NSH=<path> replaces the project's nsh 882d42265069`. A relative path is
+every command: `tinto: TINTO_NSH=<path> replaces the project's nsh 96a9a0e4723a`. A relative path is
 read against the directory `tinto` started in (never searched on `PATH`), and `tinto nshx path` prints
 it too, for scripts that need the binary.
 
@@ -467,7 +467,7 @@ built-in default. `tinto doctor` shows each pin with its source, `project` or `d
 
 | Pin | Default | Project key |
 | --- | --- | --- |
-| nsh | `nshx-0.8.0-3` at `882d422` | none: the NSH crates' source in `Cargo.lock`, or `tinto.toml` |
+| nsh | `nshx-0.8.0-4` at `96a9a0e` | none: the NSH crates' source in `Cargo.lock`, or `tinto.toml` |
 | Rust toolchain | stable | none: `rust-toolchain.toml` |
 | wasm-bindgen | none | none: `Cargo.lock` |
 | Node.js | 22 | `node` |

@@ -66,12 +66,12 @@ tinto_services_storage_sqlite = { path = "crates/tinto_services_storage_sqlite" 
 tinto_services_suspension = { path = "crates/tinto_services_suspension" }
 tinto_services_theme = { path = "crates/tinto_services_theme" }
 tinto_sqlite_engine = { path = "crates/tinto_sqlite_engine" }
-nsh-core = "0.8.0"
-nsh-base = "0.8.0"
-nsh-engine = { version = "0.8.0", default-features = false }
-nsh-bundler = "0.8.0"
-nsh-js = "0.8.0"
-nsh-theme = "0.8.0"
+nsh-core = "=0.8.0"
+nsh-base = "=0.8.0"
+nsh-engine = { version = "=0.8.0", default-features = false }
+nsh-bundler = "=0.8.0"
+nsh-js = "=0.8.0"
+nsh-theme = "=0.8.0"
 nsh-icon = "0.2.3"
 nsh-icon-phosphor = "0.2.3"
 # Parses TSX in tests (`tinto_components`' meta files), at the oxc NSH's bundler builds with.
@@ -136,11 +136,11 @@ expect_used = "deny"
 # NSH comes from an integration tag of the fork (github.com/dXnSix/nsh,
 # `nshx-*`); a consumer's own patch decides there.
 [patch.crates-io]
-nsh-macros = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-core = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-base = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-package = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-js = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-engine = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-bundler = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
-nsh-theme = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-3" }
+nsh-macros = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-core = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-base = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-package = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-js = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-engine = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-bundler = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }
+nsh-theme = { git = "https://github.com/dXnSix/nsh", tag = "nshx-0.8.0-4" }

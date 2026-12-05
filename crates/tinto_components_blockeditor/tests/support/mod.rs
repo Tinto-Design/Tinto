@@ -339,6 +339,7 @@ impl Running {
                 coalesced: Vec::new(),
                 eraser: false,
                 barrel: false,
+                screen: None,
             }],
             activated: None,
             modifiers: Default::default(),

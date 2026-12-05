@@ -4,7 +4,7 @@
 //! - **The model**: `items` are flattened depth-first into [`Flat`] once per change, expanded
 //!   folder indices are stored in [`Open`], and the currently visible rows are computed into
 //!   [`Shown`], skipping collapsed subtrees whole.
-//! - **Virtualization**: rows render inside a [`virtual_list`] with [`ListViewport::Parent`]
+//! - **Virtualization**: rows render inside a [`nsh_core::element::list`] with [`ListViewport::Parent`]
 //!   inside a scroll view, so only rows near the viewport are mounted and children of collapsed
 //!   folders are never created.
 //! - **Interaction**: by default (`expandOnPress: false`), pressing a row's body selects it (and
@@ -925,7 +925,7 @@ pub fn Tree(props: TreeProps, cx: Scope<TreeEvent>) -> impl IntoElement {
         toggle,
     };
 
-    let rows = virtual_list(
+    let rows = nsh_core::element::list(
         move || shown.with(|s| s.rows.len()),
         move |at| row(model.clone(), at),
     )

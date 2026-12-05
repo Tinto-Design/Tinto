@@ -24,9 +24,9 @@ use tinto_cli::nsh::store::{Kind, Receipt, Store};
 use tinto_cli::project::pins::DEFAULTS;
 use tinto_cli::setup::FakeMachine;
 
-const ID: &str = "882d42265069";
+const ID: &str = "96a9a0e4723a";
 const FORK_SOURCE: &str =
-    "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d";
+    "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df";
 
 fn new_args(argv: &[&str]) -> NewArgs {
     let mut full = vec!["tinto", "new"];
@@ -56,7 +56,7 @@ fn with_default(home: &Workspace) -> PathBuf {
             id: ID.into(),
             kind: Kind::Distribution,
             url: "u".into(),
-            reference: Some("nshx-0.8.0-3".into()),
+            reference: Some("nshx-0.8.0-4".into()),
             commit: Some(DEFAULTS.nsh.commit.into()),
             nsh: "0.2.0".into(),
             cli: "nsh/bin/nsh".into(),
@@ -79,7 +79,7 @@ fn machine(home: &Workspace) -> FakeMachine {
 fn runner(refuse: bool) -> Runner {
     Runner::record().responder(move |spec| {
         if spec.args == ["--version"] {
-            return Some(Outcome::success().with_stdout("nsh 0.8.0 (882d422)\n"));
+            return Some(Outcome::success().with_stdout("nsh 0.8.0 (96a9a0e)\n"));
         }
         if spec.args.first().is_some_and(|a| a == "init") {
             if refuse {
@@ -185,7 +185,7 @@ fn a_mixed_app_is_made_by_the_default_pins_nsh_init_and_pinned_through_its_lock(
     let patched: Vec<&str> = config
         .lines()
         .filter(|l| {
-            l.contains("= { git = \"https://github.com/dXnSix/nsh\", tag = \"nshx-0.8.0-3\" }")
+            l.contains("= { git = \"https://github.com/dXnSix/nsh\", tag = \"nshx-0.8.0-4\" }")
         })
         .collect();
     assert_eq!(
@@ -234,7 +234,7 @@ fn a_rust_app_gets_the_same_patches_and_lock() {
     );
     assert!(
         config.contains(
-            "\nnsh-platform-macos = { git = \"https://github.com/dXnSix/nsh\", tag = \"nshx-0.8.0-3\" }\n"
+            "\nnsh-platform-macos = { git = \"https://github.com/dXnSix/nsh\", tag = \"nshx-0.8.0-4\" }\n"
         ),
         "{config}"
     );
@@ -299,7 +299,7 @@ fn the_next_steps_are_printed_with_ios_only_on_a_mac() {
     let mac = run(&["hello"], &work.root, &home, Os::MacOs, false);
     assert!(
         mac.out.contains(&format!(
-            "Created hello, a Tinto app on tinto v{}, pinned to nsh nshx-0.8.0-3 (882d422). Next:",
+            "Created hello, a Tinto app on tinto v{}, pinned to nsh nshx-0.8.0-4 (96a9a0e). Next:",
             env!("CARGO_PKG_VERSION")
         )),
         "{}",
@@ -315,7 +315,7 @@ fn the_next_steps_are_printed_with_ios_only_on_a_mac() {
     );
     assert!(
         nsh.out
-            .contains("Created hello, pinned to nsh nshx-0.8.0-3 (882d422). Next:"),
+            .contains("Created hello, pinned to nsh nshx-0.8.0-4 (96a9a0e). Next:"),
         "{}",
         nsh.out
     );
@@ -358,7 +358,7 @@ fn a_missing_default_pin_is_installed_first() {
     assert!(created.result.is_err());
     let first = created.runner.lines().first().cloned().unwrap_or_default();
     assert!(
-        first.contains("releases/download/nshx-0.8.0-3/nsh-macos-arm64.tar.gz.sha256"),
+        first.contains("releases/download/nshx-0.8.0-4/nsh-macos-arm64.tar.gz.sha256"),
         "{first}"
     );
     assert!(
@@ -544,13 +544,13 @@ fn the_files_tinto_writes_name_the_default_pin() {
         "{config}"
     );
     assert!(config.contains("[patch.crates-io]\n"), "{config}");
-    assert!(config.contains("nshx-0.8.0-3 at 882d422"), "{config}");
+    assert!(config.contains("nshx-0.8.0-4 at 96a9a0e"), "{config}");
     let table = tinto_toml(&DEFAULTS.nsh);
     for line in [
         "[nsh]",
         "git = \"https://github.com/dXnSix/nsh\"",
-        "tag = \"nshx-0.8.0-3\"",
-        "commit = \"882d42265069a2fca4a930d93d924cbb0057279d\"",
+        "tag = \"nshx-0.8.0-4\"",
+        "commit = \"96a9a0e4723ac01090582d5ea52b16c88d93d0df\"",
     ] {
         assert!(table.contains(line), "{table}");
     }

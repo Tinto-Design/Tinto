@@ -18,7 +18,7 @@ use tinto_cli::nsh::{kept_ids, offer_prune};
 use tinto_cli::project::{Pins, Project};
 use tinto_cli::setup::{Cx, FakeMachine, PlanEnv, Set, after_run, environment_for};
 
-const ID: &str = "882d42265069";
+const ID: &str = "96a9a0e4723a";
 
 fn host(os: Os) -> HostFacts {
     HostFacts {
@@ -151,7 +151,7 @@ fn doctor_warns_in_an_app_that_pins_no_nsh() {
         .assert();
     let stderr = String::from_utf8_lossy(&assert.get_output().stderr).into_owned();
     assert!(
-        stderr.contains("pins no nsh, so tinto's default nshx-0.8.0-3 (882d422) applies")
+        stderr.contains("pins no nsh, so tinto's default nshx-0.8.0-4 (96a9a0e) applies")
             && stderr.contains("[nsh]"),
         "{stderr}"
     );

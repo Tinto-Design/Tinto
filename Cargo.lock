@@ -1652,7 +1652,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2427,7 +2427,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.61.2",
 ]
 
 [[package]]
@@ -3712,7 +3712,7 @@ dependencies = [
 [[package]]
 name = "nsh-base"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "chrono",
  "html5ever",
@@ -3738,7 +3738,7 @@ dependencies = [
 [[package]]
 name = "nsh-bundler"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "anyhow",
  "dunce",
@@ -3749,12 +3749,18 @@ dependencies = [
  "nsh-js",
  "nsh-theme",
  "oxc",
+ "oxc_resolver",
  "oxc_sourcemap",
  "resvg",
  "rolldown",
  "rolldown_common",
+ "rolldown_devtools",
+ "rolldown_devtools_action",
  "rolldown_error",
+ "rolldown_fs",
  "rolldown_sourcemap",
+ "rolldown_std_utils",
+ "rolldown_tracing",
  "serde_json",
  "string_wizard",
  "tokio",
@@ -3763,7 +3769,7 @@ dependencies = [
 [[package]]
 name = "nsh-core"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "cap-std",
  "crc32fast",
@@ -3798,7 +3804,7 @@ dependencies = [
 [[package]]
 name = "nsh-engine"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "crossbeam-channel",
  "env_filter",
@@ -3820,7 +3826,7 @@ dependencies = [
 [[package]]
 name = "nsh-i18n"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "jiff-tzdb 1.0.0",
  "rust-i18n-support",
@@ -3849,7 +3855,7 @@ dependencies = [
 [[package]]
 name = "nsh-js"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "getrandom 0.4.3",
  "libc",
@@ -3871,7 +3877,7 @@ dependencies = [
 [[package]]
 name = "nsh-macros"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "imagesize",
  "nsh-theme",
@@ -3886,7 +3892,7 @@ dependencies = [
 [[package]]
 name = "nsh-package"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -3900,7 +3906,7 @@ dependencies = [
 [[package]]
 name = "nsh-theme"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "serde",
  "serde_json",
@@ -3909,7 +3915,7 @@ dependencies = [
 [[package]]
 name = "nsh-updater"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -5268,7 +5274,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5694,9 +5700,9 @@ dependencies = [
 
 [[package]]
 name = "rolldown_devtools"
-version = "1.2.14"
+version = "1.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "742f4183c897d4774054c8419fefd2c5b7c6880f0520e2bb685e56083a56612c"
+checksum = "0539fef780da719bad7ebdbf7e759d946c252e5d1911bc485ec037685586c604"
 dependencies = [
  "blake3",
  "rolldown_devtools_action",
@@ -5709,9 +5715,9 @@ dependencies = [
 
 [[package]]
 name = "rolldown_devtools_action"
-version = "1.2.14"
+version = "1.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdfa9d976f52dbdbc5eb6943ec910f6f836e698d0a6be8fbafe21ff93cb28726"
+checksum = "ba8655bb147e97a04961e9cf39cdc76109db734ab0b4df48b0e939870e2a2617"
 dependencies = [
  "serde",
  "ts-rs",
@@ -5763,9 +5769,9 @@ dependencies = [
 
 [[package]]
 name = "rolldown_fs"
-version = "1.2.14"
+version = "1.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2eba45f953c68bd8a6cc44c19a4e0653a3131bfe9ab92c71b21ea0ceeff676fc"
+checksum = "245a61b5f037445fb4471fec07ce81b9c88ad4f949866520f1e37b253a45a4f7"
 dependencies = [
  "oxc_resolver",
  "vfs",
@@ -5949,9 +5955,9 @@ dependencies = [
 
 [[package]]
 name = "rolldown_std_utils"
-version = "1.2.14"
+version = "1.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f76d241eb7b665726fca0d567354357aa2abb912311a3980f13e6b2181fbcbe1"
+checksum = "c0bee5bc57d519795768b20b864fdc50ced8354ad5f937358120e81df3283f34"
 dependencies = [
  "regex",
  "sugar_path",
@@ -5959,9 +5965,9 @@ dependencies = [
 
 [[package]]
 name = "rolldown_tracing"
-version = "1.2.14"
+version = "1.2.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a529a6c3b9157621ed3a3a6a002db664aa12a3a3de244657c5e43e6eb71fd4d0"
+checksum = "618ea31d066a25057739f33d9b64503e679d700a941ef2c7355e4ce0b1f87ec9"
 dependencies = [
  "tracing",
  "tracing-subscriber",
@@ -6147,7 +6153,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -6214,7 +6220,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -6374,7 +6380,7 @@ checksum = "609c5606d9d357b26e4ee1a7a01beac396628d0fa01ebbade2a09cefb88e65af"
 dependencies = [
  "fastrand",
  "tempfile",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -6412,7 +6418,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.22.1",
  "encoding_rs_io",
  "granit-parser",
  "nohash-hasher",
@@ -6936,10 +6942,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -8254,7 +8260,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

@@ -13,7 +13,7 @@ dependencies = [
 [[package]]
 name = "nsh-core"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 dependencies = [
  "nsh-macros",
  "serde",
@@ -22,7 +22,7 @@ dependencies = [
 [[package]]
 name = "nsh-macros"
 version = "0.8.0"
-source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-3#882d42265069a2fca4a930d93d924cbb0057279d"
+source = "git+https://github.com/dXnSix/nsh?tag=nshx-0.8.0-4#96a9a0e4723ac01090582d5ea52b16c88d93d0df"
 
 [[package]]
 name = "serde"
